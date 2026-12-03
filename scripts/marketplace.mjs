@@ -2,17 +2,17 @@ import { lstatSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import Ajv from "ajv";
+import Ajv2020 from "ajv/dist/2020.js";
 
 const readJson = (path) => JSON.parse(readFileSync(path, "utf8"));
 const marketplaceSchema = readJson(new URL("../schemas/v1/marketplace.schema.json", import.meta.url));
 const pluginSchema = readJson(new URL("../schemas/v1/plugin.schema.json", import.meta.url));
-const ajv = new Ajv({ strict: true, allErrors: true, ownProperties: true });
+const ajv = new Ajv2020({ strict: true, allErrors: true, ownProperties: true });
 const validateMarketplace = ajv.compile(marketplaceSchema);
 const validatePlugin = ajv.compile(pluginSchema);
-const slug = new RegExp(marketplaceSchema.definitions.slug.pattern);
+const slug = new RegExp(marketplaceSchema.$defs.slug.pattern);
 const version = new RegExp(pluginSchema.properties.version.pattern);
-const domainLength = marketplaceSchema.definitions.slug.maxLength;
+const domainLength = marketplaceSchema.$defs.slug.maxLength;
 
 function checkShape(validate, path, value) {
   if (validate(value)) return;

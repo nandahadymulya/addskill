@@ -19,9 +19,11 @@ access control: every committed file in the public repository is still public.
 - [Domain plugin v1](../schemas/v1/plugin.schema.json) validates
   `plugins/<domain>/plugin.json`: name, version, description, author, and license.
 
-Each manifest points at its local schema using `$schema`. The authoring
-check uses the same files and adds repository checks for domain names,
-existing paths, unique skill names, license, and version alignment. It
+Both schemas use [JSON Schema Draft 2020-12](https://json-schema.org/draft/2020-12/)
+and have their own canonical `$id`. Each manifest still points at a local
+file using `$schema`. The authoring check uses the same files and adds
+repository checks for domain names, existing paths, unique skill names,
+license, and version alignment. It
 does not fetch schemas from the network. These files do not change the
 [Agent Skills format](skills-spec.md) for `SKILL.md` or the installer.
 
