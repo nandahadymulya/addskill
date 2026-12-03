@@ -1,13 +1,14 @@
 ---
 name: repo-scaffolding
 description: >-
-  Scaffolds a new local or hosted Git repository with tailored documentation.
-  Use when asked to initialize a repository, prepare its baseline files, or
-  create a new public or private remote. Not for changing an existing
-  repository's visibility.
+  Scaffolds a new local, public, or private Git repository with a tailored
+  README, agent instructions, constraints, and governance docs. Use to
+  initialize a repository or prepare its baseline files. Not for changing an
+  existing repository's visibility.
 compatibility: >-
-  Requires a writable workspace. Hosted creation requires authenticated
-  access to the selected Git host and owner namespace.
+  Requires a writable workspace and Git. The optional symlink helper
+  requires a POSIX shell and symlink support. Hosted creation requires
+  authenticated access to the selected host and owner namespace.
 metadata:
   author: nandahadymulya
   icon: folder
@@ -17,25 +18,27 @@ metadata:
 
 # Repo Scaffolding
 
-1. Establish the repository name, purpose, target path, and whether the user
-   wants a local scaffold or a hosted repository. For hosted creation, resolve
-   the host, owner, and explicit visibility. If visibility or permission to
-   publish is unclear, prepare files locally and ask before creating a remote
-   or uploading files. Never infer approval from a template.
-2. Check the destination for existing files and a matching hosted repository.
-   Do not overwrite or change visibility. Use the
-   [repository profile](references/specification.md) to select the files, and
-   load only the templates needed.
-3. Adapt the docs to the project's actual commands and permissions. Omit
-   unsupported badges, contact channels, and setup claims. Choose no license
-   unless the owner specifies one. Preserve required notices; load
-   [NOTICE guidance](references/notice.md) when the chosen license or included
-   material requires attribution or notice text.
-4. Validate the selected files and local links. Before any authorized public
-   push, inspect the staged content for secrets, internal paths, and private
-   material. Push only the intended scaffold; do not import an existing
-   history unless explicitly requested.
-5. For hosted work, verify the actual owner, name, visibility, and default
-   branch. Report the result and any omitted files or checks. Do not
-   configure collaborators, integrations, secrets, or branch rules unless
-   the user requests them.
+1. Resolve the project name, purpose, destination, and audience. For hosted
+   creation, confirm authorization, host, owner, and explicit public/private
+   visibility. Prepare locally if publication is not authorized or visibility
+   is unknown. Do not overwrite files or change an existing repo's visibility.
+2. Read the [scaffolding profile](references/specification.md). Choose minimal,
+   agent-ready, or product independently of visibility. Use product when the
+   user wants the full reference layout: centered README header when assets or
+   badges exist, governance docs, and relevant flat product docs. Load only the
+   references for files selected by the profile and project policy.
+3. Render the files for the audience. Public scaffolds use public-safe examples
+   and verified public links. Private scaffolds use approved internal links and
+   reporting instructions instead of public badges, invitations, or issue links.
+   For local work, omit hosted affordances. Do not invent a license, authors,
+   badges, gates, supported releases, owners, or contact details.
+4. Keep project rules in `AGENTS.md` and enforceable requirements in
+   `CONSTRAINTS.md`. If Claude Code support was requested, create and verify the
+   symlink using the [Claude reference](references/claude.md). Load
+   [NOTICE guidance](references/notice.md) when governing terms require notices.
+5. Check required files, unresolved placeholders, links, symlinks, and gate
+   claims. Before an authorized public push, inspect staged content for private
+   material and publish only the intended scaffold. For hosted work, verify
+   owner, name, visibility, and default branch, then report any omitted files or
+   checks. Do not change collaborators, integrations, secrets, or branch rules
+   unless requested.

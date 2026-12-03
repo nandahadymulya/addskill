@@ -1,42 +1,65 @@
 # Repository scaffolding profile
 
-These are Skillkit's defaults for a new repository, not requirements imposed
-by Git or by a host. Follow stricter owner or organization policy.
+These are Skillkit defaults. A project's approved policy takes precedence.
+Choose depth and audience separately. A hosted repository is not necessarily
+public, and a full product scaffold is not necessarily open source.
 
-## Input
+## Inputs
 
-- Local: name, purpose, destination, and authorization to initialize it.
-- Hosted: additionally resolve the host, owner namespace, and visibility.
-  Public and private are both supported. Unspecified visibility does not
-  authorize remote creation.
-- Agent-ready: use when the user requests agent participation or explicitly
-  asks for repository instructions or Claude Code support.
+Resolve the name, purpose, destination, scope, and authorization to initialize.
+For a hosted repository, also resolve the host, owner, visibility, and proposed
+default branch. Confirm the actual settings after creation. For a local repo,
+record the intended audience if known; do not imply a remote exists.
 
-## Required files
+## Choose a profile
 
-- [README.md](readme.md): required for every scaffold.
-- [AGENTS.md](agents.md) and [CONSTRAINTS.md](constraints.md): required for an
-  agent-ready scaffold, regardless of visibility.
-- [NOTICE](notice.md): required when applicable terms call for a NOTICE file.
-  Preserve required notices in the prescribed form and location.
-- [SECURITY.md](security.md): required for public repositories under this
-  profile, and for private repositories that handle sensitive data or have a
-  required reporting process. Document only channels the owner has verified.
+<!-- markdownlint-disable MD013 -->
 
-## Optional files
+| Profile | Use when | Base output |
+| --- | --- | --- |
+| Minimal | Small, local, or narrowly scoped setup | [README.md](readme.md), plus audience- and policy-required files below |
+| Agent-ready | The owner wants repo rules or agent support | Minimal plus [AGENTS.md](agents.md) and [CONSTRAINTS.md](constraints.md) |
+| Product | The owner requests a full product scaffold or the product-style reference layout | Agent-ready plus [CONTRIBUTING.md](contributing.md), [SECURITY.md](security.md), and relevant [product docs](docs.md) |
 
-- [CONTRIBUTING.md](contributing.md): recommended for public or shared team
-  repositories. Skip it for a solo repo unless it adds useful rules.
-- [CLAUDE.md](claude.md): include for Claude Code support as a relative
-  symbolic link to the root `AGENTS.md`. Do not duplicate the instructions.
-- [LICENSE](license.md): include when the rights holder selects a license.
-  Public visibility does not create a license.
-- Git ignore rules: include only for the stack in use. Add CI, code owners,
-  branch protections, and deployment files only when scoped.
+<!-- markdownlint-enable MD013 -->
 
-## Verify
+Add [CLAUDE.md](claude.md) when Claude Code support is requested. It is a
+symlink to the root `AGENTS.md`, which must exist first. Keep this rule even
+when the source project's version uses a text import.
 
-Check that every required file is present and populated, local links resolve,
-required notices are preserved, public content is safe to publish, and hosted
-settings match what the user
-authorized. Report exceptions; do not mark a missing requirement as satisfied.
+## Apply the audience
+
+- **Public:** Include [SECURITY.md](security.md) under this profile and
+  recommend [CONTRIBUTING.md](contributing.md) when open to contributions.
+  Use public-safe examples and only verified public links. A public repository
+  is not automatically open source or open to contributions. Do not publish
+  private paths, endpoints, customer data, or team instructions.
+- **Private:** Use access-scoped links and an approved internal workflow.
+  Do not add public badges, contribution invitations, public issue links, or
+  citation metadata by default. Include [SECURITY.md](security.md) when the
+  profile requires it, or when the repo handles sensitive data or has a
+  required reporting process. Private does not mean secrets can be committed.
+- **Local or unknown:** Omit hosted links and claims. Preserve the applicable
+  security and documentation requirements. Do not create or publish a remote
+  without explicit authorization and a known visibility.
+
+## Select conditional files
+
+- [LICENSE](license.md): add only with a license chosen by the rights holder
+  or required by existing policy. Use the canonical text.
+- [NOTICE](notice.md): required whenever applicable terms require it, for any
+  audience. Preserve exact text and placement when prescribed.
+- [CITATION.cff](citation.md): add when the owner requests citation and supplies
+  author information. Do not expose private author details or repository URLs.
+- [CODE_OF_CONDUCT.md](code-of-conduct.md): add for an approved community or
+  team conduct policy with a real reporting route, not as an empty default.
+- Stack files, CI, code owners, branch rules, and deployment files: add only
+  when in scope. Do not infer them from the profile or copy another repo's setup.
+
+## Validate the result
+
+Replace all placeholders; delete inapplicable sections and links. Check local
+links from generated files, that every optional badge matches a real feature,
+and that public output contains no private details. Check each listed gate
+against the actual repo; label planned gates as non-blocking. Verify the
+symlink when selected and do not report a hosted setting before checking it.

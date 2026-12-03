@@ -1,18 +1,50 @@
 # README.md template
 
-Replace bracketed text. Omit sections that would be empty or speculative.
-Link to other repository files only when they exist.
+For a product repo, use the centered header, one-paragraph introduction,
+Why, Contributing, and Security. Put verified setup after Why only when
+readers need it here. Minimal repos can use the title, introduction, and any
+necessary setup without a centered header.
+
+For public repos, add a logo or banner only if the asset exists, a license
+badge only if the license exists, and a stars badge only for a public GitHub
+repo. Link to Docs, Security, Citation, and Issues only when those destinations
+exist and are appropriate. For private repos, omit public shields and issue
+links; replace navigation with approved access-scoped links where useful.
+Never include a Skills catalog by default.
 
 ~~~markdown
-# [Project name]
+<div align="center">
 
-[What the repository is for and who uses it.]
+![Project logo]({{logo-path}})
 
-## Getting started
+[![License: {{license-label}}]({{license-badge-url}})](LICENSE)
+[![GitHub stars]({{stars-badge-url}})]({{stargazers-url}})
 
-[Verified setup or the shortest useful way to try the project.]
+<p>
+  <a href="./docs/">Docs</a> ·
+  <a href="./SECURITY.md">Security</a> ·
+  <a href="./CITATION.cff">Citation</a> ·
+  <a href="{{issues-url}}">Issues</a>
+</p>
+</div>
+
+# {{project-name}}
+
+{{What the product does, who needs it, and where its scope ends.}}
+
+## Why {{project-name}}
+
+{{The problem and the design decision that makes this project worth using.}}
 
 ## Contributing
 
-[How to submit a change, or link to CONTRIBUTING.md if present.]
+{{Approved public contribution invitation or private team workflow.}}
+See [Contributing](CONTRIBUTING.md).
+
+## Security
+
+See [Security](SECURITY.md) for the verified reporting process.
 ~~~
+
+Delete unused rows, labels, and separators rather than leaving dead links.
+Delete the Contributing or Security section if its file is not selected.
