@@ -2,9 +2,31 @@ import { lstatSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const schema = "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json";
-const slug = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
-const fields = new Set(["$schema", "name", "version", "description", "author", "license"]);
+import Ajv from "ajv";
+
+const readJson = (path) => JSON.parse(readFileSync(path, "utf8"));
+const marketplaceSchema = readJson(new URL("../schemas/v1/marketplace.schema.json", import.meta.url));
+const pluginSchema = readJson(new URL("../schemas/v1/plugin.schema.json", import.meta.url));
+const ajv = new Ajv({ strict: true, allErrors: true, ownProperties: true });
+const validateMarketplace = ajv.compile(marketplaceSchema);
+const validatePlugin = ajv.compile(pluginSchema);
+const slug = new RegExp(marketplaceSchema.definitions.slug.pattern);
+const version = new RegExp(pluginSchema.properties.version.pattern);
+const domainLength = marketplaceSchema.definitions.slug.maxLength;
+
+function checkShape(validate, path, value) {
+  if (validate(value)) return;
+  const problems = validate.errors.map(({ instancePath, keyword, params, message }) => {
+    const at = instancePath || "/";
+    if (keyword === "additionalProperties") return `${at} has unexpected property ${params.additionalProperty}`;
+    if (keyword === "const" && instancePath === "/$schema") {
+      return `${at} must reference the local schema ${params.allowedValue}`;
+    }
+    return `${at} ${message}`;
+  });
+  throw new Error(`${path}: ${problems.join("; ")}`);
+}
+
 function directories(path) {
   const entries = readdirSync(path, { withFileTypes: true });
   for (const entry of entries) {
@@ -13,31 +35,11 @@ function directories(path) {
   return entries.filter((entry) => entry.isDirectory()).map(({ name }) => name).sort();
 }
 
-function selectDomains(catalog, domains) {
-  const { name, displayName, owner, description, plugins } = catalog ?? {};
-  const metadata = [name, displayName, owner, description];
-  if (metadata.some((value) => typeof value !== "string" || !value.trim()) ||
-      !slug.test(name) || !Array.isArray(plugins) || !plugins.length ||
-      Object.keys(catalog).length !== metadata.length + 1) {
-    throw new Error("marketplace.json: invalid marketplace metadata or empty plugins list.");
-  }
-  const selected = new Set();
-  for (const domain of plugins) {
-    if (typeof domain !== "string" || !slug.test(domain)) {
-      throw new Error("marketplace.json: invalid plugin domain.");
-    }
-    if (selected.has(domain)) throw new Error(`marketplace.json: duplicate plugin domain: ${domain}`);
-    if (!domains.includes(domain)) throw new Error(`marketplace.json: unknown plugin domain: ${domain}`);
-    selected.add(domain);
-  }
-  return plugins;
-}
-
 export function checkMarketplace(root, mode = "check") {
-  const read = (path) => JSON.parse(readFileSync(join(root, path), "utf8"));
+  const read = (path) => readJson(join(root, path));
   const pkg = read("package.json");
   if (pkg.name !== "skillkit" || pkg.private !== true ||
-      !/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z.-]+)?$/.test(pkg.version)) {
+      typeof pkg.version !== "string" || !version.test(pkg.version)) {
     throw new Error("Expected the private versioned Skillkit root package.");
   }
 
@@ -45,24 +47,25 @@ export function checkMarketplace(root, mode = "check") {
   const skillNames = new Set();
   const domains = directories(join(root, "plugins"));
   const catalog = read("marketplace.json");
-  const selected = selectDomains(catalog, domains);
+  checkShape(validateMarketplace, "marketplace.json", catalog);
+  const selected = catalog.plugins;
+  for (const domain of selected) {
+    if (!domains.includes(domain)) throw new Error(`marketplace.json: unknown plugin domain: ${domain}`);
+  }
   let skillCount = 0;
   for (const domain of domains) {
     const path = `plugins/${domain}`;
     const manifest = `${path}/plugin.json`;
-    if (!slug.test(domain) || domain.length > 55 ||
+    if (!slug.test(domain) || domain.length > domainLength ||
         !lstatSync(join(root, manifest)).isFile()) {
       throw new Error(`Invalid plugin package: ${path}`);
     }
     const plugin = read(manifest);
-    const author = plugin.author;
-    if (plugin.$schema !== schema || plugin.name !== `skillkit-${domain}` ||
-        typeof plugin.version !== "string" || typeof plugin.description !== "string" ||
-        !plugin.description.trim() || Object.keys(plugin).some((key) => !fields.has(key)) ||
-        !author || typeof author.name !== "string" || !author.name.trim() ||
-        Object.keys(author).some((key) => key !== "name") || plugin.license !== "MIT") {
-      throw new Error(`Invalid Skillkit portable manifest: ${manifest}`);
+    checkShape(validatePlugin, manifest, plugin);
+    if (plugin.name !== `skillkit-${domain}`) {
+      throw new Error(`${manifest}: name must match domain skillkit-${domain}.`);
     }
+    if (plugin.license !== "MIT") throw new Error(`${manifest}: Skillkit domains must use MIT.`);
     if (plugin.version !== pkg.version) {
       if (mode !== "sync-version") {
         throw new Error(`${manifest}: expected version ${pkg.version}, got ${plugin.version}`);

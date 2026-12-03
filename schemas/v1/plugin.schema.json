@@ -1,0 +1,42 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Skillkit domain plugin v1",
+  "description": "Metadata for one domain under plugins/.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "name", "version", "description", "author", "license"],
+  "properties": {
+    "$schema": {
+      "const": "../../schemas/v1/plugin.schema.json"
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+      "maxLength": 64
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?$"
+    },
+    "description": {
+      "$ref": "#/definitions/text"
+    },
+    "author": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": { "$ref": "#/definitions/text" }
+      }
+    },
+    "license": {
+      "$ref": "#/definitions/text"
+    }
+  },
+  "definitions": {
+    "text": {
+      "type": "string",
+      "pattern": "\\S"
+    }
+  }
+}

@@ -2,15 +2,28 @@
 
 Maintain each skill once under `plugins/<domain>/skills/<skill-name>/` and
 each installable domain's identity in its root `plugin.json`. The manifest
-follows [Agent Plugins 1.0](https://agent-plugins.org/plugin-authors/manifest)
-and uses the standard `skills/` layout. The root package owns the collection
-version; Changesets updates that version and synchronizes every manifest.
+uses a first-party Skillkit schema. Plugins keep the standard `skills/` layout.
+The root package owns the collection version; Changesets updates
+that version and synchronizes every manifest.
 
 Edit the root [`marketplace.json`](../marketplace.json) for the marketplace
 identity and the ordered list of domains available to install. The list uses
 folder names, such as `knowledge`. A domain can exist in the repository and
 pass validation without being installable through the CLI. This is not an
 access control: every committed file in the public repository is still public.
+
+## Manifest schemas
+
+- [Marketplace v1](../schemas/v1/marketplace.schema.json) validates
+  `marketplace.json`: identity and the list of installable domain directories.
+- [Domain plugin v1](../schemas/v1/plugin.schema.json) validates
+  `plugins/<domain>/plugin.json`: name, version, description, author, and license.
+
+Each manifest points at its local schema using `$schema`. The authoring
+check uses the same files and adds repository checks for domain names,
+existing paths, unique skill names, license, and version alignment. It
+does not fetch schemas from the network. These files do not change the
+[Agent Skills format](skills-spec.md) for `SKILL.md` or the installer.
 
 ## Add a skill or domain
 
@@ -25,6 +38,7 @@ access control: every committed file in the public repository is still public.
 4. Run the checks and include a Changeset for changes to the install surface:
 
    ```sh
+   npm ci --ignore-scripts
    npm run check:marketplace
    npm run test:marketplace
    ruby scripts/validate-skills.rb

@@ -5,7 +5,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 static NEXT: AtomicUsize = AtomicUsize::new(0);
 const MANIFEST: &str = r#"{
-  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "$schema": "../../schemas/v1/plugin.schema.json",
   "name": "skillkit-tooling",
   "version": "0.0.0",
   "description": "Fixture",
@@ -29,7 +29,7 @@ impl Fixture {
         );
         fixture.write(
             "marketplace.json",
-            r#"{"name":"fixture","displayName":"Fixture","owner":"Example",
+            r#"{"$schema":"./schemas/v1/marketplace.schema.json","name":"fixture","displayName":"Fixture","owner":"Example",
                 "description":"Synthetic catalog","plugins":["tooling"]}"#,
         );
         fixture.write("plugins/tooling/plugin.json", MANIFEST);
@@ -38,13 +38,14 @@ impl Fixture {
             "---\nname: demo\ndescription: Use for a demo. Do not use for production.\n---\n\n# Demo\n",
         );
         let source = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
-        for path in [
-            "scripts/marketplace.mjs",
-            "scripts/validate-skills.rb",
-            "config/skills-validation.yml",
-        ] {
+        for path in ["scripts/validate-skills.rb", "config/skills-validation.yml"] {
             fixture.write(path, &fs::read_to_string(source.join(path)).unwrap());
         }
+        let validator = serde_json::to_string(&source.join("scripts/marketplace.mjs")).unwrap();
+        fixture.write(
+            "scripts/marketplace.mjs",
+            &format!("import {{ checkMarketplace }} from {validator}; checkMarketplace(process.cwd());\n"),
+        );
         fixture
     }
 
@@ -101,7 +102,7 @@ fn scaffolds_from_a_nested_directory_without_replacing_an_existing_skill() {
 fn checks_the_catalog_without_rewriting_it() {
     let f = Fixture::new();
     assert_ok(f.run("", &["check"]));
-    let raw = r#"{"name":"skillkit","displayName":"Fixture","owner":"Example",
+    let raw = r#"{"$schema":"./schemas/v1/marketplace.schema.json","name":"skillkit","displayName":"Fixture","owner":"Example",
                 "description":"Synthetic catalog","plugins":["unknown"]}"#;
     f.write("marketplace.json", raw);
     assert!(!f.run("", &["check"]).status.success());
