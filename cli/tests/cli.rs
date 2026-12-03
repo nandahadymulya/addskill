@@ -38,7 +38,10 @@ impl Fixture {
             "---\nname: demo\ndescription: Use for a demo. Do not use for production.\n---\n\n# Demo\n",
         );
         let source = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
-        for path in ["scripts/validate-skills.rb", "config/skills-validation.yml"] {
+        for path in [
+            "scripts/validate-skills.rb",
+            "scripts/validation/skills.yml",
+        ] {
             fixture.write(path, &fs::read_to_string(source.join(path)).unwrap());
         }
         let validator = serde_json::to_string(&source.join("scripts/marketplace.mjs")).unwrap();

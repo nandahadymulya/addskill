@@ -6,7 +6,7 @@ require "yaml"
 
 class SkillValidator
   ROOT = File.expand_path("..", __dir__)
-  POLICY = YAML.safe_load_file(File.join(ROOT, "config/skills-validation.yml"))
+  POLICY = YAML.safe_load_file(File.join(__dir__, "validation", "skills.yml"))
                .fetch("allowed_frontmatter_keys")
   NAME = /\A[a-z][a-z0-9]*(?:-[a-z0-9]+)*\z/
   CLIENT = /\b(?:Claude(?: Code)?|Cursor|Codex|Antigravity|Gemini|Grok)\b/i

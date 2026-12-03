@@ -8,8 +8,8 @@ first.
 - Include one matching prompt and one nearby prompt that should not trigger it.
 - Link supporting files only when the workflow needs them. Check all bundled
   paths from a copy of the skill directory.
-- Run `ruby scripts/validate-skills.rb` and review any warnings. See the
-  [validator rules](docs/skills-validation.md).
+- Run the [repository checks](docs/authoring-cli.md#run-repository-checks)
+  and review any warnings. See the [skill validation rules](docs/skills-validation.md).
 - Use synthetic or explicitly public evidence in examples and fixtures.
 - State what you tested and any client-specific behavior you could not verify.
 
@@ -19,5 +19,5 @@ Submit changes for maintainer review; passing checks does not authorize merging.
 For changes that affect users, follow the [release guide](docs/releasing.md)
 and include a Changeset. Do not publish from a feature branch.
 
-The [authoring CLI](docs/authoring-cli.md) wraps the same validator and
-marketplace generator for local development.
+The [authoring CLI](docs/authoring-cli.md) provides one command to validate
+manifests and skills in a trusted checkout.

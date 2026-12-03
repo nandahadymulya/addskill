@@ -10,6 +10,8 @@
   <p>
     <a href="#get-started">Start</a>
     ·
+    <a href="./docs/marketplace.md">Marketplace</a>
+    ·
     <a href="./docs/skills-spec.md">Spec</a>
     ·
     <a href="./CONTRIBUTING.md">Contributing</a>
@@ -21,13 +23,14 @@
 
 # Skillkit
 
-Skillkit is a shared home for reusable agent skills and the conventions used
-to write them. Its CLI installs one skill or an entire domain.
+Skillkit is a portable Agent Skills collection with a versioned manifest
+format and a Rust CLI. Install one skill or all skills in a domain into a
+Claude Code or Codex project. Each install uses an explicit Git commit.
 
 ## Get started
 
-Use Cargo to install the CLI from a reviewed Skillkit Git commit. Replace
-`YOUR_REVIEWED_COMMIT_SHA` with its full Git SHA:
+Install the CLI with Cargo and Git from a reviewed Skillkit commit.
+Replace `YOUR_REVIEWED_COMMIT_SHA` with its full Git SHA:
 
 ```sh
 rev=YOUR_REVIEWED_COMMIT_SHA
@@ -35,21 +38,27 @@ cargo install --git https://github.com/nandahadymulya/skillkit.git \
   --rev "$rev" --locked skillkit
 ```
 
-From your project's root, install a skill or switch `codex` to `claude`:
+From your project's root, install one skill or a domain. Use the same
+`rev` value set above:
 
 ```sh
 skillkit install second-brain --client codex --rev "$rev"
+skillkit install domain engineering --client claude --rev "$rev"
 ```
 
 See the [marketplace guide](docs/marketplace.md) for available domains and
-upgrade instructions. Install commands do not require a Skillkit checkout.
+upgrade instructions. The installer keeps supporting files with each skill,
+does not run them, and refuses to overwrite existing skill directories.
 
-## Why Skillkit
+## Repository layout
 
-Maintaining skills across repositories should not mean rewriting the same
-conventions for every project. Skillkit keeps shared formats and reusable
-workflows together. Each project keeps its own knowledge, permissions, and
-approval rules.
+- [`marketplace.json`](marketplace.json): the list of installable domains
+- [`plugins/`](plugins/): domain manifests and reusable skill packages
+- [`schemas/`](schemas/): JSON schemas for the marketplace and domain manifests
+- [`cli/`](cli/): Rust installer and authoring commands
+- [`scripts/`](scripts/): validation and release helpers
+- [`docs/`](docs/): [plugin framework](docs/plugin-framework.md),
+  [skill spec](docs/skills-spec.md), and [authoring CLI](docs/authoring-cli.md)
 
 ## Contributing
 
