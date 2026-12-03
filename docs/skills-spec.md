@@ -42,27 +42,28 @@ metadata:
 ---
 ```
 
-## Optional files
+## Directory structure
+
+In Skillkit, a package like `my-skill` lives under `skills/my-skill/`.
+Only `SKILL.md` is required by the Agent Skills format.
 
 ```text
-skills/second-brain/
-├── README.md
-├── SKILL.md
-├── references/
-│   ├── ingest.md
-│   ├── compile.md
-│   └── source.md
-└── assets/
-    ├── logo.svg
-    └── logo-small.svg
+my-skill/
+├── SKILL.md          # Required: metadata + instructions
+├── scripts/          # Optional: executable code
+├── references/       # Optional: documentation
+├── assets/           # Optional: templates, resources
+└── ...               # Any additional files or directories
 ```
+
+### Skillkit conventions
 
 - A per-skill `README.md` can show the logo, purpose, and example prompt for
   people browsing the repository. Runtime instructions belong in `SKILL.md`.
-- Put templates, examples, and detailed guidance in `references/`.
+- Put detailed guidance and reference examples in `references/`.
 - Put executable helpers in `scripts/` only when they are needed.
-- Put images or other reusable assets in `assets/`. Both `metadata.logo` and
-  `metadata.logo-small` must resolve to bundled files when present.
+- Put templates, images, and other reusable resources in `assets/`. Both
+  `metadata.logo` and `metadata.logo-small` must resolve to bundled files when present.
 
 Use paths relative to the skill directory for bundled resources. Keep
 `SKILL.md` focused on the task, what it may change, and when to read a reference.
