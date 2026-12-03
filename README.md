@@ -28,8 +28,15 @@ CLI for installing one skill or an entire domain in your project.
 
 ## Get started
 
-[Install AddSkill](docs/install.md) using the prebuilt binaries for macOS,
-Linux, or Windows from [GitHub Releases](https://github.com/nandahadymulya/addskill/releases).
+On macOS or Linux, download the latest installer. Review it before running it.
+
+```sh
+curl -fsSLO https://github.com/nandahadymulya/addskill/releases/latest/download/install.sh
+sh install.sh
+```
+
+See the [installation guide](docs/install.md) for Windows, PATH setup, or a
+specific version. Prebuilt binaries don't need Rust or Cargo.
 
 You'll need **Git** to install skills. From your project's root, install
 one skill or a domain using a reviewed AddSkill commit:
