@@ -34,7 +34,7 @@ fn fixture() -> (tempfile::TempDir, tempfile::TempDir, String) {
     git(p, &["init", "-q"]);
     fs::write(
         p.join("marketplace.json"),
-        r#"{"name":"skillkit","plugins":["knowledge"]}"#,
+        r#"{"name":"addskill","plugins":["knowledge"]}"#,
     )
     .unwrap();
     for (domain, skill) in [

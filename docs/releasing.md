@@ -1,6 +1,6 @@
-# Releasing Skillkit
+# Releasing AddSkill
 
-Skillkit releases as one collection. The private root `package.json` is the
+AddSkill releases as one collection. The private root `package.json` is the
 version source for the portable domain manifests.
 Do not version individual skill directories or publish the tooling package to
 npm. Changesets prepares the version and changelog; it does not publish here.
@@ -14,7 +14,7 @@ pnpm install --frozen-lockfile --ignore-scripts
 pnpm run changeset
 ```
 
-Choose the bump for the single `skillkit` package. Use patch for a fix, minor
+Choose the bump for the single `addskill` package. Use patch for a fix, minor
 for a capability, and call out breaking changes explicitly. Skip Changesets
 for internal changes with no consumer impact. Review the generated note as
 part of the feature pull request.
@@ -82,4 +82,4 @@ instead. Git is still needed by `addskill install` to fetch the pinned skills.
 
 Do not document registry commands as live until the corresponding channel has
 been published and smoke-tested. Before first release, use the pinned Git
-installation in [Install AddSkill](install.md).
+installation in [Build from source](../cli/README.md#build-from-source).

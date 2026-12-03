@@ -1,11 +1,11 @@
 # Skill specification
 
-Skillkit uses the [Agent Skills specification](https://agentskills.io/specification)
+AddSkill uses the [Agent Skills specification](https://agentskills.io/specification)
 as its baseline. This page defines the narrower authoring profile for skills
-maintained or distributed by Skillkit. Sending a skill to a project does not
-send project rules or knowledge back to Skillkit.
+maintained or distributed by AddSkill. Sending a skill to a project does not
+send project rules or knowledge back to AddSkill.
 
-## Skillkit profile
+## AddSkill profile
 
 Each skill lives in its own directory with a `SKILL.md` entry point. The file
 starts with YAML frontmatter, followed by the Markdown instructions.
@@ -45,7 +45,7 @@ metadata:
 
 ## Directory structure
 
-In Skillkit, a package like `my-skill` lives under `plugins/<domain>/skills/my-skill/`.
+In AddSkill, a package like `my-skill` lives under `plugins/<domain>/skills/my-skill/`.
 Only `SKILL.md` is required by the Agent Skills format.
 
 ```text
@@ -57,7 +57,7 @@ my-skill/
 └── ...               # Any additional files or directories
 ```
 
-### Skillkit conventions
+### AddSkill conventions
 
 - A per-skill `README.md` can show the logo, purpose, and example prompt for
   people browsing the repository. Runtime instructions belong in `SKILL.md`.
@@ -82,7 +82,7 @@ the consuming project and its client.
 
 ## Reuse across repositories
 
-Use the [Skillkit CLI](marketplace.md#install) to install a skill together
+Use the [AddSkill CLI](marketplace.md#install) to install a skill together
 with its supporting files from a pinned commit. Record that commit in
 the consuming repository and review updates through a pull request. Keep
 project paths, credentials, and approval rules in the consuming project.

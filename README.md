@@ -5,7 +5,7 @@
   ![logo](./assets/logo.png)
 
   [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-  [![GitHub stars](https://img.shields.io/github/stars/nandahadymulya/skillkit?color=blue)](https://github.com/nandahadymulya/skillkit/stargazers)
+  [![GitHub stars](https://img.shields.io/github/stars/nandahadymulya/addskill?color=blue)](https://github.com/nandahadymulya/addskill/stargazers)
 
   <p>
     <a href="#get-started">Start</a>
@@ -21,20 +21,20 @@
 </div>
 <!-- markdownlint-enable MD033 -->
 
-# Skillkit
+# AddSkill
 
-Skillkit is a portable Agent Skills collection with a versioned manifest
+AddSkill is a portable Agent Skills collection with a versioned manifest
 format and a Rust CLI called `addskill`. Install one skill or a whole domain
 into a [supported client](docs/clients.md). Each install uses an explicit
 Git commit.
 
 ## Get started
 
-[Install AddSkill](docs/install.md) with Cargo from a pinned GitHub commit.
-Homebrew, crates.io, npx/bunx, and curl are staged for a future release.
+[Install AddSkill](docs/install.md) for the current options. Prebuilt
+installers for Homebrew, curl, npx, and bunx are staged but not yet released.
 
-From your project's root, install one skill or a domain using a reviewed
-Skillkit commit:
+You'll need **Git** to install skills. From your project's root, install
+one skill or a domain using a reviewed AddSkill commit:
 
 ```sh
 rev=YOUR_REVIEWED_COMMIT_SHA
@@ -52,7 +52,7 @@ does not run them, and refuses to overwrite existing skill directories.
 - [`marketplace.json`](marketplace.json): the list of installable domains
 - [`plugins/`](plugins/): domain manifests and reusable skill packages
 - [`schemas/`](schemas/): JSON schemas for the marketplace and domain manifests
-- [`cli/`](cli/): Rust installer and authoring commands
+- [`cli/`](cli/README.md): Rust CLI implementation and maintainer setup
 - [`scripts/`](scripts/): validation and release helpers
 - [`docs/`](docs/): [plugin framework](docs/plugin-framework.md),
   [skill spec](docs/skills-spec.md), and [authoring CLI](docs/authoring-cli.md)
@@ -67,4 +67,4 @@ Read [Contributing](CONTRIBUTING.md) before opening a pull request.
 ## Security
 
 For disclosure and publication boundaries, see [Security](SECURITY.md).
-Skillkit is available under the [MIT License](LICENSE).
+AddSkill is available under the [MIT License](LICENSE).

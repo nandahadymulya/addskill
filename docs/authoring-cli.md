@@ -1,18 +1,13 @@
-# Skillkit authoring CLI
+# AddSkill authoring CLI
 
 The Rust crate lives in [`cli/`](../cli/) and builds the `addskill` binary.
 For end-user installation, see
-the [marketplace guide](marketplace.md). The authoring commands require a
-trusted Skillkit checkout because `validate` runs the workspace scripts.
+the [installation guide](install.md). The authoring commands require a
+trusted AddSkill checkout because `validate` runs the workspace scripts.
 For CLI syntax and completion, see the
 [CLI cheatsheet](cli-cheatsheet.md).
 
-## Requirements
-
-- Rust and Cargo 1.85 or newer.
-- Bun 1.4.5 or newer to run the manifest validator.
-- pnpm for dev dependencies. CI uses Node.js 24 to run pnpm.
-- Ruby 3.1 or newer for the skill validator used by `validate`.
+Set up the [maintainer toolchain](../cli/README.md#maintainer-toolchain) first.
 
 ## Create and check a skill
 

@@ -7,7 +7,7 @@ use std::io::{ErrorKind, Write};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-const UPSTREAM: &str = "https://github.com/nandahadymulya/skillkit.git";
+const UPSTREAM: &str = "https://github.com/nandahadymulya/addskill.git";
 const MAX_FILE: usize = 8 * 1024 * 1024;
 const MAX_INSTALL: usize = 32 * 1024 * 1024;
 

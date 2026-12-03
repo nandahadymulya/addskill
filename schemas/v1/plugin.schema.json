@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/nandahadymulya/skillkit/main/schemas/v1/plugin.schema.json",
-  "title": "Skillkit domain plugin v1",
+  "$id": "https://raw.githubusercontent.com/nandahadymulya/addskill/main/schemas/v1/plugin.schema.json",
+  "title": "AddSkill domain plugin v1",
   "description": "Metadata for one domain under plugins/.",
   "type": "object",
   "additionalProperties": false,

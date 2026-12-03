@@ -1,6 +1,6 @@
 {
   "$schema": "../../schemas/v1/plugin.schema.json",
-  "name": "skillkit-design",
+  "name": "addskill-design",
   "version": "0.0.0",
   "description": "Create and review banners and icons.",
   "author": {

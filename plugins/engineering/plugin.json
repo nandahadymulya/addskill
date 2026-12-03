@@ -1,6 +1,6 @@
 {
   "$schema": "../../schemas/v1/plugin.schema.json",
-  "name": "skillkit-engineering",
+  "name": "addskill-engineering",
   "version": "0.0.0",
   "description": "Implement and verify changes, review infrastructure, and prepare GitHub handoffs.",
   "author": {

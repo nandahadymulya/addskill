@@ -20,7 +20,7 @@ function syncOrCheck(sync) {
   const { version } = JSON.parse(read("package.json"));
   if (typeof version !== "string" ||
       !/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z.-]+)?$/.test(version)) {
-    throw new Error("Invalid Skillkit collection version in package.json.");
+    throw new Error("Invalid AddSkill collection version in package.json.");
   }
 
   const cargo = read(cargoPath);

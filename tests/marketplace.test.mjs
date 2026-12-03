@@ -6,24 +6,24 @@ import test from "node:test";
 import { checkMarketplace } from "../scripts/marketplace.mjs";
 
 function fixture(t) {
-  const root = mkdtempSync(join(tmpdir(), "skillkit-marketplace-"));
+  const root = mkdtempSync(join(tmpdir(), "addskill-marketplace-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const write = (path, value) => writeFileSync(join(root, path), JSON.stringify(value));
   const read = (path) => JSON.parse(readFileSync(join(root, path), "utf8"));
-  const setVersion = (version) => write("package.json", { name: "skillkit", private: true, version });
+  const setVersion = (version) => write("package.json", { name: "addskill", private: true, version });
   const add = (domain, skill) => {
     const plugin = `plugins/${domain}`;
     mkdirSync(join(root, plugin, "skills", skill), { recursive: true });
     writeFileSync(join(root, plugin, "skills", skill, "SKILL.md"), `---\nname: ${skill}\ndescription: A test skill\n---\n`);
     write(`${plugin}/plugin.json`, {
       $schema: "../../schemas/v1/plugin.schema.json",
-      name: `skillkit-${domain}`, version: "0.0.0", description: "Synthetic release fixture",
+      name: `addskill-${domain}`, version: "0.0.0", description: "Synthetic release fixture",
       author: { name: "Example" }, license: "MIT",
     });
   };
   const setCatalog = (plugins, metadata = {}) => write("marketplace.json", {
     $schema: "./schemas/v1/marketplace.schema.json",
-    name: "fixture-marketplace", displayName: "Fixture", owner: "Example",
+    name: "addskill", displayName: "Fixture", owner: "Example",
     description: "Synthetic catalog", plugins, ...metadata,
   });
   setVersion("0.0.0");
@@ -83,8 +83,19 @@ test("rejects shapes that violate the first-party schemas", (t) => {
   assert.throws(() => checkMarketplace(f.root), /plugin\.json.*\/\$schema.*local/);
 });
 
+test("keeps marketplace and domain IDs in the same namespace", (t) => {
+  const f = fixture(t);
+  f.add("tooling", "repo-scaffolding");
+  f.setCatalog(["tooling"], { name: "other-marketplace" });
+  assert.throws(() => checkMarketplace(f.root), /match the root package name/);
+  f.setCatalog(["tooling"]);
+  const path = "plugins/tooling/plugin.json";
+  f.write(path, { ...f.read(path), name: "skillkit-tooling" });
+  assert.throws(() => checkMarketplace(f.root), /name must be addskill-tooling/);
+});
+
 test("v1 schemas declare Draft 2020-12 and distinct canonical IDs", () => {
-  const base = "https://raw.githubusercontent.com/nandahadymulya/skillkit/main/schemas/v1/";
+  const base = "https://raw.githubusercontent.com/nandahadymulya/addskill/main/schemas/v1/";
   for (const file of ["marketplace.schema.json", "plugin.schema.json"]) {
     const schema = JSON.parse(readFileSync(new URL(`../schemas/v1/${file}`, import.meta.url), "utf8"));
     assert.equal(schema.$schema, "https://json-schema.org/draft/2020-12/schema");

@@ -1,5 +1,5 @@
 ---
-"skillkit": minor
+"addskill": minor
 ---
 
 Add project-local install targets for Gemini CLI, Cursor / Grok Build

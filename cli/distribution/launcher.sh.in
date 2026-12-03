@@ -9,7 +9,7 @@ case "$(uname -s):$(uname -m)" in
   *) fail "unsupported platform: $(uname -s) $(uname -m)" ;;
 esac
 
-url="https://github.com/nandahadymulya/skillkit/releases/download/v$version/$asset"
+url="https://github.com/nandahadymulya/addskill/releases/download/v$version/$asset"
 command -v curl >/dev/null 2>&1 || fail "curl is required"
 if command -v sha256sum >/dev/null 2>&1; then
   hash_file() { sha256sum "$1"; }

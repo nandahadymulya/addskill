@@ -1,6 +1,6 @@
 # Security policy
 
-Skillkit is public. Do not commit credentials, private source material,
+AddSkill is public. Do not commit credentials, private source material,
 customer data, or internal project paths. Use synthetic examples when they can
 show the same behavior.
 

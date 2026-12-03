@@ -1,6 +1,6 @@
 {
   "$schema": "../../schemas/v1/plugin.schema.json",
-  "name": "skillkit-audio",
+  "name": "addskill-audio",
   "version": "0.0.0",
   "description": "Verify audio changes with repeatable signal and listening checks.",
   "author": {

@@ -1,6 +1,6 @@
 {
   "$schema": "../../schemas/v1/plugin.schema.json",
-  "name": "skillkit-documentation",
+  "name": "addskill-documentation",
   "version": "0.0.0",
   "description": "Maintain source-backed repository and product documentation.",
   "author": {

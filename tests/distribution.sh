@@ -27,7 +27,7 @@ cat > "$tmp/tools/curl" <<'CURL'
 set -eu
 while [ "$1" != --output ]; do shift; done
 case "$3" in
-  https://github.com/nandahadymulya/skillkit/releases/download/v*/addskill-*) ;;
+  https://github.com/nandahadymulya/addskill/releases/download/v*/addskill-*) ;;
   *) exit 2 ;;
 esac
 cp "$FIXTURE_BINARY" "$2"

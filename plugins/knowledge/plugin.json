@@ -1,6 +1,6 @@
 {
   "$schema": "../../schemas/v1/plugin.schema.json",
-  "name": "skillkit-knowledge",
+  "name": "addskill-knowledge",
   "version": "0.0.0",
   "description": "Capture authorized evidence and draft source-backed wiki updates.",
   "author": {

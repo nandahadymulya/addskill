@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/nandahadymulya/skillkit/main/schemas/v1/marketplace.schema.json",
-  "title": "Skillkit marketplace v1",
-  "description": "The identity and installable domain list of a Skillkit collection.",
+  "$id": "https://raw.githubusercontent.com/nandahadymulya/addskill/main/schemas/v1/marketplace.schema.json",
+  "title": "AddSkill marketplace v1",
+  "description": "The identity and installable domain list of a AddSkill collection.",
   "type": "object",
   "additionalProperties": false,
   "required": ["$schema", "name", "displayName", "owner", "description", "plugins"],

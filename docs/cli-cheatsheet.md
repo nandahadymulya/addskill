@@ -13,8 +13,8 @@ addskill install domain --help
 
 ## Install or update the CLI
 
-See [Install AddSkill](install.md) for the current GitHub install command and
-the available or staged package channels.
+See [Install AddSkill](install.md) for user-facing install channels and the
+pre-release source build link.
 
 ## Use skills in a project
 
@@ -32,9 +32,9 @@ result shows the client, installed paths, and pinned commit. An existing
 skill directory is not overwritten. See the [marketplace guide](marketplace.md)
 for domains, first-time setup, and upgrades.
 
-## Maintain Skillkit
+## Maintain AddSkill
 
-Run from a trusted Skillkit checkout with authoring dependencies installed.
+Run from a trusted AddSkill checkout with authoring dependencies installed.
 
 ```sh
 addskill init skill my-skill --domain knowledge

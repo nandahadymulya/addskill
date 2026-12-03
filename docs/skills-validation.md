@@ -26,7 +26,7 @@ Client adapters are outside this portable profile. A bundled
 
 | Field | Error | Warning |
 | --- | --- | --- |
-| `name` | Not a string, over 64 characters, mismatched folder, or invalid Skillkit slug | None |
+| `name` | Not a string, over 64 characters, mismatched folder, or invalid AddSkill slug | None |
 | `description` | Empty, not a string, or over 1,024 characters | No recognized negative trigger |
 | `license` | Empty or not a string | None; prefer an SPDX identifier such as MIT, or name the bundled license file |
 | `compatibility` | Empty, not a string, or over 500 characters | Names a client; check that the dependency is real |
@@ -34,7 +34,7 @@ Client adapters are outside this portable profile. A bundled
 
 <!-- markdownlint-enable MD013 -->
 
-A Skillkit name starts with a lowercase ASCII letter. Use lowercase ASCII
+A AddSkill name starts with a lowercase ASCII letter. Use lowercase ASCII
 letters and digits with single hyphens between segments. A negative trigger
 describes a plausible request the skill should leave alone. The validator checks
 recognizable phrases, not their quality; reviewers should check a near-miss prompt.

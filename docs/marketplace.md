@@ -1,6 +1,6 @@
-# Skillkit marketplace
+# AddSkill marketplace
 
-Skillkit installs skills through its CLI, `addskill`. Each domain can be installed
+AddSkill installs skills through its CLI, `addskill`. Each domain can be installed
 independently. Pick one domain or one skill:
 
 | Domain | Skills |
@@ -16,8 +16,8 @@ independently. Pick one domain or one skill:
 ## Install
 
 First [install the CLI](../README.md#get-started). From your project's root,
-use the full SHA of a reviewed Skillkit commit. Install needs Git; the
-project does not need a Skillkit checkout.
+use the full SHA of a reviewed AddSkill commit. Install needs Git; the
+project does not need a AddSkill checkout.
 
 ```sh
 rev=YOUR_REVIEWED_COMMIT_SHA
@@ -25,7 +25,7 @@ addskill install second-brain --client codex --rev "$rev"
 addskill install domain engineering --client claude --rev "$rev"
 ```
 
-The CLI fetches only the pinned revision from the public Skillkit source.
+The CLI fetches only the pinned revision from the public AddSkill source.
 See [client targets](clients.md) for the project paths and shared folders.
 The whole skill directory travels together. The installer does not execute
 bundled scripts or require Bun, pnpm, or Ruby.
@@ -33,7 +33,7 @@ bundled scripts or require Bun, pnpm, or Ruby.
 A domain installs its skills as individual packages. The CLI does not
 register a native marketplace or install hooks or agents. Remote team
 marketplaces are not supported yet.
-For a local smoke test, pass `--source /path/to/skillkit` and a full commit
+For a local smoke test, pass `--source /path/to/addskill` and a full commit
 SHA from that repository; working tree edits are not installed.
 
 ## Upgrade

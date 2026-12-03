@@ -1,5 +1,5 @@
 ---
-"skillkit": minor
+"addskill": minor
 ---
 
 Prepare one versioned AddSkill distribution for GitHub binaries, Homebrew,
