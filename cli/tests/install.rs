@@ -28,10 +28,14 @@ fn install(project: &Path, source: &Path, rev: &str, args: &[&str]) -> Output {
 }
 
 fn fixture() -> (tempfile::TempDir, tempfile::TempDir, String) {
-    let repo = tempfile::tempdir().unwrap();
+    let repo = tempfile::Builder::new()
+        .prefix("addskill source ")
+        .tempdir()
+        .unwrap();
     let project = tempfile::tempdir().unwrap();
     let p = repo.path();
     git(p, &["init", "-q"]);
+    git(p, &["config", "core.autocrlf", "false"]);
     fs::write(
         p.join("marketplace.json"),
         r#"{"name":"addskill","plugins":["knowledge"]}"#,
@@ -89,7 +93,10 @@ fn installs_the_exact_pinned_skill_and_its_references_for_codex() {
     assert!(result.stderr.is_empty());
     assert_eq!(
         String::from_utf8_lossy(&result.stdout),
-        format!("Installed one for Codex\n  Path: .agents/skills/one\n  Commit: {rev}\n")
+        format!(
+            "Installed one for Codex\n  Path: {}\n  Commit: {rev}\n",
+            Path::new(".agents").join("skills").join("one").display()
+        )
     );
     let dest = project.path().join(".agents/skills");
     assert_eq!(

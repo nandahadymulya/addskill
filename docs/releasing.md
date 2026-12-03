@@ -44,7 +44,8 @@ release:
    Inspect it and push only the reviewed tag.
 2. Run **Build** (`build.yml`) manually on `main` at that exact commit.
    Build tests each platform and stages one universal macOS binary, two Linux
-   binaries, a shell installer, Homebrew formula, and one npm tarball.
+   binaries, Windows x64 ZIP, matching shell and PowerShell installers, a
+   Homebrew formula, and one npm tarball.
 3. Run **Release** (`release.yml`) on `main` with the tag and the successful
    Build run ID. It verifies that the tag and run match, checks the package
    and formula, and generates `SHA256SUMS`. By default it only verifies.

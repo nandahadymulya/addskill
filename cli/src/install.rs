@@ -55,9 +55,14 @@ impl<'a> Install<'a> {
     pub fn run(&self, project: &Path) -> Result<()> {
         let client_dir = self.client.directory();
         let source = match self.source {
-            Some(path) => fs::canonicalize(project.join(path))
-                .map_err(|e| format!("--source must be a local Git repository: {e}"))?
-                .into_os_string(),
+            Some(path) => {
+                let path = std::path::absolute(project.join(path))
+                    .map_err(|e| format!("--source must be a local Git repository: {e}"))?;
+                if !path.is_dir() {
+                    return Err("--source must be a local Git repository directory.".into());
+                }
+                path.into_os_string()
+            }
             None => UPSTREAM.into(),
         };
         let temp = tempfile::tempdir().map_err(|e| e.to_string())?;
@@ -80,7 +85,7 @@ impl<'a> Install<'a> {
             temp.path(),
             &["rev-parse", "--verify", "FETCH_HEAD^{commit}"],
         )?;
-        if resolved != format!("{}\n", self.rev).as_bytes() {
+        if std::str::from_utf8(&resolved).map(str::trim_end) != Ok(self.rev) {
             return Err("The fetched commit did not match --rev.".into());
         }
         let skills = self.read_skills(temp.path())?;
@@ -201,7 +206,7 @@ impl<'a> Install<'a> {
                 if matches!(self.target, Target::Skill(desired) if name != desired) {
                     continue;
                 }
-                if !valid_slug(name, 64) || !safe_relative(relative) {
+                if !valid_slug(name, 64) || !portable_component(name) || !safe_relative(relative) {
                     return Err(format!("Invalid bundled path: {path}"));
                 }
                 let fields: Vec<_> = meta.split_ascii_whitespace().collect();
@@ -261,23 +266,24 @@ fn set_executable(_file: &fs::File, _executable: bool) -> std::io::Result<()> {
 
 fn git(root: &Path, args: &[&str]) -> Result<Vec<u8>> {
     let path = std::env::var_os("PATH").unwrap_or_default();
-    let output = Command::new("git")
-        .env_clear()
+    let mut git = Command::new("git");
+    git.env_clear()
         .env("PATH", path)
         .env("GIT_CONFIG_NOSYSTEM", "1")
         .env("GIT_CONFIG_GLOBAL", root.join("no-global-config"))
         .env("GIT_TERMINAL_PROMPT", "0")
-        .env("GIT_ALLOW_PROTOCOL", "https:file")
-        .current_dir(root)
-        .args(args)
-        .output()
-        .map_err(|e| {
-            if e.kind() == ErrorKind::NotFound {
-                "Git is required to install skills. Install Git and retry.".into()
-            } else {
-                format!("Could not start Git: {e}")
-            }
-        })?;
+        .env("GIT_ALLOW_PROTOCOL", "https:file");
+    #[cfg(windows)]
+    if let Some(system_root) = std::env::var_os("SystemRoot") {
+        git.env("SystemRoot", system_root);
+    }
+    let output = git.current_dir(root).args(args).output().map_err(|e| {
+        if e.kind() == ErrorKind::NotFound {
+            "Git is required to install skills. Install Git and retry.".into()
+        } else {
+            format!("Could not start Git: {e}")
+        }
+    })?;
     if output.status.success() {
         Ok(output.stdout)
     } else {
@@ -290,18 +296,52 @@ fn git(root: &Path, args: &[&str]) -> Result<Vec<u8>> {
 }
 
 fn safe_relative(path: &str) -> bool {
-    path.split('/').all(|p| {
-        !p.is_empty()
-            && !matches!(p, "." | "..")
-            && !p.eq_ignore_ascii_case(".git")
-            && !p.contains(['\\', ':'])
-            && !p.chars().any(char::is_control)
+    path.split('/').all(portable_component)
+}
+
+fn portable_component(name: &str) -> bool {
+    if name.is_empty()
+        || name.ends_with([' ', '.'])
+        || name.eq_ignore_ascii_case(".git")
+        || name.contains(['<', '>', ':', '"', '\\', '|', '?', '*'])
+        || name.chars().any(char::is_control)
+    {
+        return false;
+    }
+    let stem = name
+        .split('.')
+        .next()
+        .unwrap_or_default()
+        .trim_end()
+        .to_ascii_uppercase();
+    !matches!(
+        stem.as_str(),
+        "CON" | "PRN" | "AUX" | "NUL" | "CONIN$" | "CONOUT$"
+    ) && !["COM", "LPT"].into_iter().any(|prefix| {
+        stem.strip_prefix(prefix).is_some_and(|unit| {
+            matches!(
+                unit,
+                "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "¹" | "²" | "³"
+            )
+        })
     })
+}
+
+#[cfg(windows)]
+fn is_real_dir(meta: &fs::Metadata) -> bool {
+    use std::os::windows::fs::MetadataExt;
+    const REPARSE_POINT: u32 = 0x400;
+    meta.is_dir() && meta.file_attributes() & REPARSE_POINT == 0
+}
+
+#[cfg(not(windows))]
+fn is_real_dir(meta: &fs::Metadata) -> bool {
+    meta.is_dir()
 }
 
 fn ensure_dir(path: &Path) -> Result<()> {
     match fs::symlink_metadata(path) {
-        Ok(meta) if meta.is_dir() => Ok(()),
+        Ok(meta) if is_real_dir(&meta) => Ok(()),
         Ok(_) => Err(format!("Expected a real directory at {}.", path.display())),
         Err(e) if e.kind() == ErrorKind::NotFound => {
             fs::create_dir(path).map_err(|e| format!("Cannot create {}: {e}", path.display()))
@@ -318,5 +358,18 @@ fn require_absent(path: &Path) -> Result<()> {
         )),
         Err(e) if e.kind() == ErrorKind::NotFound => Ok(()),
         Err(e) => Err(format!("Cannot check {}: {e}", path.display())),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::safe_relative;
+
+    #[test]
+    fn rejects_paths_that_cannot_be_written_portably() {
+        for path in ["references/CON.md", "assets/LPT1.svg", "notes. ", "bad?.md"] {
+            assert!(!safe_relative(path), "{path}");
+        }
+        assert!(safe_relative("references/format.md"));
     }
 }

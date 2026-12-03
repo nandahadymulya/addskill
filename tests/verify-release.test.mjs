@@ -29,7 +29,7 @@ test("binds release assets to the tagged Build run and refuses invalid npm publi
   for (const dir of ["stage/release", "stage/Formula", "stage/packages", "pack/package", "bin", "published"]) {
     mkdirSync(join(cwd, dir), { recursive: true });
   }
-  for (const file of ["addskill-darwin-universal", "addskill-linux-arm64", "addskill-linux-x64", "install.sh"]) {
+  for (const file of ["addskill-darwin-universal", "addskill-linux-arm64", "addskill-linux-x64", "addskill-windows-x64.zip", "install.sh", "install.ps1"]) {
     writeFileSync(join(cwd, "stage/release", file), "staged fixture\n");
   }
   writeFileSync(join(cwd, "stage/Formula/addskill.rb"), 'version "0.1.0"\n');

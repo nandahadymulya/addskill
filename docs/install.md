@@ -14,7 +14,8 @@ Prebuilt installers are not available yet. To try an unreleased build, see
 These channels are staged, not live. Replace `X.Y.Z` with a version
 published through the channel you're using. The Mac download is one universal
 binary for Apple Silicon and Intel. glibc Linux has separate ARM64 and x64
-downloads. Prebuilt installs don't need Rust.
+downloads. Windows x64 has a ZIP and a PowerShell installer. Prebuilt
+installs don't need Rust.
 
 ### Homebrew
 
@@ -57,6 +58,28 @@ sh addskill-install.sh
 
 The default destination is `~/.local/bin`. Add that directory to your
 `PATH`, or pass a destination: `sh addskill-install.sh /path/to/bin`.
+
+### Windows x64
+
+Download `install.ps1` and `SHA256SUMS` from the matching [GitHub Release][releases].
+In PowerShell, compare the installer's SHA-256 with the release entry before
+running it:
+
+```powershell
+Get-FileHash -Algorithm SHA256 -LiteralPath .\install.ps1
+Unblock-File -LiteralPath .\install.ps1
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\install.ps1
+```
+
+The installer checks the ZIP checksum, installs under
+`%LOCALAPPDATA%\Programs\AddSkill`, and adds that directory to your user
+`PATH`. It does not require admin or replace an existing executable.
+Open a new terminal and run `addskill --version`.
+
+If you prefer no script or your machine restricts scripts, verify and extract
+`addskill-windows-x64.zip`, then add the extracted directory to your user
+`PATH`. Install Git for Windows before fetching skills. The Homebrew, shell,
+and npm launchers target macOS/Linux only.
 
 ## Install a skill
 

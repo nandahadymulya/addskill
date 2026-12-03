@@ -4,7 +4,7 @@ import { appendFileSync, copyFileSync, lstatSync, mkdirSync, mkdtempSync, readFi
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-const binaries = ["addskill-darwin-universal", "addskill-linux-arm64", "addskill-linux-x64"];
+const binaries = ["addskill-darwin-universal", "addskill-linux-arm64", "addskill-linux-x64", "addskill-windows-x64.zip"];
 const tagPattern = /^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 const sha256 = (file) => createHash("sha256").update(readFileSync(file)).digest("hex");
 
@@ -70,7 +70,7 @@ function verify(tmp) {
   }
   command("gh", "run", "download", runId, "--repo", repository, "--dir", tmp, "--name", "staged-cli-distribution");
   const files = [
-    ...[...binaries, "install.sh"].map((name) => [name, join(tmp, "release", name)]),
+    ...[...binaries, "install.sh", "install.ps1"].map((name) => [name, join(tmp, "release", name)]),
     ["addskill.rb", join(tmp, "Formula", "addskill.rb")],
     [tarball, join(tmp, "packages", tarball)],
   ];

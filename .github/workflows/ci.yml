@@ -41,7 +41,8 @@ jobs:
           bun run test:skills
       - name: Test release guardrails
         run: bun run test:release
-      - name: Check Rust formatting and test the CLI
+      - name: Check Rust formatting, lint, and behavior
         run: |
           cargo +stable fmt --manifest-path cli/Cargo.toml --check
+          cargo +stable clippy --manifest-path cli/Cargo.toml --locked --all-targets -- -D warnings
           cargo +stable test --manifest-path cli/Cargo.toml --locked

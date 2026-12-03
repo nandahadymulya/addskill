@@ -17,6 +17,18 @@ you run the local checks.
 Keep reusable changes here and project policy in the consuming repository.
 Submit changes for maintainer review; passing checks does not authorize merging.
 
+## Local Git checks
+
+Git normalizes tracked text to LF. To opt into the lightweight pre-commit
+whitespace check for this checkout, run:
+
+```sh
+git config --local core.hooksPath .githooks
+```
+
+If you already use custom hooks, keep that setup and run
+`git diff --cached --check` yourself. CI runs regardless of local hooks.
+
 For changes that affect users, follow the [release guide](docs/releasing.md)
 and include a Changeset. Do not publish from a feature branch.
 

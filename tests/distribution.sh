@@ -11,8 +11,12 @@ BIN
 for target in darwin-universal linux-arm64 linux-x64; do
   cp "$tmp/binary" "$tmp/binaries/addskill-$target"
 done
+cp "$tmp/binary" "$tmp/binaries/addskill-windows-x64.zip"
+bun cli/distribution/stage-windows.mjs "$tmp/binaries"
 bun cli/distribution/stage.mjs "$tmp/binaries" "$tmp/dist"
 test -f "$tmp/dist/release/addskill-darwin-universal"
+test -f "$tmp/dist/release/addskill-windows-x64.zip"
+test -f "$tmp/dist/release/install.ps1"
 test ! -e "$tmp/dist/release/addskill-darwin-arm64"
 test ! -e "$tmp/dist/release/addskill-darwin-x64"
 # Both macOS architectures must pick the same assets in the installer and npm.
