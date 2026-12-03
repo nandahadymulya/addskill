@@ -23,25 +23,65 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - name: Check changed lines and detect docs-only changes
+        id: scope
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [[ "$EVENT_NAME" == pull_request ]]; then
+            range="$BASE_SHA...$HEAD_SHA"
+          elif git cat-file -e "${BEFORE}^{commit}" 2>/dev/null; then
+            range="$BEFORE..$GITHUB_SHA"
+          else
+            echo "docs_only=false" >> "$GITHUB_OUTPUT"
+            echo "Previous revision unavailable; running full validation."
+            exit 0
+          fi
+          git diff --check "$range"
+          changes="$RUNNER_TEMP/addskill-changed-paths"
+          git diff --name-only -z --no-renames "$range" > "$changes"
+          docs_only=false
+          if [[ -s "$changes" ]]; then docs_only=true; fi
+          while IFS= read -r -d '' path; do
+            case "$path" in
+              README.md|PRIVACY.md|CONTRIBUTING.md|SECURITY.md|CHANGELOG.md|docs/*.md|cli/*.md|.github/PULL_REQUEST_TEMPLATE.md) ;;
+              *) docs_only=false; break ;;
+            esac
+          done < "$changes"
+          echo "docs_only=$docs_only" >> "$GITHUB_OUTPUT"
+          if [[ "$docs_only" == true ]]; then
+            echo "Documentation-only change: skipping the CLI and skill test suite."
+          fi
+      - if: steps.scope.outputs.docs_only != 'true'
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: '1.4.5'
       - name: Install maintainer dependencies
+        if: steps.scope.outputs.docs_only != 'true'
         run: bun install --frozen-lockfile --ignore-scripts
       - name: Check marketplace and CLI versions
+        if: steps.scope.outputs.docs_only != 'true'
         run: |
           bun run check:marketplace
           bun run check:cli-version
       - name: Test marketplace and schemas
+        if: steps.scope.outputs.docs_only != 'true'
         run: bun run test:marketplace
       - name: Validate skills and test validator rules
+        if: steps.scope.outputs.docs_only != 'true'
         run: |
           bun run check:skills
           bun run test:skills
       - name: Test release guardrails
+        if: steps.scope.outputs.docs_only != 'true'
         run: bun run test:release
       - name: Check Rust formatting, lint, and behavior
+        if: steps.scope.outputs.docs_only != 'true'
         run: |
           cargo +stable fmt --manifest-path cli/Cargo.toml --check
           cargo +stable clippy --manifest-path cli/Cargo.toml --locked --all-targets -- -D warnings

@@ -5,6 +5,7 @@ on:
   pull_request:
     paths:
       - 'cli/**'
+      - '!cli/**/*.md'
       - 'package.json'
       - 'bun.lock'
       - 'scripts/cli-version.mjs'
