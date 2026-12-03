@@ -1,0 +1,13 @@
+{
+  "name": "skillkit",
+  "description": "Portable agent skills for engineering, knowledge, and design.",
+  "owner": { "name": "Nanda Hady Mulya" },
+  "plugins": [
+    {
+      "name": "skillkit-core",
+      "version": "0.0.0",
+      "description": "The core Skillkit workflows.",
+      "source": "./"
+    }
+  ]
+}
