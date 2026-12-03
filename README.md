@@ -4,8 +4,9 @@
 
   ![AddSkill logo](./assets/logo.png)
 
-  [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-  [![GitHub stars](https://img.shields.io/github/stars/nandahadymulya/addskill?color=blue)](https://github.com/nandahadymulya/addskill/stargazers)
+  [![License: MIT](https://img.shields.io/badge/License-MIT-426797?style=flat-square&labelColor=252C36)](LICENSE)
+  [![GitHub stars](https://img.shields.io/github/stars/nandahadymulya/addskill?style=flat-square&labelColor=252C36&color=426797)](https://github.com/nandahadymulya/addskill/stargazers)
+  [![Privacy policy](https://img.shields.io/badge/Privacy-Policy-426797?style=flat-square&labelColor=252C36)](PRIVACY.md)
 
   <p>
     <a href="./docs/install.md">Install</a>
@@ -14,7 +15,7 @@
     ·
     <a href="./docs/marketplace.md">Marketplace</a>
     ·
-    <a href="./docs/skills-spec.md">Spec</a>
+    <a href="./docs/skills-spec.md">Skill Specification</a>
   </p>
 </div>
 <!-- markdownlint-enable MD033 -->
@@ -22,7 +23,7 @@
 # AddSkill
 
 Install portable Agent Skills across AI coding clients. AddSkill is a Rust
-CLI that fetches one skill or an entire domain from a pinned Git commit.
+CLI for installing one skill or an entire domain in your project.
 
 ## Get started
 
@@ -62,6 +63,5 @@ Read [Contributing](CONTRIBUTING.md) before opening a pull request.
 
 ## Security
 
-See [Security](SECURITY.md) for disclosure and [Privacy](PRIVACY.md) for data
-handling.
+See [Security](SECURITY.md) for disclosure.
 AddSkill is available under the [MIT License](LICENSE).
