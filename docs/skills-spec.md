@@ -11,7 +11,7 @@ Each skill lives in its own directory with a `SKILL.md` entry point. The file
 starts with YAML frontmatter, followed by the Markdown instructions.
 
 - `name`: Required. A short lowercase name matching the directory, such as
-  `design` or `second-brain`. Start with an ASCII letter. Use lowercase ASCII
+  `my-skill`. Start with an ASCII letter. Use lowercase ASCII
   letters, digits, and single hyphens between name segments. Limit it to 64
   characters.
 - `description`: Required. Nonempty, at most 1024 characters. Explain what
@@ -29,12 +29,11 @@ are outside this authoring profile.
 
 ```yaml
 ---
-name: second-brain
+name: my-skill
 description: >-
-  Captures evidence for a knowledge wiki and drafts updates from its sources.
-  Use when asked to record evidence for a wiki or update it from a capture.
-compatibility: >-
-  Requires access to the target wiki workspace and its source collection.
+  Checks local JSON files for syntax errors. Use when asked to validate JSON
+  or locate a parsing error.
+compatibility: Requires Python 3.
 metadata:
   author: nandahadymulya
   logo: assets/logo.svg
@@ -73,9 +72,9 @@ instructions and supporting files only as needed. See the
 
 ## Roles and permissions
 
-A skill is a workflow. A profile such as `curator` is a role that can use the
-compile mode of `second-brain`. An `agents/` directory is not required by the skill
-format, and profile discovery depends on the client. Skills do not grant
+A skill describes a workflow. An agent profile describes a role that can use
+one or more skills. An `agents/` directory is not required by the skill format,
+and profile discovery depends on the client. Skills do not grant
 filesystem, network, publication, or approval permissions. Those remain with
 the consuming project and its client.
 
