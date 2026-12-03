@@ -2,36 +2,34 @@
 <!-- markdownlint-disable MD033 -->
 <div align="center">
 
-  ![logo](./assets/logo.png)
+  ![AddSkill logo](./assets/logo.png)
 
-  [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-  [![GitHub stars](https://img.shields.io/github/stars/nandahadymulya/addskill?color=blue)](https://github.com/nandahadymulya/addskill/stargazers)
+  [![Latest release](https://img.shields.io/github/v/release/nandahadymulya/addskill?label=release&style=flat-square&labelColor=252C36&color=426797)](https://github.com/nandahadymulya/addskill/releases/latest)
+  [![Release downloads](https://img.shields.io/github/downloads/nandahadymulya/addskill/total?label=downloads&style=flat-square&labelColor=252C36&color=426797)](https://github.com/nandahadymulya/addskill/releases)
+  [![License: MIT](https://img.shields.io/badge/License-MIT-426797?style=flat-square&labelColor=252C36)](LICENSE)
+  [![Privacy policy](https://img.shields.io/badge/Privacy-Policy-426797?style=flat-square&labelColor=252C36)](PRIVACY.md)
 
   <p>
-    <a href="#get-started">Start</a>
+    <a href="./docs/install.md">Install</a>
+    ·
+    <a href="./docs/clients.md">Clients</a>
     ·
     <a href="./docs/marketplace.md">Marketplace</a>
     ·
-    <a href="./docs/skills-spec.md">Spec</a>
-    ·
-    <a href="./CONTRIBUTING.md">Contributing</a>
-    ·
-    <a href="./SECURITY.md">Security</a>
+    <a href="./docs/skills-spec.md">Skill Specification</a>
   </p>
 </div>
 <!-- markdownlint-enable MD033 -->
 
 # AddSkill
 
-AddSkill is a portable Agent Skills collection with a versioned manifest
-format and a Rust CLI called `addskill`. Install one skill or a whole domain
-into a [supported client](docs/clients.md). Each install uses an explicit
-Git commit.
+Install portable Agent Skills across AI coding clients. AddSkill is a Rust
+CLI for installing one skill or an entire domain in your project.
 
 ## Get started
 
 [Install AddSkill](docs/install.md) for the current options. Prebuilt
-installers for Homebrew, curl, npx, and bunx are staged but not yet released.
+installers for macOS, Linux, and Windows are staged but not yet released.
 
 You'll need **Git** to install skills. From your project's root, install
 one skill or a domain using a reviewed AddSkill commit:
@@ -66,5 +64,5 @@ Read [Contributing](CONTRIBUTING.md) before opening a pull request.
 
 ## Security
 
-For disclosure and publication boundaries, see [Security](SECURITY.md).
+See [Security](SECURITY.md) for disclosure.
 AddSkill is available under the [MIT License](LICENSE).
