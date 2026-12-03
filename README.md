@@ -32,8 +32,8 @@ Clone Skillkit:
 git clone https://github.com/nandahadymulya/skillkit.git
 ```
 
-Pick a skill from [Skills](#skills). Copy its entire folder from `skillkit/skills/`
-into your client's skill directory so its references and assets come with it.
+Pick a skill from [`skills/`](./skills/). Copy the entire folder into your
+client's skill directory so its references and assets come with it.
 For example, from a project next to the clone, copy a skill to `.agents/skills/`
 if your client reads that directory:
 
@@ -51,15 +51,6 @@ Maintaining skills across repositories should not mean rewriting the same
 conventions for every project. Skillkit keeps shared formats and reusable
 workflows together. Each project keeps its own knowledge, permissions, and
 approval rules.
-
-## Skills
-
-- **Brain:** [Second Brain](skills/second-brain/README.md) captures wiki
-  sources and drafts updates from existing evidence.
-- **Design:** [Visual Design](skills/visual-design/README.md) designs and
-  reviews banners and icons.
-- **Tooling:** [Repo Scaffolding](skills/repo-scaffolding/README.md) and
-  [Skill Authoring](skills/skill-authoring/README.md).
 
 ## Contributing
 
