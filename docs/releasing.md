@@ -30,7 +30,15 @@ npm run check:marketplace
 ruby scripts/validate-skills.rb
 ```
 
-Open a release PR containing the version, changelog, lockfile, and manifest
+Set the same release version in `cli/Cargo.toml`, then run
+`cargo check --manifest-path cli/Cargo.toml` to update the crate entry in
+`cli/Cargo.lock`. Verify the build reports the same version:
+
+```sh
+cargo run --manifest-path cli/Cargo.toml --locked -- --version
+```
+
+Open a release PR containing the version, changelog, lockfiles, and manifest
 updates. Review the diff before merging. The initial pending changeset
 prepares `0.1.0`; `0.0.0` is only the unreleased setup baseline.
 

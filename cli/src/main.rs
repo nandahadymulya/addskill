@@ -1,4 +1,8 @@
+mod args;
 mod install;
+
+use args::{Action, Cli, InitTarget};
+use clap::{CommandFactory, Parser};
 
 use std::env;
 use std::fs::{self, OpenOptions};
@@ -7,37 +11,6 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode};
 
 type Result<T> = std::result::Result<T, String>;
-
-const USAGE: &str = "addskill: the Skillkit CLI
-
-Usage:
-  addskill init skill <name> [--domain <domain>]
-  addskill check
-  addskill install <skill> --client <claude|codex> --rev <commit> [--source <local-repo>]
-  addskill install domain <domain> --client <claude|codex> --rev <commit> [--source <local-repo>]
-
-Run install from the project root. Authoring commands need a trusted Skillkit checkout.";
-
-enum Action<'a> {
-    Help,
-    Init { name: &'a str, domain: &'a str },
-    Check,
-    Install(install::Install<'a>),
-}
-
-fn parse<'a>(args: &[&'a str]) -> Result<Action<'a>> {
-    match args {
-        [] | ["--help" | "-h" | "help"] => Ok(Action::Help),
-        ["init", "skill", name] => Ok(Action::Init {
-            name,
-            domain: "tooling",
-        }),
-        ["init", "skill", name, "--domain", domain] => Ok(Action::Init { name, domain }),
-        ["check"] => Ok(Action::Check),
-        ["install", rest @ ..] => Ok(Action::Install(install::Install::parse(rest)?)),
-        _ => Err(format!("Invalid command or arguments.\n\n{USAGE}")),
-    }
-}
 
 fn valid_slug(value: &str, limit: usize) -> bool {
     value.len() <= limit
@@ -125,59 +98,80 @@ fn init_skill(root: &Path, name: &str, domain: &str) -> Result<PathBuf> {
     Ok(file)
 }
 
-fn run(root: &Path, program: &str, args: &[&str]) -> Result<()> {
-    let status = Command::new(program)
+fn run_validation(root: &Path, label: &str, program: &str, args: &[&str]) -> Result<()> {
+    let output = Command::new(program)
         .args(args)
         .current_dir(root)
-        .status()
-        .map_err(|e| format!("Could not start {program}: {e}"))?;
-    if status.success() {
+        .output()
+        .map_err(|e| {
+            if e.kind() == std::io::ErrorKind::NotFound {
+                format!("{program} is required for {label} validation. Install it and retry.")
+            } else {
+                format!("Could not start {program}: {e}")
+            }
+        })?;
+    let prefix = format!("{}/", root.display());
+    for line in String::from_utf8_lossy(&output.stdout).lines() {
+        let relative = line.strip_prefix(&prefix).unwrap_or(line);
+        if !output.status.success() || relative.contains(": WARNING:") {
+            eprintln!("{relative}");
+        } else {
+            println!("{relative}");
+        }
+    }
+    if !output.stderr.is_empty() {
+        eprint!("{}", String::from_utf8_lossy(&output.stderr));
+    }
+    if output.status.success() {
         Ok(())
     } else {
-        Err(format!("{program} {} failed ({status}).", args.join(" ")))
+        Err(format!("{label} validation failed ({}).", output.status))
     }
 }
 
-fn execute() -> Result<()> {
-    let args: Vec<String> = env::args_os()
-        .skip(1)
-        .map(|arg| {
-            arg.into_string()
-                .map_err(|_| "Expected UTF-8 arguments.".to_owned())
-        })
-        .collect::<Result<_>>()?;
-    let args: Vec<&str> = args.iter().map(String::as_str).collect();
-    let action = parse(&args)?;
-    if matches!(action, Action::Help) {
-        println!("{USAGE}");
+fn execute(action: Action) -> Result<()> {
+    if let Action::Completion { shell } = action {
+        clap_complete::generate(
+            shell,
+            &mut Cli::command(),
+            "addskill",
+            &mut std::io::stdout(),
+        );
         return Ok(());
     }
-
     let start = env::current_dir().map_err(|e| e.to_string())?;
-    if let Action::Install(install) = action {
-        return install.run(&start);
+    if let Action::Install(args) = action {
+        return install::Install::new(&args)?.run(&start);
     }
+
     let root = workspace(&start)?;
     match action {
-        Action::Help | Action::Install(_) => unreachable!(),
-        Action::Init { name, domain } => {
-            let path = init_skill(&root, name, domain)?;
+        Action::Init {
+            target: InitTarget::Skill { name, domain },
+        } => {
+            let path = init_skill(&root, &name, &domain)?;
             println!(
                 "Created {}",
                 path.strip_prefix(&root).unwrap_or(&path).display()
             );
-            println!("Replace the starter description and instructions before release.");
+            println!("  Next: edit the starter description and instructions, then run addskill validate.");
         }
-        Action::Check => {
-            run(&root, "node", &["scripts/marketplace.mjs", "--check"])?;
-            run(&root, "ruby", &["scripts/validate-skills.rb"])?;
+        Action::Validate => {
+            run_validation(
+                &root,
+                "Marketplace",
+                "node",
+                &["scripts/marketplace.mjs", "--check"],
+            )?;
+            run_validation(&root, "Skill", "ruby", &["scripts/validate-skills.rb"])?;
         }
+        Action::Completion { .. } | Action::Install(_) => unreachable!(),
     }
     Ok(())
 }
 
 fn main() -> ExitCode {
-    match execute() {
+    match execute(Cli::parse().command) {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
             eprintln!("addskill: {error}");

@@ -47,8 +47,9 @@ addskill install second-brain --client codex --rev "$rev"
 addskill install domain engineering --client claude --rev "$rev"
 ```
 
-See the [marketplace guide](docs/marketplace.md) for available domains and
-upgrade instructions. The installer keeps supporting files with each skill,
+See the [CLI cheatsheet](docs/cli-cheatsheet.md) for commands and shell
+completion, or the [marketplace guide](docs/marketplace.md) for domains
+and upgrades. The installer keeps supporting files with each skill,
 does not run them, and refuses to overwrite existing skill directories.
 
 ## Repository layout

@@ -86,6 +86,11 @@ fn installs_the_exact_pinned_skill_and_its_references_for_codex() {
         "{}",
         String::from_utf8_lossy(&result.stderr)
     );
+    assert!(result.stderr.is_empty());
+    assert_eq!(
+        String::from_utf8_lossy(&result.stdout),
+        format!("Installed one for Codex\n  Path: .agents/skills/one\n  Commit: {rev}\n")
+    );
     let dest = project.path().join(".agents/skills");
     assert_eq!(
         fs::read_to_string(dest.join("one/references/format.md")).unwrap(),
@@ -99,6 +104,7 @@ fn installs_the_exact_pinned_skill_and_its_references_for_codex() {
         &["hidden", "--client", "codex"],
     );
     assert!(!fail.status.success());
+    assert!(fail.stdout.is_empty());
 }
 
 #[test]

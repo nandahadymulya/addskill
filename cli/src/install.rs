@@ -1,3 +1,4 @@
+use crate::args::{Client, InstallArgs, InstallTarget};
 use crate::{valid_slug, Result};
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
@@ -17,36 +18,25 @@ enum Target<'a> {
 
 pub struct Install<'a> {
     target: Target<'a>,
-    client: &'a str,
+    client: Client,
     rev: &'a str,
-    source: Option<&'a str>,
+    source: Option<&'a Path>,
 }
 
 impl<'a> Install<'a> {
-    pub fn parse(args: &[&'a str]) -> Result<Self> {
-        let (target, flags) = match args {
-            ["domain", name, flags @ ..] if valid_slug(name, 55) => (Target::Domain(name), flags),
-            [name, flags @ ..] if valid_slug(name, 64) => (Target::Skill(name), flags),
-            _ => return Err("Expected a lowercase skill name or domain.".into()),
-        };
-        let mut client = None;
-        let mut rev = None;
-        let mut source = None;
-        let mut pairs = flags.chunks_exact(2);
-        for pair in &mut pairs {
-            match pair {
-                ["--client", value @ ("codex" | "claude")] if client.is_none() => {
-                    client = Some(*value)
-                }
-                ["--rev", value] if rev.is_none() => rev = Some(*value),
-                ["--source", value] if source.is_none() => source = Some(*value),
-                _ => return Err("Invalid or duplicate install option.".into()),
+    pub fn new(args: &'a InstallArgs) -> Result<Self> {
+        let target = match (&args.skill, &args.target) {
+            (Some(name), None) if valid_slug(name, 64) => Target::Skill(name),
+            (None, Some(InstallTarget::Domain { name })) if valid_slug(name, 55) => {
+                Target::Domain(name)
             }
-        }
-        if !pairs.remainder().is_empty() {
-            return Err("An install option is missing its value.".into());
-        }
-        let rev = rev.ok_or("Pass --rev with the full Git commit SHA.")?;
+            _ => return Err("Choose one lowercase skill name or use install domain <name>. Run addskill install --help for examples.".into()),
+        };
+        let (Some(client), Some(rev)) = (args.client, args.rev.as_deref()) else {
+            return Err(
+                "Install needs --client <claude|codex> and --rev <full Git commit SHA>.".into(),
+            );
+        };
         if rev.len() != 40
             || !rev
                 .bytes()
@@ -56,18 +46,14 @@ impl<'a> Install<'a> {
         }
         Ok(Self {
             target,
-            client: client.ok_or("Pass --client codex or --client claude.")?,
+            client,
             rev,
-            source,
+            source: args.source.as_deref(),
         })
     }
 
     pub fn run(&self, project: &Path) -> Result<()> {
-        let client_dir = match self.client {
-            "codex" => ".agents",
-            "claude" => ".claude",
-            _ => unreachable!(),
-        };
+        let client_dir = self.client.directory();
         let source = match self.source {
             Some(path) => fs::canonicalize(project.join(path))
                 .map_err(|e| format!("--source must be a local Git repository: {e}"))?
@@ -145,9 +131,21 @@ impl<'a> Install<'a> {
                 cleanup_failed.join("; ")
             ));
         }
-        for path in created {
-            println!("Installed {} from {}", path.display(), self.rev);
+        let client = self.client.label();
+        match self.target {
+            Target::Skill(name) => println!("Installed {name} for {client}"),
+            Target::Domain(name) => println!(
+                "Installed {} skills from {name} for {client}",
+                created.len()
+            ),
         }
+        for path in created {
+            println!(
+                "  Path: {}",
+                path.strip_prefix(project).unwrap_or(&path).display()
+            );
+        }
+        println!("  Commit: {}", self.rev);
         Ok(())
     }
 
@@ -273,7 +271,13 @@ fn git(root: &Path, args: &[&str]) -> Result<Vec<u8>> {
         .current_dir(root)
         .args(args)
         .output()
-        .map_err(|e| format!("Could not start Git: {e}"))?;
+        .map_err(|e| {
+            if e.kind() == ErrorKind::NotFound {
+                "Git is required to install skills. Install Git and retry.".into()
+            } else {
+                format!("Could not start Git: {e}")
+            }
+        })?;
     if output.status.success() {
         Ok(output.stdout)
     } else {

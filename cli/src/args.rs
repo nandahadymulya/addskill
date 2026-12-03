@@ -1,0 +1,98 @@
+use clap::{Args, Parser, Subcommand, ValueEnum};
+use clap_complete::Shell;
+use std::path::PathBuf;
+
+#[derive(Parser)]
+#[command(
+    name = "addskill",
+    about = "Install and validate portable agent skills",
+    version,
+    arg_required_else_help = true
+)]
+pub struct Cli {
+    #[command(subcommand)]
+    pub command: Action,
+}
+
+#[derive(Subcommand)]
+pub enum Action {
+    /// Install a skill or a domain into the current project
+    Install(InstallArgs),
+    /// Create a starter skill in a Skillkit checkout
+    Init {
+        #[command(subcommand)]
+        target: InitTarget,
+    },
+    /// Validate manifests and SKILL.md files in a Skillkit checkout
+    Validate,
+    /// Print shell completion source to stdout
+    Completion {
+        /// Shell to generate completions for
+        #[arg(value_enum)]
+        shell: Shell,
+    },
+}
+
+#[derive(Subcommand)]
+pub enum InitTarget {
+    /// Create a SKILL.md starter without replacing existing files
+    Skill {
+        /// Lowercase skill name
+        name: String,
+        /// Destination domain
+        #[arg(long, default_value = "tooling")]
+        domain: String,
+    },
+}
+
+#[derive(Args)]
+#[command(
+    after_help = "Examples:\n  addskill install second-brain --client codex --rev COMMIT\n  addskill install domain knowledge --client claude --rev COMMIT"
+)]
+pub struct InstallArgs {
+    /// Name of a single skill
+    #[arg(value_name = "SKILL")]
+    pub skill: Option<String>,
+    #[command(subcommand)]
+    pub target: Option<InstallTarget>,
+    /// Client whose project skill folder receives the files
+    #[arg(long, global = true, value_enum)]
+    pub client: Option<Client>,
+    /// Full Git commit SHA to install; no moving branches or tags
+    #[arg(long, global = true, value_name = "COMMIT")]
+    pub rev: Option<String>,
+    /// Read from a local Git repository instead of the public Skillkit source
+    #[arg(long, global = true, value_name = "PATH", value_hint = clap::ValueHint::DirPath)]
+    pub source: Option<PathBuf>,
+}
+
+#[derive(Subcommand)]
+pub enum InstallTarget {
+    /// Install all skills in a listed domain
+    Domain {
+        /// Lowercase domain name from marketplace.json
+        name: String,
+    },
+}
+
+#[derive(Clone, Copy, ValueEnum)]
+pub enum Client {
+    Claude,
+    Codex,
+}
+
+impl Client {
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Claude => "Claude Code",
+            Self::Codex => "Codex",
+        }
+    }
+
+    pub fn directory(self) -> &'static str {
+        match self {
+            Self::Claude => ".claude",
+            Self::Codex => ".agents",
+        }
+    }
+}

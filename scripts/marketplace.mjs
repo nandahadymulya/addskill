@@ -92,13 +92,21 @@ export function checkMarketplace(root, mode = "check") {
   return { plugins: selected.length, skills: skillCount, version: pkg.version };
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const [flag, extra] = process.argv.slice(2);
-  if (extra || (flag && !["--check", "--sync-version"].includes(flag))) {
-    throw new Error("Use --check or --sync-version.");
+export function runMarketplace(root, args) {
+  try {
+    const [flag, extra] = args;
+    if (extra || (flag && !["--check", "--sync-version"].includes(flag))) {
+      throw new Error("Use --check or --sync-version.");
+    }
+    const mode = flag === "--sync-version" ? "sync-version" : "check";
+    const { plugins, skills, version } = checkMarketplace(root, mode);
+    console.log(`Skillkit marketplace: ${plugins} domains, ${skills} skills, version ${version}`);
+  } catch (error) {
+    console.error(error.message);
+    process.exitCode = 1;
   }
-  const root = fileURLToPath(new URL("../", import.meta.url));
-  const mode = flag === "--sync-version" ? "sync-version" : "check";
-  const { plugins, skills, version } = checkMarketplace(root, mode);
-  console.log(`Skillkit marketplace: ${plugins} domains, ${skills} skills, version ${version}`);
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  runMarketplace(fileURLToPath(new URL("../", import.meta.url)), process.argv.slice(2));
 }
