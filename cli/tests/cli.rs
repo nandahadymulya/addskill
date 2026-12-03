@@ -59,7 +59,7 @@ impl Fixture {
     }
 
     fn run(&self, directory: &str, args: &[&str]) -> Output {
-        Command::new(env!("CARGO_BIN_EXE_skillkit"))
+        Command::new(env!("CARGO_BIN_EXE_addskill"))
             .current_dir(self.0.join(directory))
             .args(args)
             .output()
@@ -129,4 +129,17 @@ fn refuses_duplicate_names_across_domains() {
     assert!(!result.status.success());
     assert!(String::from_utf8_lossy(&result.stderr).contains("already exists"));
     assert!(!f.0.join("plugins/knowledge/skills/demo").exists());
+}
+
+#[test]
+fn uses_addskill_for_the_executable_help_and_errors() {
+    let f = Fixture::new();
+    let help = f.run("", &["--help"]);
+    assert!(help.status.success());
+    let help = String::from_utf8_lossy(&help.stdout);
+    assert!(help.contains("addskill install"));
+    assert!(help.contains("addskill check"));
+    let invalid = f.run("", &["unknown"]);
+    assert!(!invalid.status.success());
+    assert!(String::from_utf8_lossy(&invalid.stderr).starts_with("addskill:"));
 }

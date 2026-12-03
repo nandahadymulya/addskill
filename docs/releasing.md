@@ -44,4 +44,5 @@ matching changelog entry. Do not run `changeset publish` or `npm publish`.
 
 GitHub Actions validates the source catalog and runs the CLI tests. It does
 not open release PRs, push tags, or publish. The CLI can be installed from
-the reviewed Git commit. Crates.io and Homebrew releases are not enabled.
+the reviewed Git commit. The Cargo package is `skillkit` and the executable
+is `addskill`. Crates.io and Homebrew releases are not enabled.

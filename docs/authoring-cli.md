@@ -1,6 +1,7 @@
 # Skillkit authoring CLI
 
-The Rust crate lives in [`cli/`](../cli/). For end-user installation, see
+The Rust crate lives in [`cli/`](../cli/) and builds the `addskill` binary.
+For end-user installation, see
 the [marketplace guide](marketplace.md). The authoring commands require a
 trusted Skillkit checkout because `check` runs the workspace scripts.
 

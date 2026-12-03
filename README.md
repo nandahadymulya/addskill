@@ -24,8 +24,8 @@
 # Skillkit
 
 Skillkit is a portable Agent Skills collection with a versioned manifest
-format and a Rust CLI. Install one skill or all skills in a domain into a
-Claude Code or Codex project. Each install uses an explicit Git commit.
+format and a Rust CLI called `addskill`. Install one skill or a whole domain
+into a Claude Code or Codex project. Each install uses an explicit Git commit.
 
 ## Get started
 
@@ -38,12 +38,13 @@ cargo install --git https://github.com/nandahadymulya/skillkit.git \
   --rev "$rev" --locked skillkit
 ```
 
+The Cargo package is still `skillkit`; it installs the `addskill` command.
 From your project's root, install one skill or a domain. Use the same
 `rev` value set above:
 
 ```sh
-skillkit install second-brain --client codex --rev "$rev"
-skillkit install domain engineering --client claude --rev "$rev"
+addskill install second-brain --client codex --rev "$rev"
+addskill install domain engineering --client claude --rev "$rev"
 ```
 
 See the [marketplace guide](docs/marketplace.md) for available domains and

@@ -8,13 +8,13 @@ use std::process::{Command, ExitCode};
 
 type Result<T> = std::result::Result<T, String>;
 
-const USAGE: &str = "Skillkit CLI
+const USAGE: &str = "addskill: the Skillkit CLI
 
 Usage:
-  skillkit init skill <name> [--domain <domain>]
-  skillkit check
-  skillkit install <skill> --client <claude|codex> --rev <commit> [--source <local-repo>]
-  skillkit install domain <domain> --client <claude|codex> --rev <commit> [--source <local-repo>]
+  addskill init skill <name> [--domain <domain>]
+  addskill check
+  addskill install <skill> --client <claude|codex> --rev <commit> [--source <local-repo>]
+  addskill install domain <domain> --client <claude|codex> --rev <commit> [--source <local-repo>]
 
 Run install from the project root. Authoring commands need a trusted Skillkit checkout.";
 
@@ -180,7 +180,7 @@ fn main() -> ExitCode {
     match execute() {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
-            eprintln!("skillkit: {error}");
+            eprintln!("addskill: {error}");
             ExitCode::FAILURE
         }
     }

@@ -17,7 +17,7 @@ fn git(dir: &Path, args: &[&str]) -> String {
 }
 
 fn install(project: &Path, source: &Path, rev: &str, args: &[&str]) -> Output {
-    Command::new(env!("CARGO_BIN_EXE_skillkit"))
+    Command::new(env!("CARGO_BIN_EXE_addskill"))
         .current_dir(project)
         .arg("install")
         .args(args)
