@@ -2,7 +2,7 @@
 param(
     [string]$InstallDir = (Join-Path $env:LOCALAPPDATA 'Programs\AddSkill'),
     [string]$Archive,
-    [switch]$NoPath
+    [switch]$AddToPath
 )
 
 $ErrorActionPreference = 'Stop'
@@ -10,6 +10,9 @@ $Version = '@VERSION@'
 $Checksum = '@SHA256@'
 $Url = "https://github.com/nandahadymulya/addskill/releases/download/v$Version/addskill-windows-x64.zip"
 $InstallDir = [IO.Path]::GetFullPath($InstallDir)
+if ($AddToPath -and $InstallDir.Contains(';')) {
+    throw 'The install directory cannot contain a semicolon when adding it to PATH.'
+}
 $Destination = Join-Path $InstallDir 'addskill.exe'
 if (Test-Path -LiteralPath $Destination) {
     throw "$Destination already exists. Move it before reinstalling."
@@ -57,13 +60,15 @@ try {
 
     [IO.File]::Move($Staged, $Destination)
     Write-Output "Installed addskill $Version to $Destination"
-    if (-not $NoPath) {
+    if ($AddToPath) {
         $UserPath = [Environment]::GetEnvironmentVariable('Path', 'User')
         $Entries = @($UserPath -split ';' | Where-Object { $_ })
         if ($Entries -notcontains $InstallDir) {
             [Environment]::SetEnvironmentVariable('Path', (($Entries + $InstallDir) -join ';'), 'User')
         }
         Write-Output 'Open a new terminal, then run addskill --version.'
+    } elseif (@($env:Path -split ';') -notcontains $InstallDir) {
+        Write-Output 'PATH was not changed. Add the install directory to your user PATH, or run the executable by its full path.'
     }
 } finally {
     if ($Staged -and (Test-Path -LiteralPath $Staged)) {

@@ -23,12 +23,70 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 trap 'exit 1' HUP INT TERM
 
+on_path() {
+  case ":${PATH:-}:" in *":$bin_dir:"*) return 0 ;; *) return 1 ;; esac
+}
+
+check_profile() {
+  if [ -L "$1" ] || { [ -e "$1" ] && { [ ! -f "$1" ] || [ ! -w "$1" ]; }; }; then
+    fail "won't edit $1; add the install directory to PATH manually"
+  fi
+  [ -d "$(dirname "$1")" ] || fail "profile directory does not exist for $1"
+}
+
+append_path() {
+  check_profile "$1"
+  if [ ! -f "$1" ] || ! grep -Fqx -- "$path_entry" "$1"; then
+    printf '\n%s\n' "$path_entry" >> "$1" || fail "could not update $1"
+    printf 'Added AddSkill to PATH in %s\n' "$1"
+  fi
+}
+
 if [ "$mode" = install ]; then
-  [ "$#" -le 1 ] || fail "usage: sh install.sh [bin-directory]"
+  add_to_path=false
+  if [ "${1:-}" = --add-to-path ]; then
+    add_to_path=true
+    shift
+  fi
+  usage='Usage: sh install.sh [--add-to-path] [bin-directory]'
+  [ "$#" -le 1 ] || fail "$usage"
+  case "${1:-}" in
+    -h|--help) printf '%s\n' "$usage"; exit 0 ;;
+    -*) fail "$usage" ;;
+  esac
   bin_dir=${1:-"${HOME:?HOME is required}/.local/bin"}
-  mkdir -p "$bin_dir"
+  case "$bin_dir" in /*) ;; *) bin_dir="$PWD/$bin_dir" ;; esac
+  case "$bin_dir" in
+    *:*|*'
+'*) fail "install directory cannot contain a colon or newline" ;;
+  esac
   [ ! -e "$bin_dir/addskill" ] && [ ! -L "$bin_dir/addskill" ] ||
     fail "$bin_dir/addskill already exists; move it before reinstalling"
+
+  login_profile=
+  profile=
+  quoted_dir=$(printf '%s' "$bin_dir" | sed "s/'/'\\\\''/g")
+  path_entry=$(printf 'case ":${PATH-}:" in *:\047%s\047:*) ;; *) export PATH=\047%s\047"${PATH:+:$PATH}" ;; esac # AddSkill' "$quoted_dir" "$quoted_dir")
+  if [ "$add_to_path" = true ] && ! on_path; then
+    shell=${SHELL:-}
+    case "${shell##*/}" in
+      zsh) profile="${ZDOTDIR:-$HOME}/.zshrc" ;;
+      bash)
+        profile="$HOME/.bashrc"
+        login_profile="$HOME/.bash_profile"
+        for candidate in "$HOME/.bash_profile" "$HOME/.bash_login" "$HOME/.profile"; do
+          if [ -e "$candidate" ] || [ -L "$candidate" ]; then
+            login_profile=$candidate
+            break
+          fi
+        done
+        check_profile "$login_profile"
+        ;;
+      *) fail "--add-to-path supports Bash and Zsh; install without the option and add the directory manually" ;;
+    esac
+    check_profile "$profile"
+  fi
+  mkdir -p "$bin_dir"
 fi
 
 curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
@@ -46,4 +104,12 @@ else
   chmod 755 "$stage"
   ln "$stage" "$bin_dir/addskill" || fail "could not install without overwriting an existing file"
   printf 'Installed addskill %s to %s/addskill\n' "$version" "$bin_dir"
+  if [ -n "$profile" ]; then
+    append_path "$profile"
+    if [ -n "$login_profile" ]; then append_path "$login_profile"; fi
+    printf 'Open a new terminal, then run addskill --version.\n'
+  elif ! on_path; then
+    printf "Not on PATH. Run '%s/addskill' or add this directory to your shell PATH:\n" "$quoted_dir"
+    printf "  export PATH='%s'\042\044{PATH:+:\044PATH}\042\n" "$quoted_dir"
+  fi
 fi

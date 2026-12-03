@@ -47,6 +47,37 @@ if sh "$tmp/dist/release/install.sh" "$dest"; then
   exit 1
 fi
 test "$("$dest/addskill" --version)" = 'stub:--version'
+home="$tmp/test-home"
+mkdir -p "$home/zsh-config"
+install="$tmp/dist/release/install.sh"
+plain="$home/plain bin"
+HOME="$home" ZDOTDIR="$home/zsh-config" SHELL=/bin/zsh sh "$install" "$plain" > "$tmp/plain.out"
+test ! -e "$home/zsh-config/.zshrc"
+grep -Fq 'Not on PATH.' "$tmp/plain.out"
+
+quoted="$home/bin with 'quote"
+HOME="$home" ZDOTDIR="$home/zsh-config" SHELL=/bin/zsh sh "$install" --add-to-path "$quoted"
+profile="$home/zsh-config/.zshrc"
+test -f "$profile"
+test "$( ( . "$profile"; command -v addskill ) )" = "$quoted/addskill"
+rm "$quoted/addskill"
+HOME="$home" ZDOTDIR="$home/zsh-config" SHELL=/bin/zsh sh "$install" --add-to-path "$quoted"
+test "$(grep -c '# AddSkill' "$profile")" -eq 1
+
+printf '# existing login profile\n' > "$home/.profile"
+bash_bin="$home/bash bin"
+HOME="$home" SHELL=/bin/bash sh "$install" --add-to-path "$bash_bin"
+test ! -e "$home/.bash_profile"
+test "$( ( . "$home/.profile"; . "$home/.bashrc"; command -v addskill ) )" = "$bash_bin/addskill"
+test "$( ( . "$home/.profile"; . "$home/.bashrc"; printf '%s' "${PATH%%:*}" ) )" = "$bash_bin"
+mv "$profile" "$home/saved-profile"
+ln -s "$home/saved-profile" "$profile"
+if HOME="$home" ZDOTDIR="$home/zsh-config" SHELL=/bin/zsh sh "$install" --add-to-path "$home/blocked"; then
+  echo "Installer accepted editing a symlinked profile" >&2
+  exit 1
+fi
+test ! -e "$home/blocked/addskill"
+
 printf 'modified binary\n' > "$tmp/invalid"
 if FIXTURE_BINARY="$tmp/invalid" sh "$tmp/dist/release/install.sh" "$tmp/rejected"; then
   echo "Installer accepted a tampered binary" >&2
