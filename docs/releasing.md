@@ -55,9 +55,11 @@ matching changelog entry. Do not run `changeset publish` or `pnpm publish`.
 ## Stage CLI installers
 
 Run **Stage CLI distribution** on the exact reviewed release commit. It
-builds and runs the same Rust CLI on macOS and glibc Linux, for ARM64 and
-x64. Download the `staged-cli-distribution` artifact. This workflow does
-not publish anything.
+builds and tests ARM64 and x64 on native macOS and glibc Linux runners.
+The staging job combines the two Mac builds into `addskill-darwin-universal`
+and verifies both architectures. Only that Mac binary and the two Linux
+binaries go into the staged release. Download `staged-cli-distribution`
+from the run; nothing is published automatically.
 
 | Output | Where it goes after approval |
 | --- | --- |

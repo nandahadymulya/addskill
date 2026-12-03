@@ -23,8 +23,9 @@ pinning an older commit, use the crate name listed in that commit's
 ## After publication
 
 These channels are staged, not live. Replace `X.Y.Z` with a version
-published through the channel you're using. Prebuilt binaries target
-macOS and glibc Linux on ARM64 and x64; these installers don't need Rust.
+published through the channel you're using. The Mac download is one universal
+binary for Apple Silicon and Intel. glibc Linux has separate ARM64 and x64
+downloads. Prebuilt installs don't need Rust.
 
 ### Homebrew
 

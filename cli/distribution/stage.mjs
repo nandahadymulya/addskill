@@ -3,11 +3,12 @@ import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 const targets = [
-  ["Darwin:arm64", "darwin-arm64", "on_macos", "on_arm"],
-  ["Darwin:x86_64", "darwin-x64", "on_macos", "on_intel"],
+  ["Darwin:arm64|Darwin:x86_64", "darwin-universal", "on_macos"],
   ["Linux:aarch64|Linux:arm64", "linux-arm64", "on_linux", "on_arm"],
   ["Linux:x86_64", "linux-x64", "on_linux", "on_intel"],
 ];
+
+const indent = (code, spaces) => code.split("\n").map((line) => " ".repeat(spaces) + line).join("\n");
 
 function stage() {
   const [input, output, extra] = process.argv.slice(2);
@@ -43,13 +44,15 @@ function stage() {
     bin: { addskill: "addskill" }, files: ["addskill"], os: ["darwin", "linux"], cpu: ["arm64", "x64"],
   }, null, 2) + "\n");
   copyFileSync(new URL("../../LICENSE", import.meta.url), join(npm, "LICENSE"));
-  const sources = assets.map(({ os, arch, name, sha }) => `  ${os} do
-    ${arch} do
-      url "https://github.com/nandahadymulya/skillkit/releases/download/v${version}/${name}"
-      sha256 "${sha}"
-    end
-  end`).join("\n\n");
-  const install = assets.map(({ arch, os, name }) => `    bin.install "${name}" => "addskill" if OS.${os.slice(3)}? && Hardware::CPU.${arch === "on_arm" ? "arm" : "intel"}?`).join("\n");
+  const sources = assets.map(({ os, arch, name, sha }) => {
+    const source = `url "https://github.com/nandahadymulya/skillkit/releases/download/v${version}/${name}"\nsha256 "${sha}"`;
+    const scope = arch ? `  ${arch} do\n${indent(source, 4)}\n  end` : indent(source, 2);
+    return `  ${os} do\n${indent(scope, 2)}\n  end`;
+  }).join("\n\n");
+  const install = assets.map(({ arch, os, name }) => {
+    const cpu = arch ? ` && Hardware::CPU.${arch === "on_arm" ? "arm" : "intel"}?` : "";
+    return `    bin.install "${name}" => "addskill" if OS.${os.slice(3)}?${cpu}`;
+  }).join("\n");
   writeFileSync(join(formula, "addskill.rb"), `class Addskill < Formula
   desc "Install and maintain Skillkit skills"
   homepage "https://github.com/nandahadymulya/skillkit"

@@ -8,10 +8,18 @@ cat > "$tmp/binary" <<'BIN'
 #!/bin/sh
 printf 'stub:%s\n' "$*"
 BIN
-for target in darwin-arm64 darwin-x64 linux-arm64 linux-x64; do
+for target in darwin-universal linux-arm64 linux-x64; do
   cp "$tmp/binary" "$tmp/binaries/addskill-$target"
 done
 bun cli/distribution/stage.mjs "$tmp/binaries" "$tmp/dist"
+test -f "$tmp/dist/release/addskill-darwin-universal"
+test ! -e "$tmp/dist/release/addskill-darwin-arm64"
+test ! -e "$tmp/dist/release/addskill-darwin-x64"
+# Both macOS architectures must pick the same assets in the installer and npm.
+for entry in "$tmp/dist/release/install.sh" "$tmp/dist/npm/addskill"; do
+  grep -F "Darwin:arm64|Darwin:x86_64) asset='addskill-darwin-universal'" "$entry" >/dev/null
+done
+test "$(grep -c '/addskill-darwin-universal"' "$tmp/dist/Formula/addskill.rb")" -eq 1
 
 # Replace network access with a fixture, not the checksum or launcher.
 cat > "$tmp/tools/curl" <<'CURL'
