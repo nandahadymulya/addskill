@@ -8,6 +8,8 @@ first.
 - Include one matching prompt and one nearby prompt that should not trigger it.
 - Link supporting files only when the workflow needs them. Check all bundled
   paths from a copy of the skill directory.
+- Run `ruby scripts/validate-skills.rb` and review any warnings. See the
+  [validator rules](docs/skills-validation.md).
 - Use synthetic or explicitly public evidence in examples and fixtures.
 - State what you tested and any client-specific behavior you could not verify.
 

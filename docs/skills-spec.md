@@ -17,6 +17,7 @@ starts with YAML frontmatter, followed by the Markdown instructions.
 - `description`: Required. Nonempty, at most 1024 characters. Explain what
   the skill does and when to use it. Prefer a folded YAML scalar for
   multiline descriptions.
+- `license`: Optional. Use a license identifier or name the bundled license file.
 - `compatibility`: Optional. A nonempty string of at most 500 characters.
   Describe actual environment or tool requirements; omit if there are none.
   A requirements statement is not a list of tested clients.
@@ -25,7 +26,8 @@ starts with YAML frontmatter, followed by the Markdown instructions.
   client support varies.
 
 Other fields allowed by the upstream spec may be valid in other projects but
-are outside this authoring profile.
+are outside this authoring profile. See the [compatibility matrix](skills-compatibility.md)
+and [validator rules](skills-validation.md).
 
 ```yaml
 ---

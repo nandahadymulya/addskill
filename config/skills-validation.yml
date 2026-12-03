@@ -1,0 +1,12 @@
+allowed_frontmatter_keys:
+  required: [name, description]
+  optional: [license, compatibility, metadata]
+  forbidden:
+    - disable-model-invocation
+    - user-invocable
+    - allowed-tools
+    - context
+    - agent
+    - model
+    - argument-hint
+    - hooks
