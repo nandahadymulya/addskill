@@ -1,36 +1,20 @@
 # README.md template
 
-For a product repo, use the centered header, one-paragraph introduction,
-Why, Contributing, and Security. Put verified setup after Why only when
-readers need it here. Minimal repos can use the title, introduction, and any
-necessary setup without a centered header.
+Default to a left-aligned README written in Markdown. Use the full product
+outline for a product repo; for minimal repos, keep only the title,
+introduction, and any verified setup readers need.
 
-For public repos, add a logo or banner only if the asset exists, a license
-badge only if the license exists, and a stars badge only for a public GitHub
-repo. Link to Docs, Security, Citation, and Issues only when those destinations
-exist and are appropriate. For private repos, omit public shields and issue
-links; replace navigation with approved access-scoped links where useful.
-Never include a Skills catalog by default.
+## Default layout
+
+Start with the title and introduction. Add logo, badges, or navigation only
+when they help the reader. For private repos, use approved access-scoped links
+and omit public shields and public issue links. For local repos, omit hosted
+links and badges. Do not add a skill catalog by default.
 
 ~~~markdown
-<div align="center">
-
-![Project logo]({{logo-path}})
-
-[![License: {{license-label}}]({{license-badge-url}})](LICENSE)
-[![GitHub stars]({{stars-badge-url}})]({{stargazers-url}})
-
-<p>
-  <a href="./docs/">Docs</a> ·
-  <a href="./SECURITY.md">Security</a> ·
-  <a href="./CITATION.cff">Citation</a> ·
-  <a href="{{issues-url}}">Issues</a>
-</p>
-</div>
-
 # {{project-name}}
 
-{{What the product does, who needs it, and where its scope ends.}}
+{{What the project does, who uses it, and where its scope ends.}}
 
 ## Why {{project-name}}
 
@@ -43,9 +27,34 @@ See [Contributing](CONTRIBUTING.md).
 
 ## Security
 
-See [Security](SECURITY.md) for the verified reporting process.
+See [Security](SECURITY.md) for the reporting process.
 ~~~
 
-If a destination cannot be verified, delete its row, label, and separator.
-Do not publish a placeholder URL.
-Delete the Contributing or Security section if its file is not selected.
+Omit sections for files not selected. Add verified setup after Why only when
+useful. If a link or badge cannot be verified, delete it and its separator.
+Do not publish placeholder URLs.
+
+## Optional centered header
+
+Use this only for a public product repo with a verified logo or banner and
+a README intended as a public landing page. Put the header before the title.
+Keep the title and all body sections outside the wrapper, left-aligned. Use
+Markdown inside the wrapper; keep the blank lines so GitHub renders it.
+
+~~~markdown
+<div align="center">
+
+![Project logo]({{logo-path}})
+
+[![License: {{license-label}}]({{license-badge-url}})](LICENSE)
+[![GitHub stars]({{stars-badge-url}})]({{stargazers-url}})
+
+[Docs](./docs/) · [Security](./SECURITY.md) · [Citation](./CITATION.cff) · [Issues]({{issues-url}})
+
+</div>
+~~~
+
+Keep the license badge only if the approved license exists, and the stars
+badge only for a verified public GitHub repository. Keep navigation only for
+destinations that exist. In a left-aligned README, reuse any applicable
+Markdown lines without the wrapper.
