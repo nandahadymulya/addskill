@@ -80,4 +80,4 @@ instead. Git is still needed by `addskill install` to fetch the pinned skills.
 
 Do not document registry commands as live until the corresponding channel has
 been published and smoke-tested. Before first release, use the pinned Git
-installation in [Get started](../README.md#get-started).
+installation in [Install AddSkill](install.md).

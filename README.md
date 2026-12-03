@@ -30,20 +30,14 @@ Git commit.
 
 ## Get started
 
-Install the CLI with Cargo and Git from a reviewed Skillkit commit.
-Replace `YOUR_REVIEWED_COMMIT_SHA` with its full Git SHA:
+[Install AddSkill](docs/install.md) with Cargo from a pinned GitHub commit.
+Homebrew, crates.io, npx/bunx, and curl are staged for a future release.
+
+From your project's root, install one skill or a domain using a reviewed
+Skillkit commit:
 
 ```sh
 rev=YOUR_REVIEWED_COMMIT_SHA
-cargo install --git https://github.com/nandahadymulya/skillkit.git \
-  --rev "$rev" --locked addskill
-```
-
-The Cargo package installs the `addskill` command.
-From your project's root, install one skill or a domain. Use the same
-`rev` value set above:
-
-```sh
 addskill install second-brain --client codex --rev "$rev"
 addskill install domain engineering --client claude --rev "$rev"
 ```

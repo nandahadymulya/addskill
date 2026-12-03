@@ -13,17 +13,8 @@ addskill install domain --help
 
 ## Install or update the CLI
 
-For a published release, install the CLI from its Git tag:
-
-```sh
-tag=YOUR_REVIEWED_RELEASE_TAG
-cargo install --git https://github.com/nandahadymulya/skillkit.git \
-  --tag "$tag" --locked addskill
-addskill --version
-```
-
-Cargo installs a release build. Before the first tag, follow the
-[Git commit installation](../README.md#get-started) instead.
+See [Install AddSkill](install.md) for the current GitHub install command and
+the available or staged package channels.
 
 ## Use skills in a project
 
