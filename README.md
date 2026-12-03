@@ -4,8 +4,9 @@
 
   ![AddSkill logo](./assets/logo.png)
 
-  <!-- Enable this dynamic badge after the first public release:
+  <!-- Enable these dynamic badges after the first public release:
   [![Latest release](https://img.shields.io/github/v/release/nandahadymulya/addskill?label=release&style=flat-square&labelColor=252C36&color=426797)](https://github.com/nandahadymulya/addskill/releases/latest)
+  [![Release downloads](https://img.shields.io/github/downloads/nandahadymulya/addskill/total?label=downloads&style=flat-square&labelColor=252C36&color=426797)](https://github.com/nandahadymulya/addskill/releases)
   -->
   [![License: MIT](https://img.shields.io/badge/License-MIT-426797?style=flat-square&labelColor=252C36)](LICENSE)
   [![Privacy policy](https://img.shields.io/badge/Privacy-Policy-426797?style=flat-square&labelColor=252C36)](PRIVACY.md)
