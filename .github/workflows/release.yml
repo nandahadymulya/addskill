@@ -86,7 +86,7 @@ jobs:
           test -n "$VERIFIED_COMMIT"
           test "$(gh api "repos/$GH_REPO/commits/$RELEASE_TAG" --jq .sha)" = "$VERIFIED_COMMIT"
           gh release create "$RELEASE_TAG" release-assets/* \
-            --verify-tag --draft --title "$RELEASE_TAG" --generate-notes
+            --verify-tag --draft --title "AddSkill $RELEASE_TAG" --generate-notes
           release_id=$(gh release view "$RELEASE_TAG" --json id,isDraft \
             --jq 'select(.isDraft) | .id')
           test -n "$release_id"
