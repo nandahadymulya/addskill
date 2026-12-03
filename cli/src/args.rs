@@ -18,12 +18,12 @@ pub struct Cli {
 pub enum Action {
     /// Install a skill or a domain into the current project
     Install(InstallArgs),
-    /// Create a starter skill in a Skillkit checkout
+    /// Create a starter skill in a AddSkill checkout
     Init {
         #[command(subcommand)]
         target: InitTarget,
     },
-    /// Validate manifests and SKILL.md files in a Skillkit checkout
+    /// Validate manifests and SKILL.md files in a AddSkill checkout
     Validate,
     /// Print shell completion source to stdout
     Completion {
@@ -61,7 +61,7 @@ pub struct InstallArgs {
     /// Full Git commit SHA to install; no moving branches or tags
     #[arg(long, global = true, value_name = "COMMIT")]
     pub rev: Option<String>,
-    /// Read from a local Git repository instead of the public Skillkit source
+    /// Read from a local Git repository instead of the public AddSkill source
     #[arg(long, global = true, value_name = "PATH", value_hint = clap::ValueHint::DirPath)]
     pub source: Option<PathBuf>,
 }

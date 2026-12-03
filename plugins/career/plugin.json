@@ -1,6 +1,6 @@
 {
   "$schema": "../../schemas/v1/plugin.schema.json",
-  "name": "skillkit-career",
+  "name": "addskill-career",
   "version": "0.0.0",
   "description": "Find roles and prepare evidence-based application materials.",
   "author": {

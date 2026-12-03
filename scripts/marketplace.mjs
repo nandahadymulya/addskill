@@ -38,9 +38,9 @@ function directories(path) {
 export function checkMarketplace(root, mode = "check") {
   const read = (path) => readJson(join(root, path));
   const pkg = read("package.json");
-  if (pkg.name !== "skillkit" || pkg.private !== true ||
+  if (pkg.name !== "addskill" || pkg.private !== true ||
       typeof pkg.version !== "string" || !version.test(pkg.version)) {
-    throw new Error("Expected the private versioned Skillkit root package.");
+    throw new Error("Expected the private versioned AddSkill root package.");
   }
 
   const updates = new Map();
@@ -48,6 +48,9 @@ export function checkMarketplace(root, mode = "check") {
   const domains = directories(join(root, "plugins"));
   const catalog = read("marketplace.json");
   checkShape(validateMarketplace, "marketplace.json", catalog);
+  if (catalog.name !== pkg.name) {
+    throw new Error("marketplace.json: name must match the root package name.");
+  }
   const selected = catalog.plugins;
   for (const domain of selected) {
     if (!domains.includes(domain)) throw new Error(`marketplace.json: unknown plugin domain: ${domain}`);
@@ -62,10 +65,11 @@ export function checkMarketplace(root, mode = "check") {
     }
     const plugin = read(manifest);
     checkShape(validatePlugin, manifest, plugin);
-    if (plugin.name !== `skillkit-${domain}`) {
-      throw new Error(`${manifest}: name must match domain skillkit-${domain}.`);
+    const pluginId = `${catalog.name}-${domain}`;
+    if (plugin.name !== pluginId) {
+      throw new Error(`${manifest}: name must be ${pluginId}.`);
     }
-    if (plugin.license !== "MIT") throw new Error(`${manifest}: Skillkit domains must use MIT.`);
+    if (plugin.license !== "MIT") throw new Error(`${manifest}: AddSkill domains must use MIT.`);
     if (plugin.version !== pkg.version) {
       if (mode !== "sync-version") {
         throw new Error(`${manifest}: expected version ${pkg.version}, got ${plugin.version}`);
@@ -100,7 +104,7 @@ export function runMarketplace(root, args) {
     }
     const mode = flag === "--sync-version" ? "sync-version" : "check";
     const { plugins, skills, version } = checkMarketplace(root, mode);
-    console.log(`Skillkit marketplace: ${plugins} domains, ${skills} skills, version ${version}`);
+    console.log(`AddSkill marketplace: ${plugins} domains, ${skills} skills, version ${version}`);
   } catch (error) {
     console.error(error.message);
     process.exitCode = 1;

@@ -2,7 +2,7 @@
 
 Maintain each skill once under `plugins/<domain>/skills/<skill-name>/` and
 each installable domain's identity in its root `plugin.json`. The manifest
-uses a first-party Skillkit schema. Plugins keep the standard `skills/` layout.
+uses a first-party AddSkill schema. Plugins keep the standard `skills/` layout.
 The root package owns the collection version; Changesets updates
 that version and synchronizes every manifest.
 
@@ -35,7 +35,7 @@ does not fetch schemas from the network. These files do not change the
    collection and include supporting files inside the skill. Port only
    workflows the rights holder has approved for public distribution.
 3. For a new domain, copy a portable manifest and set its name to
-   `skillkit-<domain>`. Keep the current collection version. Add its folder
+   `addskill-<domain>`. Keep the current collection version. Add its folder
    name to the root marketplace list when the domain is ready for discovery.
 4. Run the checks and include a Changeset for changes to the install surface:
 

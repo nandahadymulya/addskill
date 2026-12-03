@@ -1,8 +1,8 @@
-# Skillkit constraints
+# AddSkill constraints
 
-1. **Upstream compatibility.** Skillkit-authored skills must follow the
+1. **Upstream compatibility.** AddSkill-authored skills must follow the
    [Agent Skills specification](https://agentskills.io/specification) and the
-   narrower [Skillkit profile](docs/skills-spec.md).
+   narrower [AddSkill profile](docs/skills-spec.md).
 2. **Portable packages.** Bundled assets and required reference files must
    travel with the skill. Keep project-specific rules and paths in the
    consuming repository.

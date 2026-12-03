@@ -1,6 +1,6 @@
 {
   "$schema": "../../schemas/v1/plugin.schema.json",
-  "name": "skillkit-tooling",
+  "name": "addskill-tooling",
   "version": "0.0.0",
   "description": "Create repository baselines and author reusable agent skills.",
   "author": {

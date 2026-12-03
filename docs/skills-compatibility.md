@@ -7,7 +7,7 @@ Client columns are based on documentation, not runtime tests.
 
 <!-- markdownlint-disable MD013 -->
 
-| Field or file | Skillkit profile | Claude Code | Cursor / Grok Build Agents Window | Codex | Antigravity |
+| Field or file | AddSkill profile | Claude Code | Cursor / Grok Build Agents Window | Codex | Antigravity |
 | --- | --- | --- | --- | --- | --- |
 | `name` | Required | Skill name | Skill identifier | Skill discovery | Name; defaults to folder if omitted |
 | `description` | Required | Model selection | Model selection | Model selection | Model selection |
@@ -34,4 +34,4 @@ Sources: [Claude Code skills](https://code.claude.com/docs/en/skills),
 [Codex sidecar reference](https://github.com/openai/codex/blob/main/codex-rs/skills/src/assets/samples/skill-creator/references/openai_yaml.md),
 and [Antigravity skills](https://antigravity.google/docs/skills/).
 
-See the [Skillkit profile](skills-spec.md) and [validator rules](skills-validation.md).
+See the [AddSkill profile](skills-spec.md) and [validator rules](skills-validation.md).

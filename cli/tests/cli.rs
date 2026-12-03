@@ -6,7 +6,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 static NEXT: AtomicUsize = AtomicUsize::new(0);
 const MANIFEST: &str = r#"{
   "$schema": "../../schemas/v1/plugin.schema.json",
-  "name": "skillkit-tooling",
+  "name": "addskill-tooling",
   "version": "0.0.0",
   "description": "Fixture",
   "author": {"name": "Example"},
@@ -17,7 +17,7 @@ struct Fixture(PathBuf);
 impl Fixture {
     fn new() -> Self {
         let root = std::env::temp_dir().join(format!(
-            "skillkit-cli-test-{}-{}",
+            "addskill-cli-test-{}-{}",
             std::process::id(),
             NEXT.fetch_add(1, Ordering::Relaxed)
         ));
@@ -25,11 +25,11 @@ impl Fixture {
         let fixture = Self(root);
         fixture.write(
             "package.json",
-            r#"{"name":"skillkit","version":"0.0.0","private":true}"#,
+            r#"{"name":"addskill","version":"0.0.0","private":true}"#,
         );
         fixture.write(
             "marketplace.json",
-            r#"{"$schema":"./schemas/v1/marketplace.schema.json","name":"fixture","displayName":"Fixture","owner":"Example",
+            r#"{"$schema":"./schemas/v1/marketplace.schema.json","name":"addskill","displayName":"Fixture","owner":"Example",
                 "description":"Synthetic catalog","plugins":["tooling"]}"#,
         );
         fixture.write("plugins/tooling/plugin.json", MANIFEST);
@@ -105,7 +105,7 @@ fn scaffolds_from_a_nested_directory_without_replacing_an_existing_skill() {
 fn validates_the_catalog_without_rewriting_it() {
     let f = Fixture::new();
     assert_ok(f.run("", &["validate"]));
-    let raw = r#"{"$schema":"./schemas/v1/marketplace.schema.json","name":"skillkit","displayName":"Fixture","owner":"Example",
+    let raw = r#"{"$schema":"./schemas/v1/marketplace.schema.json","name":"addskill","displayName":"Fixture","owner":"Example",
                 "description":"Synthetic catalog","plugins":["unknown"]}"#;
     f.write("marketplace.json", raw);
     let rejected = f.run("", &["validate"]);
@@ -130,7 +130,7 @@ fn refuses_duplicate_names_across_domains() {
     let f = Fixture::new();
     f.write(
         "plugins/knowledge/plugin.json",
-        &MANIFEST.replace("skillkit-tooling", "skillkit-knowledge"),
+        &MANIFEST.replace("addskill-tooling", "addskill-knowledge"),
     );
     fs::create_dir_all(f.0.join("plugins/knowledge/skills")).unwrap();
     let result = f.run("", &["init", "skill", "demo", "--domain", "knowledge"]);

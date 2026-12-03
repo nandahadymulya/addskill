@@ -1,5 +1,5 @@
 ---
-"skillkit": minor
+"addskill": minor
 ---
 
 Install individual skills or domains through the Rust CLI at a pinned Git

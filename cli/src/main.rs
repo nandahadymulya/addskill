@@ -33,7 +33,7 @@ fn workspace(start: &Path) -> Result<PathBuf> {
                 && path.join("plugins").is_dir()
         })
         .map(Path::to_path_buf)
-        .ok_or_else(|| "Could not find a Skillkit checkout from the current directory.".into())
+        .ok_or_else(|| "Could not find a AddSkill checkout from the current directory.".into())
 }
 
 fn real_directory(path: &Path) -> bool {
