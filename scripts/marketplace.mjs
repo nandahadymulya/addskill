@@ -21,6 +21,26 @@ function directories(path) {
   return entries.filter((entry) => entry.isDirectory()).map(({ name }) => name).sort();
 }
 
+function selectDomains(catalog, domains) {
+  const { name, displayName, owner, description, plugins } = catalog ?? {};
+  const metadata = [name, displayName, owner, description];
+  if (metadata.some((value) => typeof value !== "string" || !value.trim()) ||
+      !slug.test(name) || !Array.isArray(plugins) || !plugins.length ||
+      Object.keys(catalog).length !== metadata.length + 1) {
+    throw new Error("marketplace.json: invalid marketplace metadata or empty plugins list.");
+  }
+  const selected = new Set();
+  for (const domain of plugins) {
+    if (typeof domain !== "string" || !slug.test(domain)) {
+      throw new Error("marketplace.json: invalid plugin domain.");
+    }
+    if (selected.has(domain)) throw new Error(`marketplace.json: duplicate plugin domain: ${domain}`);
+    if (!domains.includes(domain)) throw new Error(`marketplace.json: unknown plugin domain: ${domain}`);
+    selected.add(domain);
+  }
+  return plugins;
+}
+
 export function generate(root, mode = "write") {
   const read = (path) => JSON.parse(readFileSync(join(root, path), "utf8"));
   const pkg = read("package.json");
@@ -32,8 +52,10 @@ export function generate(root, mode = "write") {
   const files = new Map();
   const skillNames = new Set();
   const domains = directories(join(root, "plugins"));
-  if (!domains.length) throw new Error("No plugin domains found.");
-  const plugins = domains.map((domain) => {
+  const catalog = read("marketplace.json");
+  const selected = selectDomains(catalog, domains);
+  const packages = new Map();
+  for (const domain of domains) {
     const path = `plugins/${domain}`;
     const manifest = `${path}/plugin.json`;
     if (!slug.test(domain) || domain.length > 55 ||
@@ -67,18 +89,16 @@ export function generate(root, mode = "write") {
       }
       skillNames.add(skill);
     }
-    return { name: plugin.name, version: plugin.version, description: plugin.description, path: `./${path}` };
-  });
+    packages.set(domain, {
+      entry: { name: plugin.name, version: plugin.version, description: plugin.description, path: `./${path}` },
+      skillCount: skills.length,
+    });
+  }
 
-  const catalog = {
-    name: "skillkit",
-    displayName: "Skillkit",
-    owner: "Nanda Hady Mulya",
-    description: "Portable agent skills for engineering, knowledge, and design.",
-    plugins,
-  };
-
-  for (const [path, render] of adapters) files.set(path, render(catalog));
+  const entries = selected.map((domain) => packages.get(domain));
+  const plugins = entries.map(({ entry }) => entry);
+  const skills = entries.reduce((count, { skillCount }) => count + skillCount, 0);
+  for (const [path, render] of adapters) files.set(path, render({ ...catalog, plugins }));
   for (const [path, data] of files) {
     const destination = join(root, path);
     const rendered = JSON.stringify(data, null, 2) + "\n";
@@ -91,7 +111,7 @@ export function generate(root, mode = "write") {
       writeFileSync(destination, rendered);
     }
   }
-  return { plugins: plugins.length, skills: skillNames.size, version: pkg.version };
+  return { plugins: plugins.length, skills, version: pkg.version };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
