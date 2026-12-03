@@ -36,10 +36,10 @@ Replace `YOUR_REVIEWED_COMMIT_SHA` with its full Git SHA:
 ```sh
 rev=YOUR_REVIEWED_COMMIT_SHA
 cargo install --git https://github.com/nandahadymulya/skillkit.git \
-  --rev "$rev" --locked skillkit
+  --rev "$rev" --locked addskill
 ```
 
-The Cargo package is still `skillkit`; it installs the `addskill` command.
+The Cargo package installs the `addskill` command.
 From your project's root, install one skill or a domain. Use the same
 `rev` value set above:
 

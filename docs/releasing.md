@@ -52,7 +52,32 @@ update local `main` to match the reviewed GitHub commit. Run
 the tag target, push only that tag, and create the GitHub Release with the
 matching changelog entry. Do not run `changeset publish` or `pnpm publish`.
 
-GitHub Actions validates the source catalog and runs the CLI tests. It does
-not open release PRs, push tags, or publish. The CLI can be installed from
-the reviewed Git commit. The Cargo package is `skillkit` and the executable
-is `addskill`. Crates.io and Homebrew releases are not enabled.
+## Stage CLI installers
+
+Run **Stage CLI distribution** on the exact reviewed release commit. It
+builds and runs the same Rust CLI on macOS and glibc Linux, for ARM64 and
+x64. Download the `staged-cli-distribution` artifact. This workflow does
+not publish anything.
+
+| Output | Where it goes after approval |
+| --- | --- |
+| `release/addskill-*` and `release/install.sh` | Matching GitHub Release |
+| `Formula/addskill.rb` | Maintainer-owned Homebrew tap |
+| `packages/addskill-<version>.tgz` | npm; one package for npx and bunx |
+| Crate `addskill` | crates.io from the reviewed release commit |
+
+Publish the GitHub assets first, then verify the raw binaries and `install.sh`
+are downloadable from that tag. With separate publication approval, publish
+the staged npm tarball (not the private root package), add the formula to the
+tap, and publish the crate using `cargo publish --manifest-path cli/Cargo.toml
+--locked`. Re-check package-name availability before publishing.
+
+The curl installer and npm launcher fetch only the matching binary from that
+release and check an embedded SHA-256 before using it. The npm launcher uses
+`sh` and `curl`; it fetches the binary per run and does not install it onto
+your PATH. Neither package embeds skills. Installs via Cargo compile from source
+instead. Git is still needed by `addskill install` to fetch the pinned skills.
+
+Do not document registry commands as live until the corresponding channel has
+been published and smoke-tested. Before first release, use the pinned Git
+installation in [Get started](../README.md#get-started).

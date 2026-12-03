@@ -211,7 +211,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "skillkit"
+name = "addskill"
 version = "0.0.0"
 dependencies = [
  "clap",

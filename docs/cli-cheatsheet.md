@@ -18,7 +18,7 @@ For a published release, install the CLI from its Git tag:
 ```sh
 tag=YOUR_REVIEWED_RELEASE_TAG
 cargo install --git https://github.com/nandahadymulya/skillkit.git \
-  --tag "$tag" --locked skillkit
+  --tag "$tag" --locked addskill
 addskill --version
 ```
 

@@ -1,0 +1,86 @@
+name: Stage CLI distribution
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'cli/**'
+      - 'package.json'
+      - 'scripts/cli-version.mjs'
+      - 'tests/distribution.sh'
+      - '.github/workflows/stage-cli.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - runner: macos-15
+            platform: darwin-arm64
+            machine: arm64
+          - runner: macos-15-intel
+            platform: darwin-x64
+            machine: x86_64
+          - runner: ubuntu-22.04-arm
+            platform: linux-arm64
+            machine: aarch64
+          - runner: ubuntu-22.04
+            platform: linux-x64
+            machine: x86_64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Build and smoke-test the executable
+        env:
+          PLATFORM: ${{ matrix.platform }}
+          MACHINE: ${{ matrix.machine }}
+        run: |
+          test "$(uname -m)" = "$MACHINE"
+          cargo +stable build --manifest-path cli/Cargo.toml --release --locked
+          ./cli/target/release/addskill --version
+          ./cli/target/release/addskill --help
+          mkdir binaries
+          cp cli/target/release/addskill "binaries/addskill-$PLATFORM"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: addskill-${{ matrix.platform }}
+          path: binaries/
+          if-no-files-found: error
+
+  stage:
+    needs: build
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: '1.4.5'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: addskill-*
+          path: binaries
+          merge-multiple: true
+      - run: sh tests/distribution.sh
+      - run: cargo +stable package --manifest-path cli/Cargo.toml --locked
+      - run: |
+          bun cli/distribution/stage.mjs binaries dist
+          mkdir dist/packages
+          npm pack ./dist/npm --pack-destination dist/packages
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: staged-cli-distribution
+          path: |
+            dist/release/
+            dist/Formula/
+            dist/packages/
+          if-no-files-found: error
