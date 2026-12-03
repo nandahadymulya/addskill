@@ -1,0 +1,10 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "skillkit-documentation",
+  "version": "0.0.0",
+  "description": "Maintain source-backed repository and product documentation.",
+  "author": {
+    "name": "Nanda Hady Mulya"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,10 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "skillkit-engineering",
+  "version": "0.0.0",
+  "description": "Implement and verify changes, review infrastructure, and prepare GitHub handoffs.",
+  "author": {
+    "name": "Nanda Hady Mulya"
+  },
+  "license": "MIT"
+}
