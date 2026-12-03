@@ -26,6 +26,7 @@ compatibility claim.
 
 ## Related workflow
 
-The [Second Brain skill](../skills/second-brain/SKILL.md) keeps capture separate
-from synthesis. Its [compile reference](../skills/second-brain/references/compile.md)
+The [Second Brain skill](../plugins/knowledge/skills/second-brain/SKILL.md)
+keeps capture separate
+from synthesis. Its [compile reference](../plugins/knowledge/skills/second-brain/references/compile.md)
 shows how to cite a capture while drafting a wiki update.

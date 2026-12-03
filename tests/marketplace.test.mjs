@@ -1,0 +1,60 @@
+import assert from "node:assert/strict";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import test from "node:test";
+import { generate } from "../scripts/marketplace.mjs";
+
+function fixture(t) {
+  const root = mkdtempSync(join(tmpdir(), "skillkit-marketplace-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const write = (path, value) => writeFileSync(join(root, path), JSON.stringify(value));
+  const read = (path) => JSON.parse(readFileSync(join(root, path), "utf8"));
+  const setVersion = (version) => write("package.json", { name: "skillkit", private: true, version });
+  const add = (domain, skill) => {
+    const plugin = `plugins/${domain}`;
+    mkdirSync(join(root, plugin, "skills", skill), { recursive: true });
+    writeFileSync(join(root, plugin, "skills", skill, "SKILL.md"), `---\nname: ${skill}\ndescription: A test skill\n---\n`);
+    write(`${plugin}/plugin.json`, {
+      $schema: "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+      name: `skillkit-${domain}`, version: "0.0.0", description: "Synthetic release fixture",
+      author: { name: "Example" }, license: "MIT",
+    });
+  };
+  setVersion("0.0.0");
+  return { root, write, read, setVersion, add };
+}
+
+test("generates the same sorted catalog for both clients, without copying skills", (t) => {
+  const f = fixture(t);
+  f.add("tooling", "repo-scaffolding");
+  f.add("knowledge", "second-brain");
+  assert.deepEqual(generate(f.root), { plugins: 2, skills: 2, version: "0.0.0" });
+  const claude = f.read(".claude-plugin/marketplace.json");
+  const codex = f.read(".agents/plugins/marketplace.json");
+  assert.deepEqual(claude.plugins.map((x) => x.name), ["skillkit-knowledge", "skillkit-tooling"]);
+  assert.deepEqual(claude.plugins.map((x) => x.source), codex.plugins.map((x) => x.source.path));
+  assert.equal(claude.plugins[0].source, "./plugins/knowledge");
+  assert.equal(generate(f.root, "check").skills, 2);
+});
+
+test("rejects catalog drift and duplicate names", (t) => {
+  const f = fixture(t);
+  f.add("tooling", "repo-scaffolding");
+  generate(f.root);
+  f.write(".agents/plugins/marketplace.json", {});
+  assert.throws(() => generate(f.root, "check"), /stale/);
+  f.add("knowledge", "repo-scaffolding");
+  assert.throws(() => generate(f.root), /duplicate skill/);
+});
+
+test("only the release mode synchronizes a changed root version", (t) => {
+  const f = fixture(t);
+  f.add("design", "visual-design");
+  f.setVersion("0.1.0");
+  assert.throws(() => generate(f.root), /expected version/);
+  generate(f.root, "sync-version");
+  assert.equal(f.read("plugins/design/plugin.json").version, "0.1.0");
+  assert.equal(f.read(".agents/plugins/marketplace.json").plugins[0].version, "0.1.0");
+  assert.equal(generate(f.root, "check").version, "0.1.0");
+});

@@ -1,7 +1,7 @@
 # Skillkit Wiki
 
 Public notes on building, reviewing, and reusing agent workflows. The wiki
-explains the reasoning behind a useful practice. The [skills](../skills/)
+explains the reasoning behind a useful practice. The [skills](../plugins/)
 tell an agent how to carry out a task, and the [specification](../docs/skills-spec.md)
 defines the rules for contributing to Skillkit.
 

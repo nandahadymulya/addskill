@@ -45,7 +45,7 @@ metadata:
 
 ## Directory structure
 
-In Skillkit, a package like `my-skill` lives under `skills/my-skill/`.
+In Skillkit, a package like `my-skill` lives under `plugins/<domain>/skills/my-skill/`.
 Only `SKILL.md` is required by the Agent Skills format.
 
 ```text

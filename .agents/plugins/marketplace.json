@@ -1,13 +1,49 @@
 {
   "name": "skillkit",
-  "interface": { "displayName": "Skillkit" },
+  "interface": {
+    "displayName": "Skillkit"
+  },
   "plugins": [
     {
-      "name": "skillkit-core",
+      "name": "skillkit-design",
       "version": "0.0.0",
-      "description": "The core Skillkit workflows.",
-      "source": { "source": "local", "path": "./" },
-      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "description": "Create and review banners and icons.",
+      "source": {
+        "source": "local",
+        "path": "./plugins/design"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "skillkit-knowledge",
+      "version": "0.0.0",
+      "description": "Capture authorized evidence and draft source-backed wiki updates.",
+      "source": {
+        "source": "local",
+        "path": "./plugins/knowledge"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "skillkit-tooling",
+      "version": "0.0.0",
+      "description": "Create repository baselines and author reusable agent skills.",
+      "source": {
+        "source": "local",
+        "path": "./plugins/tooling"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
       "category": "Productivity"
     }
   ]

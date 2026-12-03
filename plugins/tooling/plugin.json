@@ -1,0 +1,10 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "skillkit-tooling",
+  "version": "0.0.0",
+  "description": "Create repository baselines and author reusable agent skills.",
+  "author": {
+    "name": "Nanda Hady Mulya"
+  },
+  "license": "MIT"
+}

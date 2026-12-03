@@ -29,21 +29,22 @@ write them. Each skill can be copied with its own supporting files. The
 
 ## Get started
 
-Install the [Skillkit marketplace plugin](docs/marketplace.md) in Claude Code
-or Codex, or clone Skillkit to copy a single skill:
+Install a domain plugin from the [Skillkit marketplace](docs/marketplace.md)
+in Claude Code or Codex, or clone Skillkit to copy a single skill:
 
 ```sh
 git clone https://github.com/nandahadymulya/skillkit.git
 ```
 
-Pick a skill from [`skills/`](./skills/). Copy the entire folder into your
-client's skill directory so its references and assets come with it.
+Pick a skill from a domain under [`plugins/`](./plugins/). Copy its entire
+folder into your client's skill directory so its references and assets come
+with it.
 For example, from a project next to the clone, copy a skill to `.agents/skills/`
 if your client reads that directory:
 
 ```sh
 mkdir -p .agents/skills
-cp -R ../skillkit/skills/skill-authoring .agents/skills/
+cp -R ../skillkit/plugins/tooling/skills/skill-authoring .agents/skills/
 ```
 
 Pin the [source commit](docs/skills-spec.md#reuse-across-repositories) for a shared
