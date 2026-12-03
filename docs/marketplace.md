@@ -5,9 +5,13 @@ Pick the domain you need:
 
 | Plugin | Skills |
 | --- | --- |
-| `skillkit-tooling` | Repository scaffolding, skill authoring |
+| `skillkit-audio` | Sound engineering |
+| `skillkit-career` | Job application, job search, resume |
+| `skillkit-design` | Design engineering, visual design |
+| `skillkit-documentation` | Technical writing |
+| `skillkit-engineering` | CI/CD, cloud and code, GitHub workflow, testing |
 | `skillkit-knowledge` | Second Brain |
-| `skillkit-design` | Visual design |
+| `skillkit-tooling` | Repository scaffolding, skill authoring |
 
 The domain plugins replace the unreleased `skillkit-core` bundle. Remove the
 old bundle before installing the new plugins to avoid loading skills twice.
