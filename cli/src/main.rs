@@ -29,7 +29,7 @@ fn workspace(start: &Path) -> Result<PathBuf> {
         .find(|path| {
             path.join("package.json").is_file()
                 && path.join("scripts/marketplace.mjs").is_file()
-                && path.join("scripts/validate-skills.rb").is_file()
+                && path.join("scripts/validate-skills.mjs").is_file()
                 && path.join("plugins").is_dir()
         })
         .map(Path::to_path_buf)
@@ -163,7 +163,7 @@ fn execute(action: Action) -> Result<()> {
                 "bun",
                 &["scripts/marketplace.mjs", "--check"],
             )?;
-            run_validation(&root, "Skill", "ruby", &["scripts/validate-skills.rb"])?;
+            run_validation(&root, "Skill", "bun", &["scripts/validate-skills.mjs"])?;
         }
         Action::Completion { .. } | Action::Install(_) => unreachable!(),
     }

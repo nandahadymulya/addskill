@@ -38,12 +38,14 @@ impl Fixture {
             "---\nname: demo\ndescription: Use for a demo. Do not use for production.\n---\n\n# Demo\n",
         );
         let source = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
-        for path in [
-            "scripts/validate-skills.rb",
-            "scripts/validation/skills.yml",
-        ] {
-            fixture.write(path, &fs::read_to_string(source.join(path)).unwrap());
-        }
+        fixture.write(
+            "scripts/validate-skills.mjs",
+            &format!(
+                "process.argv.push({});\nawait import({});\n",
+                serde_json::to_string(&fixture.0.join("plugins/tooling/skills/demo")).unwrap(),
+                serde_json::to_string(&source.join("scripts/validate-skills.mjs")).unwrap()
+            ),
+        );
         let validator = serde_json::to_string(&source.join("scripts/marketplace.mjs")).unwrap();
         fixture.write(
             "scripts/marketplace.mjs",

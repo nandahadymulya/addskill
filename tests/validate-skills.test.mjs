@@ -1,0 +1,78 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import test from "node:test";
+import { stringify } from "yaml";
+
+const validator = fileURLToPath(new URL("../scripts/validate-skills.mjs", import.meta.url));
+const base = { name: "my-skill", description: "Validates JSON. Do not use for YAML." };
+
+function fixture(label, {
+  overrides = {}, body = "Read the [guide](references/guide.md).", yaml,
+  exit = 0, expected = "0 error(s), 0 warning(s)", missing = false, sidecar = false, escape = false,
+} = {}) {
+  test(label, (t) => {
+    const workspace = mkdtempSync(join(tmpdir(), "addskill-validator-"));
+    t.after(() => rmSync(workspace, { recursive: true, force: true }));
+    const skill = join(workspace, "my-skill");
+    mkdirSync(join(skill, "references"), { recursive: true });
+    if (!missing) writeFileSync(join(skill, "references/guide.md"), "# Guide\n");
+    if (sidecar) {
+      mkdirSync(join(skill, "agents"));
+      writeFileSync(join(skill, "agents/openai.yaml"), "interface: {}\n");
+    }
+    if (escape) {
+      writeFileSync(join(workspace, "outside.md"), "# Outside\n");
+      symlinkSync(join(workspace, "outside.md"), join(skill, "references/outside.md"));
+    }
+    writeFileSync(join(skill, "SKILL.md"), `---\n${yaml ?? stringify({ ...base, ...overrides })}---\n${body}\n`);
+    const result = spawnSync(process.execPath, [validator, skill], { encoding: "utf8" });
+    const output = result.stdout + result.stderr;
+    assert.equal(result.status, exit, output);
+    assert.ok(output.includes(expected), output);
+  });
+}
+
+fixture("portable fields", { overrides: { license: "MIT", metadata: { version: "1" } } });
+fixture("required description", { yaml: "name: my-skill\n", exit: 1, expected: "missing required field description" });
+fixture("forbidden field", { overrides: { "allowed-tools": "Read" }, exit: 1, expected: "allowed-tools: forbidden" });
+fixture("unknown field", { overrides: { custom: "value" }, exit: 1, expected: "custom: unknown" });
+fixture("malformed YAML", { yaml: "name: [\n", exit: 1, expected: "invalid YAML" });
+fixture("duplicate YAML key", {
+  yaml: "name: my-skill\nname: my-skill\ndescription: JSON\n", exit: 1, expected: "duplicate YAML mapping keys",
+});
+fixture("aliases are rejected", {
+  yaml: "name: &shared my-skill\ndescription: *shared\n", exit: 1, expected: "invalid YAML",
+});
+fixture("metadata keys must be strings", {
+  yaml: "name: my-skill\ndescription: Do not use for YAML.\nmetadata:\n  1: value\n",
+  exit: 1, expected: "metadata must be a map from strings to strings",
+});
+fixture("name syntax", { overrides: { name: "my--skill" }, exit: 1, expected: "name must match" });
+fixture("description cap", { overrides: { description: "a".repeat(1025) }, exit: 1, expected: "at most 1024 characters" });
+fixture("compatibility type", {
+  overrides: { compatibility: false }, exit: 1, expected: "compatibility must be a nonempty string",
+});
+fixture("client hint", { overrides: { compatibility: "Requires Claude Code." }, expected: "0 error(s), 1 warning(s)" });
+fixture("near-miss hint", { overrides: { description: "Validates JSON." }, expected: "0 error(s), 1 warning(s)" });
+fixture("metadata types", {
+  overrides: { metadata: { version: 1 } }, exit: 1, expected: "metadata must be a map from strings to strings",
+});
+fixture("missing logo", { overrides: { metadata: { logo: "assets/missing.svg" } }, exit: 1, expected: "metadata.logo is missing" });
+fixture("client sidecar", { sidecar: true, exit: 1, expected: "belongs in a client adapter" });
+fixture("argument substitution", { body: "Use `$ARGUMENTS` or `$1`.", exit: 1, expected: "client-specific argument substitution" });
+fixture("inline shell", { body: "Run !`echo example`.", exit: 1, expected: "client-specific inline shell execution" });
+fixture("client paths", { body: "Read `~/.gemini/config`.", exit: 1, expected: "hardcoded client path" });
+fixture("missing internal link", { missing: true, exit: 1, expected: "link is missing" });
+fixture("missing reference definition", { body: "[guide]: ./references/no.md", exit: 1, expected: "link is missing" });
+fixture("symlink escape", {
+  body: "[guide](references/outside.md)", escape: true, exit: 1, expected: "escapes the skill directory",
+});
+fixture("client invocation", { body: "Use `$my-skill`.", expected: "0 error(s), 1 warning(s)" });
+fixture("long body", { body: Array(501).fill("Line").join("\n"), expected: "exceeds 500 lines" });
+fixture("fenced examples and external links", {
+  body: "~~~~text\nUse $1 from .claude/\n~~~\n[missing](references/no.md)\n~~~~\n[ok](https://example.com/references/no.md)",
+});

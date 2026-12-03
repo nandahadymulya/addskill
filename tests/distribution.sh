@@ -50,10 +50,10 @@ if FIXTURE_BINARY="$tmp/invalid" sh "$tmp/dist/release/install.sh" "$tmp/rejecte
 fi
 test ! -e "$tmp/rejected/addskill"
 
-npm pack "$tmp/dist/npm" --pack-destination "$tmp" --silent
+(cd "$tmp/dist/npm" && bun pm pack --ignore-scripts --destination "$tmp" --quiet)
 cd "$tmp/project"
 printf '{"private":true}\n' > package.json
-npm install --ignore-scripts --offline --no-audit --no-fund "$tmp"/addskill-*.tgz
-test "$(npx --offline addskill --version)" = 'stub:--version'
+bun install --ignore-scripts --offline "$tmp"/addskill-*.tgz
+test "$(bun x --no-install addskill --version)" = 'stub:--version'
 test "$(bun x --no-install addskill --help)" = 'stub:--help'
 printf 'CLI distribution smoke tests passed.\n'

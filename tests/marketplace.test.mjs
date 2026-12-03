@@ -90,7 +90,7 @@ test("keeps marketplace and domain IDs in the same namespace", (t) => {
   assert.throws(() => checkMarketplace(f.root), /match the root package name/);
   f.setCatalog(["tooling"]);
   const path = "plugins/tooling/plugin.json";
-  f.write(path, { ...f.read(path), name: "skillkit-tooling" });
+  f.write(path, { ...f.read(path), name: "old-marketplace-tooling" });
   assert.throws(() => checkMarketplace(f.root), /name must be addskill-tooling/);
 });
 

@@ -32,7 +32,7 @@ addskill install domain engineering --client claude --rev "$rev"
 The CLI fetches only the pinned revision from the public AddSkill source.
 See [client targets](clients.md) for the project paths and shared folders.
 The whole skill directory travels together. The installer does not execute
-bundled scripts or require Bun, pnpm, or Ruby.
+bundled scripts or require Bun.
 
 A domain installs its skills as individual packages. The CLI does not
 register a native marketplace or install hooks or agents. Remote team

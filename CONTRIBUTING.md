@@ -1,8 +1,9 @@
-# Contributing
+# Contributing to AddSkill
 
 Open a pull request for a new skill or a change to a shared workflow. Read the
 [skill specification](docs/skills-spec.md) and [constraints](CONSTRAINTS.md)
-first.
+first. Set up the [maintainer tools](cli/README.md#maintainer-toolchain) before
+you run the local checks.
 
 - Explain the task, the intended trigger, and what the skill must leave alone.
 - Include one matching prompt and one nearby prompt that should not trigger it.
