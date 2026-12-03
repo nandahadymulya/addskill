@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { generate } from "../scripts/marketplace.mjs";
+import { checkMarketplace } from "../scripts/marketplace.mjs";
 
 function fixture(t) {
   const root = mkdtempSync(join(tmpdir(), "skillkit-marketplace-"));
@@ -29,37 +29,17 @@ function fixture(t) {
   return { root, write, read, setVersion, add, setCatalog };
 }
 
-test("uses one catalog for both clients and omits unlisted domains", (t) => {
+test("counts only listed skills while still validating other domains", (t) => {
   const f = fixture(t);
   f.add("tooling", "repo-scaffolding");
   f.add("knowledge", "second-brain");
   f.add("design", "visual-design");
   f.setCatalog(["tooling", "knowledge"]);
-  assert.deepEqual(generate(f.root), { plugins: 2, skills: 2, version: "0.0.0" });
-  const claude = f.read(".claude-plugin/marketplace.json");
-  const codex = f.read(".agents/plugins/marketplace.json");
-  assert.deepEqual(claude.plugins.map((x) => x.name), ["skillkit-tooling", "skillkit-knowledge"]);
-  assert.deepEqual(claude.plugins.map((x) => x.source), codex.plugins.map((x) => x.source.path));
-  assert.equal(claude.plugins[0].source, "./plugins/tooling");
-  assert.equal(claude.name, "fixture-marketplace");
-  assert.equal(codex.name, claude.name);
-  assert.equal(claude.owner.name, "Example");
-  assert.equal(codex.interface.displayName, "Fixture");
-  f.setCatalog(["tooling", "knowledge"], { displayName: "Changed title" });
-  assert.throws(() => generate(f.root, "check"), /stale/);
-  generate(f.root);
-  assert.equal(generate(f.root, "check").skills, 2);
-});
-
-test("rejects catalog drift and duplicate names", (t) => {
-  const f = fixture(t);
-  f.add("tooling", "repo-scaffolding");
-  f.setCatalog(["tooling"]);
-  generate(f.root);
-  f.write(".agents/plugins/marketplace.json", {});
-  assert.throws(() => generate(f.root, "check"), /stale/);
-  f.add("knowledge", "repo-scaffolding");
-  assert.throws(() => generate(f.root), /duplicate skill/);
+  assert.deepEqual(checkMarketplace(f.root), { plugins: 2, skills: 2, version: "0.0.0" });
+  assert.throws(() => f.read(".claude-plugin/marketplace.json"), { code: "ENOENT" });
+  assert.throws(() => f.read(".agents/plugins/marketplace.json"), { code: "ENOENT" });
+  f.add("design", "repo-scaffolding");
+  assert.throws(() => checkMarketplace(f.root), /duplicate skill/);
 });
 
 test("only the release mode synchronizes a changed root version", (t) => {
@@ -67,35 +47,23 @@ test("only the release mode synchronizes a changed root version", (t) => {
   f.add("design", "visual-design");
   f.setCatalog(["design"]);
   f.setVersion("0.1.0");
-  assert.throws(() => generate(f.root), /expected version/);
-  generate(f.root, "sync-version");
+  assert.throws(() => checkMarketplace(f.root), /expected version/);
+  checkMarketplace(f.root, "sync-version");
   assert.equal(f.read("plugins/design/plugin.json").version, "0.1.0");
-  assert.equal(f.read(".agents/plugins/marketplace.json").plugins[0].version, "0.1.0");
-  assert.equal(generate(f.root, "check").version, "0.1.0");
+  assert.equal(checkMarketplace(f.root, "check").version, "0.1.0");
 });
 
 test("rejects unknown, duplicate, and malformed catalog entries before rendering", (t) => {
   const f = fixture(t);
   f.add("tooling", "repo-scaffolding");
   f.setCatalog(["knowledge"]);
-  assert.throws(() => generate(f.root), /unknown plugin domain: knowledge/);
+  assert.throws(() => checkMarketplace(f.root), /unknown plugin domain: knowledge/);
   f.setCatalog(["tooling", "tooling"]);
-  assert.throws(() => generate(f.root), /duplicate plugin domain: tooling/);
+  assert.throws(() => checkMarketplace(f.root), /duplicate plugin domain: tooling/);
   f.setCatalog(["../tooling"]);
-  assert.throws(() => generate(f.root), /invalid plugin domain/);
+  assert.throws(() => checkMarketplace(f.root), /invalid plugin domain/);
   f.setCatalog([]);
-  assert.throws(() => generate(f.root), /invalid marketplace metadata/);
+  assert.throws(() => checkMarketplace(f.root), /invalid marketplace metadata/);
   f.setCatalog(["tooling"], { owner: "" });
-  assert.throws(() => generate(f.root), /invalid marketplace metadata/);
-});
-
-test("a selected build writes only its own catalog", (t) => {
-  const f = fixture(t);
-  f.add("design", "visual-design");
-  f.setCatalog(["design"]);
-  generate(f.root, "write", "codex");
-  assert.equal(f.read(".agents/plugins/marketplace.json").plugins.length, 1);
-  assert.throws(() => f.read(".claude-plugin/marketplace.json"), { code: "ENOENT" });
-  assert.throws(() => generate(f.root, "write", "unknown"), /Invalid marketplace target/);
-  assert.throws(() => generate(f.root, "sync-version", "claude"), /Invalid marketplace target/);
+  assert.throws(() => checkMarketplace(f.root), /invalid marketplace metadata/);
 });

@@ -2,7 +2,7 @@
 <!-- markdownlint-disable MD033 -->
 <div align="center">
 
-  ![logo](./logo.png)
+  ![logo](./assets/logo.png)
 
   [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
   [![GitHub stars](https://img.shields.io/github/stars/nandahadymulya/skillkit?color=blue)](https://github.com/nandahadymulya/skillkit/stargazers)
@@ -21,32 +21,28 @@
 
 # Skillkit
 
-Skillkit is a shared home for reusable agent skills and the conventions used to
-write them. Install skills in domain plugins or copy a skill with its
-supporting files.
+Skillkit is a shared home for reusable agent skills and the conventions used
+to write them. Its CLI installs one skill or an entire domain.
 
 ## Get started
 
-Install a domain plugin from the [Skillkit marketplace](docs/marketplace.md)
-in Claude Code or Codex, or clone Skillkit to copy a single skill:
+Use Cargo to install the CLI from a reviewed Skillkit Git commit. Replace
+`YOUR_REVIEWED_COMMIT_SHA` with its full Git SHA:
 
 ```sh
-git clone https://github.com/nandahadymulya/skillkit.git
+rev=YOUR_REVIEWED_COMMIT_SHA
+cargo install --git https://github.com/nandahadymulya/skillkit.git \
+  --rev "$rev" --locked skillkit
 ```
 
-Pick a skill from a domain under [`plugins/`](./plugins/). Copy its entire
-folder into your client's skill directory so its references and assets come
-with it.
-For example, from a project next to the clone, copy a skill to `.agents/skills/`
-if your client reads that directory:
+From your project's root, install a skill or switch `codex` to `claude`:
 
 ```sh
-mkdir -p .agents/skills
-cp -R ../skillkit/plugins/tooling/skills/skill-authoring .agents/skills/
+skillkit install second-brain --client codex --rev "$rev"
 ```
 
-Pin the [source commit](docs/skills-spec.md#reuse-across-repositories) for a shared
-project and review changes before updating the installed copy.
+See the [marketplace guide](docs/marketplace.md) for available domains and
+upgrade instructions. Install commands do not require a Skillkit checkout.
 
 ## Why Skillkit
 

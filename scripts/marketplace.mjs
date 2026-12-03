@@ -1,18 +1,10 @@
-import { lstatSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { lstatSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-
-import { claude } from "./marketplace/claude.mjs";
-import { codex } from "./marketplace/codex.mjs";
 
 const schema = "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json";
 const slug = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
 const fields = new Set(["$schema", "name", "version", "description", "author", "license"]);
-const adapters = [
-  ["claude", ".claude-plugin/marketplace.json", claude],
-  ["codex", ".agents/plugins/marketplace.json", codex],
-];
-
 function directories(path) {
   const entries = readdirSync(path, { withFileTypes: true });
   for (const entry of entries) {
@@ -41,11 +33,7 @@ function selectDomains(catalog, domains) {
   return plugins;
 }
 
-export function generate(root, mode = "write", target = "all") {
-  const selectedAdapters = adapters.filter(([id]) => target === "all" || id === target);
-  if (!selectedAdapters.length || (mode === "sync-version" && target !== "all")) {
-    throw new Error("Invalid marketplace target for this mode.");
-  }
+export function checkMarketplace(root, mode = "check") {
   const read = (path) => JSON.parse(readFileSync(join(root, path), "utf8"));
   const pkg = read("package.json");
   if (pkg.name !== "skillkit" || pkg.private !== true ||
@@ -53,12 +41,12 @@ export function generate(root, mode = "write", target = "all") {
     throw new Error("Expected the private versioned Skillkit root package.");
   }
 
-  const files = new Map();
+  const updates = new Map();
   const skillNames = new Set();
   const domains = directories(join(root, "plugins"));
   const catalog = read("marketplace.json");
   const selected = selectDomains(catalog, domains);
-  const packages = new Map();
+  let skillCount = 0;
   for (const domain of domains) {
     const path = `plugins/${domain}`;
     const manifest = `${path}/plugin.json`;
@@ -80,7 +68,7 @@ export function generate(root, mode = "write", target = "all") {
         throw new Error(`${manifest}: expected version ${pkg.version}, got ${plugin.version}`);
       }
       plugin.version = pkg.version;
-      files.set(manifest, plugin);
+      updates.set(manifest, plugin);
     }
     const skillsRoot = join(root, path, "skills");
     if (!lstatSync(skillsRoot).isDirectory()) throw new Error(`Expected a real skills directory: ${path}`);
@@ -93,40 +81,21 @@ export function generate(root, mode = "write", target = "all") {
       }
       skillNames.add(skill);
     }
-    packages.set(domain, {
-      entry: { name: plugin.name, version: plugin.version, description: plugin.description, path: `./${path}` },
-      skillCount: skills.length,
-    });
+    if (selected.includes(domain)) skillCount += skills.length;
   }
-
-  const entries = selected.map((domain) => packages.get(domain));
-  const plugins = entries.map(({ entry }) => entry);
-  const skills = entries.reduce((count, { skillCount }) => count + skillCount, 0);
-  for (const [, path, render] of selectedAdapters) files.set(path, render({ ...catalog, plugins }));
-  for (const [path, data] of files) {
-    const destination = join(root, path);
-    const rendered = JSON.stringify(data, null, 2) + "\n";
-    if (mode === "check") {
-      if (readFileSync(destination, "utf8") !== rendered) {
-        throw new Error(`${path} is stale; run npm run generate:marketplace.`);
-      }
-    } else {
-      mkdirSync(dirname(destination), { recursive: true });
-      writeFileSync(destination, rendered);
-    }
+  for (const [path, data] of updates) {
+    writeFileSync(join(root, path), JSON.stringify(data, null, 2) + "\n");
   }
-  return { plugins: plugins.length, skills, version: pkg.version };
+  return { plugins: selected.length, skills: skillCount, version: pkg.version };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const args = process.argv.slice(2);
-  let mode = "write";
-  let target = "all";
-  if (args.length === 1 && args[0] === "--check") mode = "check";
-  else if (args.length === 1 && args[0] === "--sync-version") mode = "sync-version";
-  else if (args.length === 2 && args[0] === "--target") target = args[1];
-  else if (args.length) throw new Error("Use --check, --sync-version, or --target <all|claude|codex>.");
+  const [flag, extra] = process.argv.slice(2);
+  if (extra || (flag && !["--check", "--sync-version"].includes(flag))) {
+    throw new Error("Use --check or --sync-version.");
+  }
   const root = fileURLToPath(new URL("../", import.meta.url));
-  const { plugins, skills, version } = generate(root, mode, target);
-  console.log(`Skillkit marketplace: ${plugins} plugins, ${skills} skills, version ${version}`);
+  const mode = flag === "--sync-version" ? "sync-version" : "check";
+  const { plugins, skills, version } = checkMarketplace(root, mode);
+  console.log(`Skillkit marketplace: ${plugins} domains, ${skills} skills, version ${version}`);
 }

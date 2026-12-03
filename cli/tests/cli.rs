@@ -37,11 +37,9 @@ impl Fixture {
             "plugins/tooling/skills/demo/SKILL.md",
             "---\nname: demo\ndescription: Use for a demo. Do not use for production.\n---\n\n# Demo\n",
         );
-        let source = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let source = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
         for path in [
             "scripts/marketplace.mjs",
-            "scripts/marketplace/codex.mjs",
-            "scripts/marketplace/claude.mjs",
             "scripts/validate-skills.rb",
             "config/skills-validation.yml",
         ] {
@@ -100,21 +98,19 @@ fn scaffolds_from_a_nested_directory_without_replacing_an_existing_skill() {
 }
 
 #[test]
-fn builds_just_one_target_then_both_and_checks_without_writing() {
+fn checks_the_catalog_without_rewriting_it() {
     let f = Fixture::new();
-    assert_ok(f.run("", &["build", "--target", "codex"]));
-    let codex = f.0.join(".agents/plugins/marketplace.json");
-    let claude = f.0.join(".claude-plugin/marketplace.json");
-    assert!(codex.is_file());
-    assert!(!claude.exists());
-    assert!(!f.run("", &["check"]).status.success());
-    assert!(!claude.exists());
-
-    assert_ok(f.run("", &["build"]));
     assert_ok(f.run("", &["check"]));
-    fs::write(&codex, "{}\n").unwrap();
+    let raw = r#"{"name":"skillkit","displayName":"Fixture","owner":"Example",
+                "description":"Synthetic catalog","plugins":["unknown"]}"#;
+    f.write("marketplace.json", raw);
     assert!(!f.run("", &["check"]).status.success());
-    assert_eq!(fs::read_to_string(codex).unwrap(), "{}\n");
+    assert_eq!(
+        fs::read_to_string(f.0.join("marketplace.json")).unwrap(),
+        raw
+    );
+    assert!(!f.0.join(".claude-plugin").exists());
+    assert!(!f.0.join(".agents").exists());
 }
 
 #[test]

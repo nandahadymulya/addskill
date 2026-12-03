@@ -23,5 +23,5 @@ jobs:
       - uses: ruby/setup-ruby@dded702b094698505298fa97dd589e6cd7f0db38 # v1
         with:
           ruby-version: '3.3'
-      - run: cargo +stable fmt --check
-      - run: cargo +stable test --locked
+      - run: cargo +stable fmt --manifest-path cli/Cargo.toml --check
+      - run: cargo +stable test --manifest-path cli/Cargo.toml --locked
