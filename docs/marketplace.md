@@ -1,7 +1,11 @@
 # AddSkill marketplace
 
-AddSkill installs skills through its CLI, `addskill`. Each domain can be installed
-independently. Pick one domain or one skill:
+The AddSkill CLI reads the [marketplace manifest](../marketplace.json)
+to find installable domains. Each domain's `plugin.json` describes that
+domain and its version. These are the source manifests; there are no separate
+marketplace manifests for individual clients.
+
+Pick one domain or one skill:
 
 | Domain | Skills |
 | --- | --- |
@@ -42,7 +46,3 @@ The CLI refuses to replace any existing skill directory. Review the old
 and new revisions, then move the affected skill directories out of the
 client's skill search path and run install again with the new SHA. The
 same rule applies to files you have edited locally.
-
-If you installed the old Skillkit marketplace in the client, remove or
-disable its old plugins before installing the same skills with the CLI.
-Otherwise the client can discover two copies.
