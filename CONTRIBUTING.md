@@ -32,6 +32,8 @@ git config --local core.hooksPath .githooks
 
 If you already use custom hooks, keep that setup and run
 `git diff --cached --check` yourself. CI runs regardless of local hooks.
+Docs-only changes such as README or user guides get a whitespace check
+without building the CLI. Changes to skill Markdown still run the full checks.
 
 For changes that affect users, follow the [release guide](docs/releasing.md)
 and include a Changeset. Do not publish from a feature branch.
