@@ -9,7 +9,6 @@
     "version": "changeset version && node scripts/marketplace.mjs --sync-version && npm install --package-lock-only --ignore-scripts --offline",
     "check:marketplace": "node scripts/marketplace.mjs --check",
     "release:tag": "npm run check:marketplace && changeset tag",
-    "generate:marketplace": "node scripts/marketplace.mjs",
     "test:marketplace": "node --test tests/marketplace.test.mjs"
   },
   "devDependencies": {

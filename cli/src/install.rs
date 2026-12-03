@@ -1,0 +1,318 @@
+use crate::{valid_slug, Result};
+use serde_json::Value;
+use std::collections::{BTreeMap, BTreeSet};
+use std::fs::{self, OpenOptions};
+use std::io::{ErrorKind, Write};
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+const UPSTREAM: &str = "https://github.com/nandahadymulya/skillkit.git";
+const MAX_FILE: usize = 8 * 1024 * 1024;
+const MAX_INSTALL: usize = 32 * 1024 * 1024;
+
+enum Target<'a> {
+    Skill(&'a str),
+    Domain(&'a str),
+}
+
+pub struct Install<'a> {
+    target: Target<'a>,
+    client: &'a str,
+    rev: &'a str,
+    source: Option<&'a str>,
+}
+
+impl<'a> Install<'a> {
+    pub fn parse(args: &[&'a str]) -> Result<Self> {
+        let (target, flags) = match args {
+            ["domain", name, flags @ ..] if valid_slug(name, 55) => (Target::Domain(name), flags),
+            [name, flags @ ..] if valid_slug(name, 64) => (Target::Skill(name), flags),
+            _ => return Err("Expected a lowercase skill name or domain.".into()),
+        };
+        let mut client = None;
+        let mut rev = None;
+        let mut source = None;
+        let mut pairs = flags.chunks_exact(2);
+        for pair in &mut pairs {
+            match pair {
+                ["--client", value @ ("codex" | "claude")] if client.is_none() => {
+                    client = Some(*value)
+                }
+                ["--rev", value] if rev.is_none() => rev = Some(*value),
+                ["--source", value] if source.is_none() => source = Some(*value),
+                _ => return Err("Invalid or duplicate install option.".into()),
+            }
+        }
+        if !pairs.remainder().is_empty() {
+            return Err("An install option is missing its value.".into());
+        }
+        let rev = rev.ok_or("Pass --rev with the full Git commit SHA.")?;
+        if rev.len() != 40
+            || !rev
+                .bytes()
+                .all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase())
+        {
+            return Err("--rev must be a full lowercase Git commit SHA.".into());
+        }
+        Ok(Self {
+            target,
+            client: client.ok_or("Pass --client codex or --client claude.")?,
+            rev,
+            source,
+        })
+    }
+
+    pub fn run(&self, project: &Path) -> Result<()> {
+        let client_dir = match self.client {
+            "codex" => ".agents",
+            "claude" => ".claude",
+            _ => unreachable!(),
+        };
+        let source = match self.source {
+            Some(path) => fs::canonicalize(project.join(path))
+                .map_err(|e| format!("--source must be a local Git repository: {e}"))?
+                .into_os_string(),
+            None => UPSTREAM.into(),
+        };
+        let temp = tempfile::tempdir().map_err(|e| e.to_string())?;
+        git(temp.path(), &["init", "--bare", "--quiet", "--template="])?;
+        let source = source.to_str().ok_or("Expected a UTF-8 Git source path.")?;
+        git(
+            temp.path(),
+            &[
+                "fetch",
+                "--quiet",
+                "--depth=1",
+                "--no-tags",
+                "--no-recurse-submodules",
+                "--",
+                source,
+                self.rev,
+            ],
+        )?;
+        let resolved = git(
+            temp.path(),
+            &["rev-parse", "--verify", "FETCH_HEAD^{commit}"],
+        )?;
+        if resolved != format!("{}\n", self.rev).as_bytes() {
+            return Err("The fetched commit did not match --rev.".into());
+        }
+        let skills = self.read_skills(temp.path())?;
+        let client_path = project.join(client_dir);
+        let skills_path = client_path.join("skills");
+        ensure_dir(&client_path)?;
+        ensure_dir(&skills_path)?;
+        for name in skills.keys() {
+            require_absent(&skills_path.join(name))?;
+        }
+
+        let mut created = Vec::new();
+        let result = (|| {
+            for (name, files) in skills {
+                let dest = skills_path.join(name);
+                fs::create_dir(&dest)
+                    .map_err(|e| format!("Cannot create {}: {e}", dest.display()))?;
+                created.push(dest.clone());
+                for (path, (bytes, executable)) in files {
+                    let path = dest.join(path);
+                    fs::create_dir_all(path.parent().expect("skill file always has a parent"))
+                        .map_err(|e| e.to_string())?;
+                    let mut file = OpenOptions::new()
+                        .create_new(true)
+                        .write(true)
+                        .open(&path)
+                        .map_err(|e| format!("Cannot create {}: {e}", path.display()))?;
+                    file.write_all(&bytes)
+                        .map_err(|e| format!("Cannot write {}: {e}", path.display()))?;
+                    set_executable(&file, executable)
+                        .map_err(|e| format!("Cannot set mode on {}: {e}", path.display()))?;
+                }
+            }
+            Ok(())
+        })();
+        if let Err(error) = result {
+            let mut cleanup_failed = Vec::new();
+            for path in &created {
+                if let Err(e) = fs::remove_dir_all(path) {
+                    cleanup_failed.push(format!("{}: {e}", path.display()));
+                }
+            }
+            if cleanup_failed.is_empty() {
+                return Err(error);
+            }
+            return Err(format!(
+                "{error} Cleanup failed: {}",
+                cleanup_failed.join("; ")
+            ));
+        }
+        for path in created {
+            println!("Installed {} from {}", path.display(), self.rev);
+        }
+        Ok(())
+    }
+
+    fn read_skills(&self, repo: &Path) -> Result<SkillFiles> {
+        let source = format!("{}:marketplace.json", self.rev);
+        let size = git(repo, &["cat-file", "-s", &source])?;
+        if std::str::from_utf8(&size)
+            .ok()
+            .and_then(|size| size.trim().parse::<usize>().ok())
+            .is_none_or(|size| size > MAX_FILE)
+        {
+            return Err("Invalid marketplace.json size.".into());
+        }
+        let marketplace: Value =
+            serde_json::from_slice(&git(repo, &["cat-file", "blob", &source])?)
+                .map_err(|e| format!("Invalid marketplace.json: {e}"))?;
+        let values = marketplace["plugins"]
+            .as_array()
+            .ok_or("Expected a marketplace plugins list.")?;
+        let mut domains = BTreeSet::new();
+        for value in values {
+            let domain = value
+                .as_str()
+                .filter(|domain| valid_slug(domain, 55))
+                .ok_or("Invalid marketplace domain.")?;
+            if !domains.insert(domain) {
+                return Err(format!("Duplicate marketplace domain: {domain}"));
+            }
+        }
+        if let Target::Domain(domain) = self.target {
+            if !domains.contains(domain) {
+                return Err(format!("Domain {domain} is not listed in the marketplace."));
+            }
+            domains.retain(|name| *name == domain);
+        }
+        let mut matched = BTreeMap::new();
+        let mut total = 0usize;
+        for domain in domains {
+            let prefix = format!("plugins/{domain}/skills/");
+            let files = git(
+                repo,
+                &["ls-tree", "-r", "-l", "-z", self.rev, "--", &prefix],
+            )?;
+            let mut domain_skills: SkillFiles = BTreeMap::new();
+            for record in files.split(|b| *b == 0).filter(|r| !r.is_empty()) {
+                let record =
+                    std::str::from_utf8(record).map_err(|_| "Invalid UTF-8 skill path.")?;
+                let (meta, path) = record.split_once('\t').ok_or("Invalid Git tree entry.")?;
+                let (name, relative) = path
+                    .strip_prefix(&prefix)
+                    .and_then(|path| path.split_once('/'))
+                    .ok_or("Invalid skill path.")?;
+                if matches!(self.target, Target::Skill(desired) if name != desired) {
+                    continue;
+                }
+                if !valid_slug(name, 64) || !safe_relative(relative) {
+                    return Err(format!("Invalid bundled path: {path}"));
+                }
+                let fields: Vec<_> = meta.split_ascii_whitespace().collect();
+                let [mode @ ("100644" | "100755"), "blob", object, size] = fields.as_slice() else {
+                    return Err(format!("Only regular files may be installed: {path}"));
+                };
+                let size = size
+                    .parse::<usize>()
+                    .ok()
+                    .filter(|size| *size <= MAX_FILE)
+                    .ok_or_else(|| format!("Bundled file exceeds size limit: {path}"))?;
+                total += size;
+                if total > MAX_INSTALL {
+                    return Err("Selected skills exceed the total size limit.".into());
+                }
+                let bytes = git(repo, &["cat-file", "blob", object])?;
+                domain_skills
+                    .entry(name.into())
+                    .or_default()
+                    .insert(relative.into(), (bytes, *mode == "100755"));
+            }
+            for (name, files) in domain_skills {
+                if !files.contains_key(Path::new("SKILL.md")) {
+                    return Err(format!("{name} is missing SKILL.md."));
+                }
+                if matched.insert(name.clone(), files).is_some() {
+                    return Err(format!("Duplicate skill in marketplace: {name}"));
+                }
+            }
+        }
+        if matched.is_empty() {
+            return Err("No matching skill in the selected marketplace revision.".into());
+        }
+        Ok(matched)
+    }
+}
+
+type Files = BTreeMap<PathBuf, (Vec<u8>, bool)>;
+type SkillFiles = BTreeMap<String, Files>;
+
+#[cfg(unix)]
+fn set_executable(file: &fs::File, executable: bool) -> std::io::Result<()> {
+    use std::os::unix::fs::PermissionsExt;
+    if executable {
+        let current = file.metadata()?.permissions().mode();
+        file.set_permissions(fs::Permissions::from_mode(
+            current | ((current & 0o444) >> 2),
+        ))?;
+    }
+    Ok(())
+}
+
+#[cfg(not(unix))]
+fn set_executable(_file: &fs::File, _executable: bool) -> std::io::Result<()> {
+    Ok(())
+}
+
+fn git(root: &Path, args: &[&str]) -> Result<Vec<u8>> {
+    let path = std::env::var_os("PATH").unwrap_or_default();
+    let output = Command::new("git")
+        .env_clear()
+        .env("PATH", path)
+        .env("GIT_CONFIG_NOSYSTEM", "1")
+        .env("GIT_CONFIG_GLOBAL", root.join("no-global-config"))
+        .env("GIT_TERMINAL_PROMPT", "0")
+        .env("GIT_ALLOW_PROTOCOL", "https:file")
+        .current_dir(root)
+        .args(args)
+        .output()
+        .map_err(|e| format!("Could not start Git: {e}"))?;
+    if output.status.success() {
+        Ok(output.stdout)
+    } else {
+        Err(format!(
+            "Git {} failed: {}",
+            args[0],
+            String::from_utf8_lossy(&output.stderr).trim()
+        ))
+    }
+}
+
+fn safe_relative(path: &str) -> bool {
+    path.split('/').all(|p| {
+        !p.is_empty()
+            && !matches!(p, "." | "..")
+            && !p.eq_ignore_ascii_case(".git")
+            && !p.contains(['\\', ':'])
+            && !p.chars().any(char::is_control)
+    })
+}
+
+fn ensure_dir(path: &Path) -> Result<()> {
+    match fs::symlink_metadata(path) {
+        Ok(meta) if meta.is_dir() => Ok(()),
+        Ok(_) => Err(format!("Expected a real directory at {}.", path.display())),
+        Err(e) if e.kind() == ErrorKind::NotFound => {
+            fs::create_dir(path).map_err(|e| format!("Cannot create {}: {e}", path.display()))
+        }
+        Err(e) => Err(format!("Cannot check {}: {e}", path.display())),
+    }
+}
+
+fn require_absent(path: &Path) -> Result<()> {
+    match fs::symlink_metadata(path) {
+        Ok(_) => Err(format!(
+            "{} already exists; refusing to overwrite it.",
+            path.display()
+        )),
+        Err(e) if e.kind() == ErrorKind::NotFound => Ok(()),
+        Err(e) => Err(format!("Cannot check {}: {e}", path.display())),
+    }
+}

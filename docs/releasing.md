@@ -1,7 +1,7 @@
 # Releasing Skillkit
 
 Skillkit releases as one collection. The private root `package.json` is the
-version source for the portable domain manifests and generated marketplaces.
+version source for the portable domain manifests.
 Do not version individual skill directories or publish the tooling package to
 npm. Changesets prepares the version and changelog; it does not publish here.
 
@@ -42,6 +42,6 @@ update local `main` to match the reviewed GitHub commit. Run
 the tag target, push only that tag, and create the GitHub Release with the
 matching changelog entry. Do not run `changeset publish` or `npm publish`.
 
-GitHub Actions validates generated catalogs and runs adapter tests. It does
-not open release PRs,
-push tags, or publish. Those steps stay manual for now.
+GitHub Actions validates the source catalog and runs the CLI tests. It does
+not open release PRs, push tags, or publish. The CLI can be installed from
+the reviewed Git commit. Crates.io and Homebrew releases are not enabled.

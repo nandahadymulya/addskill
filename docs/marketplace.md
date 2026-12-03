@@ -1,63 +1,47 @@
 # Skillkit marketplace
 
-The marketplace ID is `skillkit`. Each plugin is independently installable.
-Pick the domain you need:
+Skillkit installs skills through its CLI. Each domain can be installed
+independently. Pick one domain or one skill:
 
-| Plugin | Skills |
+| Domain | Skills |
 | --- | --- |
-| `skillkit-audio` | Sound engineering |
-| `skillkit-career` | Job application, job search, resume |
-| `skillkit-design` | Design engineering, visual design |
-| `skillkit-documentation` | Technical writing |
-| `skillkit-engineering` | CI/CD, cloud and code, GitHub workflow, testing |
-| `skillkit-knowledge` | Second Brain |
-| `skillkit-tooling` | Repository scaffolding, skill authoring |
+| `audio` | Sound engineering |
+| `career` | Job application, job search, resume |
+| `design` | Design engineering, visual design |
+| `documentation` | Technical writing |
+| `engineering` | CI/CD, cloud and code, GitHub workflow, testing |
+| `knowledge` | Second Brain |
+| `tooling` | Repository scaffolding, skill authoring |
 
-The domain plugins replace the unreleased `skillkit-core` bundle. Remove the
-old bundle before installing the new plugins to avoid loading skills twice.
-A previously pinned copy is unchanged; update its source path when adopting
-a newer revision. All domains share one release version.
+## Install
 
-## Claude Code
-
-In Claude Code, add the repository marketplace, then install a domain:
-
-```text
-/plugin marketplace add nandahadymulya/skillkit
-/plugin install skillkit-knowledge@skillkit
-```
-
-The marketplace entry supplies plugin metadata. Claude finds skills in the
-plugin's default `skills/` directory.
-
-## Codex
+First [install the CLI](../README.md#get-started). From your project's root,
+use the full SHA of a Skillkit commit you have reviewed:
 
 ```sh
-codex plugin marketplace add nandahadymulya/skillkit
+rev=YOUR_REVIEWED_COMMIT_SHA
+skillkit install second-brain --client codex --rev "$rev"
+skillkit install domain engineering --client claude --rev "$rev"
 ```
 
-Select the Skillkit marketplace in the Plugins Directory and install the
-domain you need. Codex uses its own marketplace catalog to locate the domain's
-portable manifest.
+The CLI fetches the pinned Git revision. The Codex adapter writes under
+`.agents/skills/`; the Claude Code adapter writes under `.claude/skills/`.
+The whole skill directory travels together. The installer does not execute
+bundled scripts or require Node.js or Ruby.
 
-## Install one skill
+A domain installs its skills as individual packages. The CLI does not
+register a native marketplace or install hooks or agents. Other clients
+and organization-specific remote marketplaces are not supported yet.
+For a local smoke test, pass `--source /path/to/skillkit` and a full commit
+SHA from that repository; working tree edits are not installed.
 
-Use the [Skills CLI](https://github.com/vercel-labs/skills) instead of a domain
-plugin if you want only one skill. From the consuming project:
+## Upgrade
 
-```sh
-npx skills add nandahadymulya/skillkit --skill second-brain -a codex
-```
+The CLI refuses to replace any existing skill directory. Review the old
+and new revisions, then move the affected skill directories out of the
+client's skill search path and run install again with the new SHA. The
+same rule applies to files you have edited locally.
 
-Do not also install the domain in that client if it would expose the same
-skill twice.
-
-## Other clients
-
-Use the [manual skill install](../README.md#get-started) if your client reads
-`SKILL.md` directly. This repository does not ship native marketplace or
-extension adapters for other clients yet.
-
-See [Claude Code marketplace docs](https://code.claude.com/docs/en/plugins/create-marketplace),
-[Codex plugin packaging](https://developers.openai.com/plugins/build/plugins),
-and the [adapter framework](plugin-framework.md).
+If you installed the old Skillkit marketplace in the client, remove or
+disable its old plugins before installing the same skills with the CLI.
+Otherwise the client can discover two copies.

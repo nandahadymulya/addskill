@@ -1,3 +1,5 @@
+mod install;
+
 use std::env;
 use std::fs::{self, OpenOptions};
 use std::io::Write;
@@ -6,20 +8,21 @@ use std::process::{Command, ExitCode};
 
 type Result<T> = std::result::Result<T, String>;
 
-const USAGE: &str = "Skillkit authoring CLI
+const USAGE: &str = "Skillkit CLI
 
 Usage:
   skillkit init skill <name> [--domain <domain>]
   skillkit check
-  skillkit build [--target <all|claude|codex>]
+  skillkit install <skill> --client <claude|codex> --rev <commit> [--source <local-repo>]
+  skillkit install domain <domain> --client <claude|codex> --rev <commit> [--source <local-repo>]
 
-Run from a trusted Skillkit checkout or one of its subdirectories.";
+Run install from the project root. Authoring commands need a trusted Skillkit checkout.";
 
 enum Action<'a> {
     Help,
     Init { name: &'a str, domain: &'a str },
     Check,
-    Build(&'a str),
+    Install(install::Install<'a>),
 }
 
 fn parse<'a>(args: &[&'a str]) -> Result<Action<'a>> {
@@ -31,8 +34,7 @@ fn parse<'a>(args: &[&'a str]) -> Result<Action<'a>> {
         }),
         ["init", "skill", name, "--domain", domain] => Ok(Action::Init { name, domain }),
         ["check"] => Ok(Action::Check),
-        ["build"] => Ok(Action::Build("all")),
-        ["build", "--target", target @ ("all" | "claude" | "codex")] => Ok(Action::Build(target)),
+        ["install", rest @ ..] => Ok(Action::Install(install::Install::parse(rest)?)),
         _ => Err(format!("Invalid command or arguments.\n\n{USAGE}")),
     }
 }
@@ -152,9 +154,12 @@ fn execute() -> Result<()> {
     }
 
     let start = env::current_dir().map_err(|e| e.to_string())?;
+    if let Action::Install(install) = action {
+        return install.run(&start);
+    }
     let root = workspace(&start)?;
     match action {
-        Action::Help => unreachable!(),
+        Action::Help | Action::Install(_) => unreachable!(),
         Action::Init { name, domain } => {
             let path = init_skill(&root, name, domain)?;
             println!(
@@ -166,13 +171,6 @@ fn execute() -> Result<()> {
         Action::Check => {
             run(&root, "node", &["scripts/marketplace.mjs", "--check"])?;
             run(&root, "ruby", &["scripts/validate-skills.rb"])?;
-        }
-        Action::Build(target) => {
-            run(
-                &root,
-                "node",
-                &["scripts/marketplace.mjs", "--target", target],
-            )?;
         }
     }
     Ok(())
