@@ -79,6 +79,10 @@ pub enum InstallTarget {
 pub enum Client {
     Claude,
     Codex,
+    Gemini,
+    Cursor,
+    Grok,
+    Antigravity,
 }
 
 impl Client {
@@ -86,13 +90,18 @@ impl Client {
         match self {
             Self::Claude => "Claude Code",
             Self::Codex => "Codex",
+            Self::Gemini => "Gemini CLI",
+            Self::Cursor => "Cursor / Grok Build Agents Window",
+            Self::Grok => "Grok Build Terminal UI",
+            Self::Antigravity => "Antigravity",
         }
     }
 
     pub fn directory(self) -> &'static str {
         match self {
             Self::Claude => ".claude",
-            Self::Codex => ".agents",
+            Self::Codex | Self::Gemini | Self::Cursor | Self::Antigravity => ".agents",
+            Self::Grok => ".grok",
         }
     }
 }

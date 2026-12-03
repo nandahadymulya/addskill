@@ -34,7 +34,7 @@ impl<'a> Install<'a> {
         };
         let (Some(client), Some(rev)) = (args.client, args.rev.as_deref()) else {
             return Err(
-                "Install needs --client <claude|codex> and --rev <full Git commit SHA>.".into(),
+                "Install needs --client and --rev <full Git commit SHA>. Run addskill install --help for the client list.".into(),
             );
         };
         if rev.len() != 40

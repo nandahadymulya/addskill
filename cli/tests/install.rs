@@ -244,3 +244,43 @@ fn rejects_links_from_the_bundle_and_does_not_execute_regular_scripts() {
         0
     );
 }
+
+#[test]
+fn installs_for_each_client_without_duplicate_packages_in_the_shared_directory() {
+    let (repo, _, rev) = fixture();
+    for (client, location) in [
+        ("codex", ".agents/skills"),
+        ("claude", ".claude/skills"),
+        ("gemini", ".agents/skills"),
+        ("cursor", ".agents/skills"),
+        ("antigravity", ".agents/skills"),
+        ("grok", ".grok/skills"),
+    ] {
+        let project = tempfile::tempdir().unwrap();
+        let result = install(
+            project.path(),
+            repo.path(),
+            &rev,
+            &["one", "--client", client],
+        );
+        assert!(
+            result.status.success(),
+            "{client}: {}",
+            String::from_utf8_lossy(&result.stderr)
+        );
+        let skill = project.path().join(location).join("one");
+        assert!(skill.join("SKILL.md").is_file(), "{client}");
+        assert!(skill.join("references/format.md").is_file(), "{client}");
+        assert_eq!(fs::read_dir(project.path()).unwrap().count(), 1, "{client}");
+        if location == ".agents/skills" && client != "codex" {
+            let repeated = install(
+                project.path(),
+                repo.path(),
+                &rev,
+                &["one", "--client", "codex"],
+            );
+            assert!(!repeated.status.success(), "{client}");
+            assert!(String::from_utf8_lossy(&repeated.stderr).contains("refusing to overwrite"));
+        }
+    }
+}

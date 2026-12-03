@@ -6,15 +6,19 @@
   "license": "MIT",
   "scripts": {
     "changeset": "changeset",
-    "version": "changeset version && node scripts/marketplace.mjs --sync-version && npm run sync:cli-version && npm install --package-lock-only --ignore-scripts --offline",
-    "check:marketplace": "node scripts/marketplace.mjs --check",
-    "release:tag": "npm run check:marketplace && npm run check:cli-version && changeset tag",
-    "test:marketplace": "node --test tests/marketplace.test.mjs",
-    "check:cli-version": "node scripts/cli-version.mjs --check",
-    "sync:cli-version": "node scripts/cli-version.mjs --sync-version"
+    "version": "changeset version && bun scripts/marketplace.mjs --sync-version && pnpm run sync:cli-version",
+    "check:marketplace": "bun scripts/marketplace.mjs --check",
+    "check:cli-version": "bun scripts/cli-version.mjs --check",
+    "sync:cli-version": "bun scripts/cli-version.mjs --sync-version",
+    "release:tag": "pnpm run check:marketplace && pnpm run check:cli-version && changeset tag",
+    "test:marketplace": "bun test tests/marketplace.test.mjs"
   },
   "devDependencies": {
     "@changesets/cli": "2.31.1",
     "ajv": "8.20.0"
+  },
+  "packageManager": "pnpm@12.23.0",
+  "engines": {
+    "bun": ">=1.4.5"
   }
 }

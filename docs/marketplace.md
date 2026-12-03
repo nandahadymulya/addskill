@@ -26,14 +26,13 @@ addskill install domain engineering --client claude --rev "$rev"
 ```
 
 The CLI fetches only the pinned revision from the public Skillkit source.
-The Codex adapter writes under
-`.agents/skills/`; the Claude Code adapter writes under `.claude/skills/`.
+See [client targets](clients.md) for the project paths and shared folders.
 The whole skill directory travels together. The installer does not execute
-bundled scripts or require Node.js or Ruby.
+bundled scripts or require Bun, pnpm, or Ruby.
 
 A domain installs its skills as individual packages. The CLI does not
-register a native marketplace or install hooks or agents. Other clients
-and organization-specific remote marketplaces are not supported yet.
+register a native marketplace or install hooks or agents. Remote team
+marketplaces are not supported yet.
 For a local smoke test, pass `--source /path/to/skillkit` and a full commit
 SHA from that repository; working tree edits are not installed.
 

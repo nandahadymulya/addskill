@@ -175,7 +175,16 @@ fn explains_install_flags_and_emits_only_the_completion_script() {
         assert!(output.status.success());
         assert!(output.stderr.is_empty());
         let script = String::from_utf8_lossy(&output.stdout);
-        for value in ["addskill", "install", "claude", "codex"] {
+        for value in [
+            "addskill",
+            "install",
+            "claude",
+            "codex",
+            "gemini",
+            "cursor",
+            "grok",
+            "antigravity",
+        ] {
             assert!(script.contains(value), "{shell}: missing {value}");
         }
         assert!(!script.starts_with("Generated"));
