@@ -28,8 +28,8 @@ CLI for installing one skill or an entire domain in your project.
 
 ## Get started
 
-[Install AddSkill](docs/install.md) for the current options. Prebuilt
-installers for macOS, Linux, and Windows are staged but not yet released.
+[Install AddSkill](docs/install.md) using the prebuilt binaries for macOS,
+Linux, or Windows from [GitHub Releases](https://github.com/nandahadymulya/addskill/releases).
 
 You'll need **Git** to install skills. From your project's root, install
 one skill or a domain using a reviewed AddSkill commit:

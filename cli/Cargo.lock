@@ -3,6 +3,16 @@
 version = 4
 
 [[package]]
+name = "addskill"
+version = "0.1.0"
+dependencies = [
+ "clap",
+ "clap_complete",
+ "serde_json",
+ "tempfile",
+]
+
+[[package]]
 name = "anstyle"
 version = "1.0.14"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -208,16 +218,6 @@ dependencies = [
  "serde",
  "serde_core",
  "zmij",
-]
-
-[[package]]
-name = "addskill"
-version = "0.0.0"
-dependencies = [
- "clap",
- "clap_complete",
- "serde_json",
- "tempfile",
 ]
 
 [[package]]
