@@ -88,3 +88,14 @@ test("rejects unknown, duplicate, and malformed catalog entries before rendering
   f.setCatalog(["tooling"], { owner: "" });
   assert.throws(() => generate(f.root), /invalid marketplace metadata/);
 });
+
+test("a selected build writes only its own catalog", (t) => {
+  const f = fixture(t);
+  f.add("design", "visual-design");
+  f.setCatalog(["design"]);
+  generate(f.root, "write", "codex");
+  assert.equal(f.read(".agents/plugins/marketplace.json").plugins.length, 1);
+  assert.throws(() => f.read(".claude-plugin/marketplace.json"), { code: "ENOENT" });
+  assert.throws(() => generate(f.root, "write", "unknown"), /Invalid marketplace target/);
+  assert.throws(() => generate(f.root, "sync-version", "claude"), /Invalid marketplace target/);
+});

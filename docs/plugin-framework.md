@@ -31,6 +31,8 @@ access control: every committed file in the public repository is still public.
    ruby scripts/validate-skills.rb
    ```
 
+Prefer a single command-line entry point? Use the [local authoring CLI](authoring-cli.md).
+
 The adapters generate [Claude's catalog](../.claude-plugin/marketplace.json)
 and [Codex's catalog](../.agents/plugins/marketplace.json). Commit these
 outputs so clients can discover plugins directly from Git. Do not edit them
