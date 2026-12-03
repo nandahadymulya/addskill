@@ -1,5 +1,9 @@
 # Contributing to AddSkill
 
+Use the [issue forms](https://github.com/nandahadymulya/addskill/issues/new/choose)
+to report a bug or propose a change. Report sensitive findings using the
+[security policy](SECURITY.md), not a public issue.
+
 Open a pull request for a new skill or a change to a shared workflow. Read the
 [skill specification](docs/skills-spec.md) and [constraints](CONSTRAINTS.md)
 first. Set up the [maintainer tools](cli/README.md#maintainer-toolchain) before
