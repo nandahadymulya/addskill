@@ -1,12 +1,3 @@
----
-name: ingest
-description: >-
-  Captures authorized evidence from a named source or handoff. Use when
-  asked to register or archive evidence without drafting a wiki update.
-metadata:
-  icon: inbox
----
-
 # Ingest
 
 1. Read the consuming project's instructions for access, allowed destinations,
@@ -16,7 +7,7 @@ metadata:
    already recorded, return its location without rewriting it. Keep a new
    revision separate from prior evidence.
 3. Save a minimal record in the authorized source location. Use the project
-   template if it has one; otherwise use [the source template](references/source.md).
+   template if it has one; otherwise use [the source template](source.md).
    Preserve the evidence as received. Use a stable locator instead of copying
    material that must stay in its original system.
 4. Return the source location, revision, and any unresolved provenance. If

@@ -1,13 +1,3 @@
----
-name: compile
-description: >-
-  Drafts a reviewable wiki update from already captured evidence. Use when
-  asked to integrate a registered source, reconcile claims, or refresh
-  existing wiki pages from named evidence.
-metadata:
-  icon: book
----
-
 # Compile
 
 1. Read the consuming project's instructions for the wiki location, page

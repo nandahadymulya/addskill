@@ -6,6 +6,9 @@ description: >-
   preview for one of those assets.
 metadata:
   icon: palette
+  author: nandahadymulya
+  logo: assets/logo.svg
+  logo-small: assets/logo-small.svg
 ---
 
 # Design

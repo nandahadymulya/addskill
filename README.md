@@ -32,9 +32,10 @@ approval rules.
 
 ## Skills
 
-- [Design](skills/design/SKILL.md): design and review banners and icons.
-- [Ingest](skills/ingest/SKILL.md): capture authorized source material.
-- [Compile](skills/compile/SKILL.md): propose wiki updates from captured sources.
+- **Brain:** [Second Brain](skills/second-brain/README.md) captures wiki
+  sources and drafts updates from existing evidence.
+- **Design:** [Design](skills/design/README.md) designs and reviews banners
+  and icons.
 
 ## Contributing
 
