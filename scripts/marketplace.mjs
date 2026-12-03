@@ -9,8 +9,8 @@ const schema = "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json";
 const slug = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
 const fields = new Set(["$schema", "name", "version", "description", "author", "license"]);
 const adapters = [
-  [".claude-plugin/marketplace.json", claude],
-  [".agents/plugins/marketplace.json", codex],
+  ["claude", ".claude-plugin/marketplace.json", claude],
+  ["codex", ".agents/plugins/marketplace.json", codex],
 ];
 
 function directories(path) {
@@ -21,7 +21,11 @@ function directories(path) {
   return entries.filter((entry) => entry.isDirectory()).map(({ name }) => name).sort();
 }
 
-export function generate(root, mode = "write") {
+export function generate(root, mode = "write", target = "all") {
+  const selected = adapters.filter(([id]) => target === "all" || id === target);
+  if (!selected.length || (mode === "sync-version" && target !== "all")) {
+    throw new Error("Invalid marketplace target for this mode.");
+  }
   const read = (path) => JSON.parse(readFileSync(join(root, path), "utf8"));
   const pkg = read("package.json");
   if (pkg.name !== "skillkit" || pkg.private !== true ||
@@ -78,7 +82,7 @@ export function generate(root, mode = "write") {
     plugins,
   };
 
-  for (const [path, render] of adapters) files.set(path, render(catalog));
+  for (const [, path, render] of selected) files.set(path, render(catalog));
   for (const [path, data] of files) {
     const destination = join(root, path);
     const rendered = JSON.stringify(data, null, 2) + "\n";
@@ -95,10 +99,14 @@ export function generate(root, mode = "write") {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const modes = new Map([["--check", "check"], ["--sync-version", "sync-version"]]);
-  const [flag, extra] = process.argv.slice(2);
-  if (extra || (flag && !modes.has(flag))) throw new Error("Use --check, --sync-version, or no option.");
+  const args = process.argv.slice(2);
+  let mode = "write";
+  let target = "all";
+  if (args.length === 1 && args[0] === "--check") mode = "check";
+  else if (args.length === 1 && args[0] === "--sync-version") mode = "sync-version";
+  else if (args.length === 2 && args[0] === "--target") target = args[1];
+  else if (args.length) throw new Error("Use --check, --sync-version, or --target <all|claude|codex>.");
   const root = fileURLToPath(new URL("../", import.meta.url));
-  const { plugins, skills, version } = generate(root, modes.get(flag) ?? "write");
+  const { plugins, skills, version } = generate(root, mode, target);
   console.log(`Skillkit marketplace: ${plugins} plugins, ${skills} skills, version ${version}`);
 }

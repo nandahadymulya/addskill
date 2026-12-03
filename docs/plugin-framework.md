@@ -25,6 +25,8 @@ The public wiki is a reading surface and does not ship as a plugin resource.
    ruby scripts/validate-skills.rb
    ```
 
+Prefer a single command-line entry point? Use the [local authoring CLI](authoring-cli.md).
+
 The root Claude and Codex catalogs are generated and committed so clients
 can discover plugins directly from Git. Do not edit them by hand.
 

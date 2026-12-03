@@ -18,3 +18,6 @@ Submit changes for maintainer review; passing checks does not authorize merging.
 
 For changes that affect users, follow the [release guide](docs/releasing.md)
 and include a Changeset. Do not publish from a feature branch.
+
+The [authoring CLI](docs/authoring-cli.md) wraps the same validator and
+marketplace generator for local development.
