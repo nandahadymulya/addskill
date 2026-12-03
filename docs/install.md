@@ -71,10 +71,16 @@ Unblock-File -LiteralPath .\install.ps1
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\install.ps1
 ```
 
-The installer checks the ZIP checksum, installs under
-`%LOCALAPPDATA%\Programs\AddSkill`, and adds that directory to your user
-`PATH`. It does not require admin or replace an existing executable.
-Open a new terminal and run `addskill --version`.
+The installer checks the ZIP checksum and installs under
+`%LOCALAPPDATA%\Programs\AddSkill`. It does not require admin or replace
+an existing executable. To also update your user `PATH`, use this command
+instead on first install:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\install.ps1 -AddToPath
+```
+
+Open a new terminal after changing your PATH, then run `addskill --version`.
 
 If you prefer no script or your machine restricts scripts, verify and extract
 `addskill-windows-x64.zip`, then add the extracted directory to your user
