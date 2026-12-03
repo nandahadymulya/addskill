@@ -21,8 +21,7 @@
 # Skillkit
 
 Skillkit is a shared home for reusable agent skills and the conventions used to
-write them. This repository is starting with documentation; the templates,
-validator, and skills are planned.
+write them. Each skill can be copied with its own supporting files.
 
 ## Why Skillkit
 
@@ -30,6 +29,15 @@ Maintaining skills across repositories should not mean rewriting the same
 conventions for every project. Skillkit keeps shared formats and reusable
 workflows together. Each project keeps its own knowledge, permissions, and
 approval rules.
+
+## Skills
+
+- **Brain:** [Second Brain](skills/second-brain/README.md) captures wiki
+  sources and drafts updates from existing evidence.
+- **Design:** [Visual Design](skills/visual-design/README.md) designs and
+  reviews banners and icons.
+- **Tooling:** [Repo Scaffolding](skills/repo-scaffolding/README.md) and
+  [Skill Authoring](skills/skill-authoring/README.md).
 
 ## Contributing
 

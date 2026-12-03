@@ -10,44 +10,61 @@ send project rules or knowledge back to Skillkit.
 Each skill lives in its own directory with a `SKILL.md` entry point. The file
 starts with YAML frontmatter, followed by the Markdown instructions.
 
-- `name`: Required. One lowercase word matching the directory, such as
-  `ingest`. Use ASCII letters and digits, start with a letter, and use at
-  most 64 characters.
+- `name`: Required. A short lowercase name matching the directory, such as
+  `my-skill`. Start with an ASCII letter. Use lowercase ASCII
+  letters, digits, and single hyphens between name segments. Limit it to 64
+  characters.
 - `description`: Required. Nonempty, at most 1024 characters. Explain what
   the skill does and when to use it. Prefer a folded YAML scalar for
   multiline descriptions.
-- `metadata`: Optional. A string-to-string map. Keys such as `icon` and
-  `logo` are display hints; client support varies.
+- `license`: Optional. Use a license identifier or name the bundled license file.
+- `compatibility`: Optional. A nonempty string of at most 500 characters.
+  Describe actual environment or tool requirements; omit if there are none.
+  A requirements statement is not a list of tested clients.
+- `metadata`: Optional. A string-to-string map. Record attribution in
+  `author`. Keys such as `icon`, `logo`, and `logo-small` are display hints;
+  client support varies.
 
 Other fields allowed by the upstream spec may be valid in other projects but
-are outside this authoring profile. The one-word naming rule is also local
-to Skillkit; the upstream format allows hyphenated names.
+are outside this authoring profile. See the [compatibility matrix](skills-compatibility.md)
+and [validator rules](skills-validation.md).
 
 ```yaml
 ---
-name: ingest
+name: my-skill
 description: >-
-  Records authorized source material with provenance. Use when asked
-  to capture evidence without editing the wiki.
+  Checks local JSON files for syntax errors. Use when asked to validate JSON
+  or locate a parsing error.
+compatibility: Requires Python 3.
 metadata:
-  icon: inbox
+  author: nandahadymulya
   logo: assets/logo.svg
+  logo-small: assets/logo-small.svg
 ---
 ```
 
-## Optional files
+## Directory structure
+
+In Skillkit, a package like `my-skill` lives under `skills/my-skill/`.
+Only `SKILL.md` is required by the Agent Skills format.
 
 ```text
-skills/ingest/
-├── SKILL.md
-├── references/source.md
-└── assets/logo.svg
+my-skill/
+├── SKILL.md          # Required: metadata + instructions
+├── scripts/          # Optional: executable code
+├── references/       # Optional: documentation
+├── assets/           # Optional: templates, resources
+└── ...               # Any additional files or directories
 ```
 
-- Put templates, examples, and detailed guidance in `references/`.
+### Skillkit conventions
+
+- A per-skill `README.md` can show the logo, purpose, and example prompt for
+  people browsing the repository. Runtime instructions belong in `SKILL.md`.
+- Put detailed guidance and reference examples in `references/`.
 - Put executable helpers in `scripts/` only when they are needed.
-- Put images or other reusable assets in `assets/`. A `metadata.logo` path
-  must resolve inside the skill directory to a bundled file.
+- Put templates, images, and other reusable resources in `assets/`. Both
+  `metadata.logo` and `metadata.logo-small` must resolve to bundled files when present.
 
 Use paths relative to the skill directory for bundled resources. Keep
 `SKILL.md` focused on the task, what it may change, and when to read a reference.
@@ -57,9 +74,9 @@ instructions and supporting files only as needed. See the
 
 ## Roles and permissions
 
-A skill is a workflow. A profile such as `curator` is a role that can use a
-skill such as `compile`. An `agents/` directory is not required by the skill
-format, and profile discovery depends on the client. Skills do not grant
+A skill describes a workflow. An agent profile describes a role that can use
+one or more skills. An `agents/` directory is not required by the skill format,
+and profile discovery depends on the client. Skills do not grant
 filesystem, network, publication, or approval permissions. Those remain with
 the consuming project and its client.
 
