@@ -1,7 +1,7 @@
 {
   "$schema": "../../schemas/v1/plugin.schema.json",
   "name": "addskill-tooling",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Create repository baselines and author reusable agent skills.",
   "author": {
     "name": "Nanda Hady Mulya"

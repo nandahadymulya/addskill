@@ -4,44 +4,12 @@ AddSkill is a Rust CLI for installing AddSkill skills. Installing the CLI does
 not install any skills. Choose your client and pin a Git commit when you run
 `addskill install`. That command needs Git, regardless of how you got the CLI.
 
-## Before the first release
+## GitHub Releases
 
-Prebuilt installers are not available yet. To try an unreleased build, see
-[Build from source](../cli/README.md#build-from-source).
-
-## After publication
-
-These channels are staged, not live. Replace `X.Y.Z` with a version
-published through the channel you're using. The Mac download is one universal
-binary for Apple Silicon and Intel. glibc Linux has separate ARM64 and x64
-downloads. Windows x64 has a ZIP and a PowerShell installer. Prebuilt
-installs don't need Rust.
-
-### Homebrew
-
-Best if you already use Homebrew and want it to manage upgrades. After the
-maintainer's tap is live:
-
-```sh
-brew tap nandahadymulya/tap
-brew install nandahadymulya/tap/addskill
-```
-
-The formula installs the binary and verifies its SHA-256 against the tap.
-
-### npm: npx or bunx
-
-Best for trying a command without installing AddSkill on your PATH. Choose
-whichever package runner you already use. Both use the **same** npm package:
-
-```sh
-npx addskill@X.Y.Z --version
-bunx addskill@X.Y.Z --version
-```
-
-The package contains a small shell launcher, no skills or bundled binaries.
-It uses `curl` to fetch and verify the matching binary for each run.
-Use Brew or the shell installer for a persistent local executable.
+Use the [published release][releases] for your platform. The Mac download is
+one universal binary for Apple Silicon and Intel. glibc Linux has separate
+ARM64 and x64 downloads. Windows x64 has a ZIP and a PowerShell installer.
+Prebuilt installations do not require Rust or Cargo.
 
 ### Shell installer: curl
 
@@ -57,7 +25,10 @@ sh addskill-install.sh
 ```
 
 The default destination is `~/.local/bin`. Add that directory to your
-`PATH`, or pass a destination: `sh addskill-install.sh /path/to/bin`.
+`PATH` yourself, or opt in by using `sh addskill-install.sh --add-to-path`
+instead of the final line above. The option supports Bash and Zsh and does
+not edit symlinked shell profiles. To choose a different destination,
+pass its path as the final argument.
 
 ### Windows x64
 
@@ -86,6 +57,35 @@ If you prefer no script or your machine restricts scripts, verify and extract
 `addskill-windows-x64.zip`, then add the extracted directory to your user
 `PATH`. Install Git for Windows before fetching skills. The Homebrew, shell,
 and npm launchers target macOS/Linux only.
+
+## Package managers
+
+### Homebrew
+
+The tap is not enabled yet. Once it is published:
+
+```sh
+brew tap nandahadymulya/tap
+brew install nandahadymulya/tap/addskill
+```
+
+The formula installs the binary and verifies its SHA-256 against the tap.
+
+### npm: npx or bunx
+
+The npm package is not published yet. Once it is, both runners use the
+same package without installing AddSkill permanently on your PATH:
+
+```sh
+npx addskill@X.Y.Z --version
+bunx addskill@X.Y.Z --version
+```
+
+The package contains a small shell launcher, no skills or bundled binaries.
+It uses `curl` to fetch and verify the matching binary for each run.
+Use Brew or the shell installer for a persistent local executable.
+
+For an unreleased version, see [Build from source](../cli/README.md#build-from-source).
 
 ## Install a skill
 

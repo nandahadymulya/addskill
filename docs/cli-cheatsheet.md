@@ -1,6 +1,6 @@
 # addskill CLI cheatsheet
 
-**CLI version:** `0.0.0` <!-- cli-version -->
+**CLI version:** `0.1.0` <!-- cli-version -->
 
 Check your installed build before using these examples:
 
