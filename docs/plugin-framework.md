@@ -5,7 +5,6 @@ each installable domain's identity in its root `plugin.json`. The manifest
 follows [Agent Plugins 1.0](https://agent-plugins.org/plugin-authors/manifest)
 and uses the standard `skills/` layout. The root package owns the collection
 version; Changesets updates that version and synchronizes every manifest.
-The public wiki is a reading surface and does not ship as a plugin resource.
 
 Edit the root [`marketplace.json`](../marketplace.json) for the marketplace
 identity and the ordered list of domains available to install. The list uses
