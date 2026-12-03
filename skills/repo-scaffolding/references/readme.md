@@ -46,5 +46,6 @@ See [Contributing](CONTRIBUTING.md).
 See [Security](SECURITY.md) for the verified reporting process.
 ~~~
 
-Delete unused rows, labels, and separators rather than leaving dead links.
+If a destination cannot be verified, delete its row, label, and separator.
+Do not publish a placeholder URL.
 Delete the Contributing or Security section if its file is not selected.

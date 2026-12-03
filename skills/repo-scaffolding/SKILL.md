@@ -1,10 +1,10 @@
 ---
 name: repo-scaffolding
 description: >-
-  Scaffolds a new local, public, or private Git repository with a tailored
-  README, agent instructions, constraints, and governance docs. Use to
-  initialize a repository or prepare its baseline files. Not for changing an
-  existing repository's visibility.
+  Initializes a Git repository or sets up its initial baseline of root
+  project and governance files. Use for a new local or hosted repository
+  or an explicit repository-wide baseline setup. Not for routine edits
+  to existing docs or citations, wiki updates, or visibility changes.
 compatibility: >-
   Requires a writable workspace and Git. The optional symlink helper
   requires a POSIX shell and symlink support. Hosted creation requires
@@ -22,16 +22,18 @@ metadata:
    creation, confirm authorization, host, owner, and explicit public/private
    visibility. Prepare locally if publication is not authorized or visibility
    is unknown. Do not overwrite files or change an existing repo's visibility.
-2. Read the [scaffolding profile](references/specification.md). Choose minimal,
-   agent-ready, or product independently of visibility. Use product when the
-   user wants the full reference layout: centered README header when assets or
-   badges exist, governance docs, and relevant flat product docs. Load only the
-   references for files selected by the profile and project policy.
-3. Render the files for the audience. Public scaffolds use public-safe examples
-   and verified public links. Private scaffolds use approved internal links and
-   reporting instructions instead of public badges, invitations, or issue links.
-   For local work, omit hosted affordances. Do not invent a license, authors,
-   badges, gates, supported releases, owners, or contact details.
+2. Read the [scaffolding profile](references/specification.md) first. Build the
+   file plan in order: profile baseline, audience requirements, then applicable
+   conditional files. Visibility does not choose the profile or license.
+   Open a template only after its file is selected. Do not read product docs,
+   citation, or conduct references for a minimal setup unless the requested
+   scope or governing policy makes that file applicable.
+3. Render for the audience. For public output, use public-safe examples. For
+   private output, use approved access-scoped links and omit public badges
+   and invitations. For local work, omit hosted affordances. If a link or
+   reporting route cannot be verified, omit optional links and badges. Ask for
+   approved input if a required field cannot be completed; continue independent
+   work locally. Never guess a destination or publish a placeholder.
 4. Keep project rules in `AGENTS.md` and enforceable requirements in
    `CONSTRAINTS.md`. If Claude Code support was requested, create and verify the
    symlink using the [Claude reference](references/claude.md). Load

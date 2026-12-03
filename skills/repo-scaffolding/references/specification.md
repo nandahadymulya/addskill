@@ -11,17 +11,39 @@ For a hosted repository, also resolve the host, owner, visibility, and proposed
 default branch. Confirm the actual settings after creation. For a local repo,
 record the intended audience if known; do not imply a remote exists.
 
-## Choose a profile
+## File selection and precedence
+
+1. Start with the requested profile. Use minimal for a small setup, agent-ready
+   for repo-wide agent rules, and product for the full reference layout.
+2. Add the requirements for the audience. A public repo needs
+   [SECURITY.md](security.md) even when minimal. Private and local repos add
+   it if they handle sensitive data or have a required reporting process.
+   The product profile always includes it.
+3. Add conditional files only when the condition below is met. Follow
+   stricter approved policy regardless of profile or audience. If a required
+   file conflicts with the requested scope, report the conflict and ask
+   before publishing. Never infer a license from visibility.
+
+Use the table for the baseline before conditional additions. The Local column
+assumes no public audience was specified. For a local draft intended for later
+public release, apply public content and file requirements but omit hosted
+links and do not create a remote.
 
 <!-- markdownlint-disable MD013 -->
 
-| Profile | Use when | Base output |
-| --- | --- | --- |
-| Minimal | Small, local, or narrowly scoped setup | [README.md](readme.md), plus audience- and policy-required files below |
-| Agent-ready | The owner wants repo rules or agent support | Minimal plus [AGENTS.md](agents.md) and [CONSTRAINTS.md](constraints.md) |
-| Product | The owner requests a full product scaffold or the product-style reference layout | Agent-ready plus [CONTRIBUTING.md](contributing.md), [SECURITY.md](security.md), and relevant [product docs](docs.md) |
+| Profile | Local, audience unspecified | Hosted public | Hosted private |
+| --- | --- | --- | --- |
+| Minimal | README | README + Security | README |
+| Agent-ready | README + Agents + Constraints | README + Agents + Constraints + Security | README + Agents + Constraints |
+| Product | README + Agents + Constraints + Contributing + Security + applicable product docs | README + Agents + Constraints + Contributing + Security + applicable product docs | README + Agents + Constraints + Contributing + Security + applicable product docs |
 
 <!-- markdownlint-enable MD013 -->
+
+File references: [README](readme.md), [Agents](agents.md),
+[Constraints](constraints.md), [Contributing](contributing.md),
+[Security](security.md), and [product docs](docs.md).
+Only open references for files in the resulting plan. A product repo needs
+only docs that describe a real project surface.
 
 Add [CLAUDE.md](claude.md) when Claude Code support is requested. It is a
 symlink to the root `AGENTS.md`, which must exist first. Keep this rule even
@@ -31,7 +53,7 @@ when the source project's version uses a text import.
 
 - **Public:** Include [SECURITY.md](security.md) under this profile and
   recommend [CONTRIBUTING.md](contributing.md) when open to contributions.
-  Use public-safe examples and only verified public links. A public repository
+  Use public-safe examples and apply the link rules below. A public repository
   is not automatically open source or open to contributions. Do not publish
   private paths, endpoints, customer data, or team instructions.
 - **Private:** Use access-scoped links and an approved internal workflow.
@@ -42,6 +64,18 @@ when the source project's version uses a text import.
 - **Local or unknown:** Omit hosted links and claims. Preserve the applicable
   security and documentation requirements. Do not create or publish a remote
   without explicit authorization and a known visibility.
+
+## Verify links and missing inputs
+
+Check local destinations against generated or existing files. A hosted URL
+must be confirmed by the host or explicitly supplied and approved by the owner.
+Use the verified host and repository identity to build a conventional URL only
+when the destination exists and that feature is enabled. If the host cannot
+be checked and the owner has not confirmed the destination, omit an optional
+link, badge, or claim, including its separator. If required input is missing,
+ask the owner, continue the unrelated local work, and report the blocked item.
+Do not publish draft placeholders. When no reporting route is confirmed,
+keep required `SECURITY.md` and state that no route is configured.
 
 ## Select conditional files
 
