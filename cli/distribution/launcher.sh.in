@@ -1,0 +1,49 @@
+#!/bin/sh
+set -eu
+
+fail() { printf 'addskill: %s\n' "$*" >&2; exit 1; }
+version='@VERSION@'
+mode='@MODE@'
+case "$(uname -s):$(uname -m)" in
+@TARGETS@
+  *) fail "unsupported platform: $(uname -s) $(uname -m)" ;;
+esac
+
+url="https://github.com/nandahadymulya/skillkit/releases/download/v$version/$asset"
+command -v curl >/dev/null 2>&1 || fail "curl is required"
+if command -v sha256sum >/dev/null 2>&1; then
+  hash_file() { sha256sum "$1"; }
+elif command -v shasum >/dev/null 2>&1; then
+  hash_file() { shasum -a 256 "$1"; }
+else
+  fail "sha256sum or shasum is required"
+fi
+
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+trap 'exit 1' HUP INT TERM
+
+if [ "$mode" = install ]; then
+  [ "$#" -le 1 ] || fail "usage: sh install.sh [bin-directory]"
+  bin_dir=${1:-"${HOME:?HOME is required}/.local/bin"}
+  mkdir -p "$bin_dir"
+  [ ! -e "$bin_dir/addskill" ] && [ ! -L "$bin_dir/addskill" ] ||
+    fail "$bin_dir/addskill already exists; move it before reinstalling"
+fi
+
+curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
+  --output "$tmp/addskill" "$url" || fail "could not download addskill $version"
+actual=$(hash_file "$tmp/addskill")
+[ "${actual%% *}" = "$sha" ] || fail "download checksum mismatch"
+chmod 755 "$tmp/addskill"
+
+if [ "$mode" = run ]; then
+  "$tmp/addskill" "$@"
+else
+  stage=$(mktemp "$bin_dir/.addskill.XXXXXX")
+  trap 'rm -rf "$tmp"; rm -f "$stage"' EXIT
+  cp "$tmp/addskill" "$stage"
+  chmod 755 "$stage"
+  ln "$stage" "$bin_dir/addskill" || fail "could not install without overwriting an existing file"
+  printf 'Installed addskill %s to %s/addskill\n' "$version" "$bin_dir"
+fi

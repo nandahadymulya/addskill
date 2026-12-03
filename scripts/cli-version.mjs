@@ -28,7 +28,7 @@ function syncOrCheck(sync) {
   const index = packageSections.findIndex((section) => /^\[package\]\r?\n/.test(section));
   const cargoPattern = /^(version = ")([^"\r\n]+)(" *)$/m;
   const crateVersion = getVersion(packageSections[index] ?? "", cargoPattern, cargoPath);
-  const lockPattern = /^(name = "skillkit"\r?\nversion = ")([^"\r\n]+)(")$/m;
+  const lockPattern = /^(name = "addskill"\r?\nversion = ")([^"\r\n]+)(")$/m;
   const lockVersion = getVersion(read(lockPath), lockPattern, lockPath);
   const docs = read(docsPath);
   const docsPattern = /^(\*\*CLI version:\*\* \x60)([^\x60\r\n]+)(\x60 <!-- cli-version -->)$/m;
