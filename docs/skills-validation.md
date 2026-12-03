@@ -5,18 +5,19 @@ newer. It reads Markdown and YAML without running bundled commands or scripts.
 
 ```sh
 ruby scripts/validate-skills.rb
-ruby scripts/validate-skills.rb plugins/<domain>/skills/my-skill
+ruby scripts/validate-skills.rb plugins/knowledge/skills/second-brain
 ruby tests/validate-skills-test.rb
 ```
 
 The first command checks every package under `plugins/*/skills/`. Use the
-second form
-for a specific skill directory or `SKILL.md` file. Errors fail validation;
+second form for a specific skill directory or `SKILL.md` file. Errors fail validation;
 warnings flag review points without failing it.
 
 ## Frontmatter
 
-The [YAML policy](../config/skills-validation.yml) defines the allowed keys.
+The [YAML policy](../scripts/validation/skills.yml) defines the allowed
+`SKILL.md` frontmatter keys. The [manifest schemas](plugin-framework.md#manifest-schemas)
+cover `marketplace.json` and `plugin.json` separately.
 Missing required fields, unknown keys, and explicitly forbidden keys are errors.
 Client adapters are outside this portable profile. A bundled
 `agents/openai.yaml` sidecar is a package-level error.

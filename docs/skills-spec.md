@@ -82,10 +82,11 @@ the consuming project and its client.
 
 ## Reuse across repositories
 
-Copy selected skill directories with their supporting files from a pinned
-Skillkit commit. Record the source commit in the consuming repository and
-review updates through a pull request. Keep project paths, credentials, and
-approval rules in the consuming project. Do not edit vendored copies in place;
-propose common changes upstream or maintain a separately named local skill.
+Use the [Skillkit CLI](marketplace.md#install) to install a skill together
+with its supporting files from a pinned commit. Record that commit in
+the consuming repository and review updates through a pull request. Keep
+project paths, credentials, and approval rules in the consuming project.
+Do not edit vendored copies in place; propose shared changes upstream or
+maintain a separately named local skill.
 
 See [Contributing](../CONTRIBUTING.md) and [Constraints](../CONSTRAINTS.md).

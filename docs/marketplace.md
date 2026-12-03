@@ -16,7 +16,8 @@ independently. Pick one domain or one skill:
 ## Install
 
 First [install the CLI](../README.md#get-started). From your project's root,
-use the full SHA of a Skillkit commit you have reviewed:
+use the full SHA of a reviewed Skillkit commit. Install needs Git; the
+project does not need a Skillkit checkout.
 
 ```sh
 rev=YOUR_REVIEWED_COMMIT_SHA
@@ -24,7 +25,8 @@ skillkit install second-brain --client codex --rev "$rev"
 skillkit install domain engineering --client claude --rev "$rev"
 ```
 
-The CLI fetches the pinned Git revision. The Codex adapter writes under
+The CLI fetches only the pinned revision from the public Skillkit source.
+The Codex adapter writes under
 `.agents/skills/`; the Claude Code adapter writes under `.claude/skills/`.
 The whole skill directory travels together. The installer does not execute
 bundled scripts or require Node.js or Ruby.

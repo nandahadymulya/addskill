@@ -13,17 +13,27 @@ trusted Skillkit checkout because `check` runs the workspace scripts.
 
 ## Create and check a skill
 
-From the repository root:
+From the repository root, install authoring dependencies and scaffold a skill:
 
 ```sh
+npm ci --ignore-scripts
 cargo run --manifest-path cli/Cargo.toml --locked -- \
   init skill my-skill --domain knowledge
-cargo run --manifest-path cli/Cargo.toml --locked -- check
 ```
 
 The domain must already exist. Omit `--domain` to use `tooling`. Edit the
 generated `SKILL.md` description and instructions before publishing.
 The command rejects duplicate names and does not overwrite existing files.
 
+## Run repository checks
+
+```sh
+cargo run --manifest-path cli/Cargo.toml --locked -- check
+npm run test:marketplace
+ruby tests/validate-skills-test.rb
+cargo test --manifest-path cli/Cargo.toml --locked
+```
+
 `check` validates the root marketplace, domain manifests, and portable
-skills without generating client catalogs or rewriting files.
+skills without generating client catalogs or rewriting files. The Node,
+Ruby, and Rust tests cover the manifest checks, skill rules, and CLI.
