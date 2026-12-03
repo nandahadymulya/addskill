@@ -82,3 +82,13 @@ test("rejects shapes that violate the first-party schemas", (t) => {
   f.write(path, { ...original, $schema: "https://example.invalid/schema.json" });
   assert.throws(() => checkMarketplace(f.root), /plugin\.json.*\/\$schema.*local/);
 });
+
+test("v1 schemas declare Draft 2020-12 and distinct canonical IDs", () => {
+  const base = "https://raw.githubusercontent.com/nandahadymulya/skillkit/main/schemas/v1/";
+  for (const file of ["marketplace.schema.json", "plugin.schema.json"]) {
+    const schema = JSON.parse(readFileSync(new URL(`../schemas/v1/${file}`, import.meta.url), "utf8"));
+    assert.equal(schema.$schema, "https://json-schema.org/draft/2020-12/schema");
+    assert.equal(schema.$id, base + file);
+    assert.ok(schema.$defs);
+  }
+});

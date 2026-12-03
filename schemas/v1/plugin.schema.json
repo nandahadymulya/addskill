@@ -1,5 +1,6 @@
 {
-  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/nandahadymulya/skillkit/main/schemas/v1/plugin.schema.json",
   "title": "Skillkit domain plugin v1",
   "description": "Metadata for one domain under plugins/.",
   "type": "object",
@@ -19,21 +20,21 @@
       "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?$"
     },
     "description": {
-      "$ref": "#/definitions/text"
+      "$ref": "#/$defs/text"
     },
     "author": {
       "type": "object",
       "additionalProperties": false,
       "required": ["name"],
       "properties": {
-        "name": { "$ref": "#/definitions/text" }
+        "name": { "$ref": "#/$defs/text" }
       }
     },
     "license": {
-      "$ref": "#/definitions/text"
+      "$ref": "#/$defs/text"
     }
   },
-  "definitions": {
+  "$defs": {
     "text": {
       "type": "string",
       "pattern": "\\S"

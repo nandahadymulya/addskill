@@ -1,5 +1,6 @@
 {
-  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/nandahadymulya/skillkit/main/schemas/v1/marketplace.schema.json",
   "title": "Skillkit marketplace v1",
   "description": "The identity and installable domain list of a Skillkit collection.",
   "type": "object",
@@ -10,16 +11,16 @@
       "const": "./schemas/v1/marketplace.schema.json"
     },
     "name": {
-      "$ref": "#/definitions/slug"
+      "$ref": "#/$defs/slug"
     },
     "displayName": {
-      "$ref": "#/definitions/text"
+      "$ref": "#/$defs/text"
     },
     "owner": {
-      "$ref": "#/definitions/text"
+      "$ref": "#/$defs/text"
     },
     "description": {
-      "$ref": "#/definitions/text"
+      "$ref": "#/$defs/text"
     },
     "plugins": {
       "description": "Domain directory names under plugins/, in catalog order.",
@@ -27,11 +28,11 @@
       "minItems": 1,
       "uniqueItems": true,
       "items": {
-        "$ref": "#/definitions/slug"
+        "$ref": "#/$defs/slug"
       }
     }
   },
-  "definitions": {
+  "$defs": {
     "slug": {
       "type": "string",
       "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
