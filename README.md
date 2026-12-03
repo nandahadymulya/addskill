@@ -34,8 +34,10 @@ approval rules.
 
 - **Brain:** [Second Brain](skills/second-brain/README.md) captures wiki
   sources and drafts updates from existing evidence.
-- **Design:** [Design](skills/design/README.md) designs and reviews banners
-  and icons.
+- **Design:** [Visual Design](skills/visual-design/README.md) designs and
+  reviews banners and icons.
+- **Tooling:** [Repo Scaffolding](skills/repo-scaffolding/README.md) and
+  [Skill Authoring](skills/skill-authoring/README.md).
 
 ## Contributing
 

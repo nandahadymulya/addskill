@@ -1,6 +1,6 @@
-# Design
+# Visual Design
 
-![Design skill logo](./assets/logo.svg)
+![Visual Design skill logo](./assets/logo.svg)
 
 Design and review banners and icons at the size people will actually see.
 
