@@ -25,12 +25,22 @@ From a clean, updated `main`, create a release branch and run:
 
 ```sh
 npm ci --ignore-scripts
+cargo fetch --manifest-path cli/Cargo.toml --locked
 npm run version
 npm run check:marketplace
+npm run check:cli-version
 ruby scripts/validate-skills.rb
 ```
 
-Open a release PR containing the version, changelog, lockfile, and manifest
+The version command synchronizes the domain manifests, CLI crate and
+lockfile, and [cheatsheet version](cli-cheatsheet.md). Verify the build
+reports the same version:
+
+```sh
+cargo run --manifest-path cli/Cargo.toml --locked -- --version
+```
+
+Open a release PR containing the version, changelog, lockfiles, and manifest
 updates. Review the diff before merging. The initial pending changeset
 prepares `0.1.0`; `0.0.0` is only the unreleased setup baseline.
 
@@ -44,4 +54,5 @@ matching changelog entry. Do not run `changeset publish` or `npm publish`.
 
 GitHub Actions validates the source catalog and runs the CLI tests. It does
 not open release PRs, push tags, or publish. The CLI can be installed from
-the reviewed Git commit. Crates.io and Homebrew releases are not enabled.
+the reviewed Git commit. The Cargo package is `skillkit` and the executable
+is `addskill`. Crates.io and Homebrew releases are not enabled.

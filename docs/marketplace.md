@@ -1,6 +1,6 @@
 # Skillkit marketplace
 
-Skillkit installs skills through its CLI. Each domain can be installed
+Skillkit installs skills through its CLI, `addskill`. Each domain can be installed
 independently. Pick one domain or one skill:
 
 | Domain | Skills |
@@ -21,8 +21,8 @@ project does not need a Skillkit checkout.
 
 ```sh
 rev=YOUR_REVIEWED_COMMIT_SHA
-skillkit install second-brain --client codex --rev "$rev"
-skillkit install domain engineering --client claude --rev "$rev"
+addskill install second-brain --client codex --rev "$rev"
+addskill install domain engineering --client claude --rev "$rev"
 ```
 
 The CLI fetches only the pinned revision from the public Skillkit source.

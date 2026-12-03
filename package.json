@@ -6,10 +6,12 @@
   "license": "MIT",
   "scripts": {
     "changeset": "changeset",
-    "version": "changeset version && node scripts/marketplace.mjs --sync-version && npm install --package-lock-only --ignore-scripts --offline",
+    "version": "changeset version && node scripts/marketplace.mjs --sync-version && npm run sync:cli-version && npm install --package-lock-only --ignore-scripts --offline",
     "check:marketplace": "node scripts/marketplace.mjs --check",
-    "release:tag": "npm run check:marketplace && changeset tag",
-    "test:marketplace": "node --test tests/marketplace.test.mjs"
+    "release:tag": "npm run check:marketplace && npm run check:cli-version && changeset tag",
+    "test:marketplace": "node --test tests/marketplace.test.mjs",
+    "check:cli-version": "node scripts/cli-version.mjs --check",
+    "sync:cli-version": "node scripts/cli-version.mjs --sync-version"
   },
   "devDependencies": {
     "@changesets/cli": "2.31.1",

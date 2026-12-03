@@ -47,7 +47,7 @@ impl Fixture {
         let validator = serde_json::to_string(&source.join("scripts/marketplace.mjs")).unwrap();
         fixture.write(
             "scripts/marketplace.mjs",
-            &format!("import {{ checkMarketplace }} from {validator}; checkMarketplace(process.cwd());\n"),
+            &format!("import {{ runMarketplace }} from {validator}; runMarketplace(process.cwd(), process.argv.slice(2));\n"),
         );
         fixture
     }
@@ -59,7 +59,7 @@ impl Fixture {
     }
 
     fn run(&self, directory: &str, args: &[&str]) -> Output {
-        Command::new(env!("CARGO_BIN_EXE_skillkit"))
+        Command::new(env!("CARGO_BIN_EXE_addskill"))
             .current_dir(self.0.join(directory))
             .args(args)
             .output()
@@ -102,13 +102,21 @@ fn scaffolds_from_a_nested_directory_without_replacing_an_existing_skill() {
 }
 
 #[test]
-fn checks_the_catalog_without_rewriting_it() {
+fn validates_the_catalog_without_rewriting_it() {
     let f = Fixture::new();
-    assert_ok(f.run("", &["check"]));
+    assert_ok(f.run("", &["validate"]));
     let raw = r#"{"$schema":"./schemas/v1/marketplace.schema.json","name":"skillkit","displayName":"Fixture","owner":"Example",
                 "description":"Synthetic catalog","plugins":["unknown"]}"#;
     f.write("marketplace.json", raw);
-    assert!(!f.run("", &["check"]).status.success());
+    let rejected = f.run("", &["validate"]);
+    assert!(!rejected.status.success());
+    assert!(rejected.stdout.is_empty());
+    let stderr = String::from_utf8_lossy(&rejected.stderr);
+    assert!(
+        stderr.contains("unknown plugin domain: unknown"),
+        "{stderr}"
+    );
+    assert!(!stderr.contains("at checkMarketplace"), "{stderr}");
     assert_eq!(
         fs::read_to_string(f.0.join("marketplace.json")).unwrap(),
         raw
@@ -129,4 +137,70 @@ fn refuses_duplicate_names_across_domains() {
     assert!(!result.status.success());
     assert!(String::from_utf8_lossy(&result.stderr).contains("already exists"));
     assert!(!f.0.join("plugins/knowledge/skills/demo").exists());
+}
+
+#[test]
+fn uses_addskill_for_the_executable_help_and_errors() {
+    let f = Fixture::new();
+    let help = f.run("", &["--help"]);
+    assert!(help.status.success());
+    let help = String::from_utf8_lossy(&help.stdout);
+    assert!(help.contains("Usage: addskill"));
+    assert!(help.contains("install"));
+    assert!(help.contains("validate"));
+    assert!(help.contains("completion"));
+    let invalid = f.run("", &["unknown"]);
+    assert!(!invalid.status.success());
+    assert!(invalid.stdout.is_empty());
+    assert!(String::from_utf8_lossy(&invalid.stderr).contains("unknown"));
+}
+
+#[test]
+fn explains_install_flags_and_emits_only_the_completion_script() {
+    let f = Fixture::new();
+    for command in [
+        &["install", "--help"][..],
+        &["install", "domain", "--help"][..],
+    ] {
+        let output = f.run("", command);
+        assert!(output.status.success());
+        assert!(output.stderr.is_empty());
+        let help = String::from_utf8_lossy(&output.stdout);
+        for flag in ["--client", "--rev", "--source"] {
+            assert!(help.contains(flag), "{help}");
+        }
+    }
+    for shell in ["bash", "zsh", "fish"] {
+        let output = f.run("", &["completion", shell]);
+        assert!(output.status.success());
+        assert!(output.stderr.is_empty());
+        let script = String::from_utf8_lossy(&output.stdout);
+        for value in ["addskill", "install", "claude", "codex"] {
+            assert!(script.contains(value), "{shell}: missing {value}");
+        }
+        assert!(!script.starts_with("Generated"));
+    }
+}
+
+#[test]
+fn explains_missing_install_flags_without_printing_a_success_message() {
+    let f = Fixture::new();
+    let output = f.run("", &["install", "demo"]);
+    assert!(!output.status.success());
+    assert!(output.stdout.is_empty());
+    let error = String::from_utf8_lossy(&output.stderr);
+    assert!(error.contains("--client"), "{error}");
+    assert!(error.contains("--rev"), "{error}");
+}
+
+#[test]
+fn reports_the_installed_cli_version() {
+    let f = Fixture::new();
+    let result = f.run("", &["--version"]);
+    assert!(result.status.success());
+    assert!(result.stderr.is_empty());
+    assert_eq!(
+        String::from_utf8_lossy(&result.stdout),
+        concat!("addskill ", env!("CARGO_PKG_VERSION"), "\n")
+    );
 }
