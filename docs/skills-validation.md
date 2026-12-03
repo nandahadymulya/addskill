@@ -5,11 +5,12 @@ newer. It reads Markdown and YAML without running bundled commands or scripts.
 
 ```sh
 ruby scripts/validate-skills.rb
-ruby scripts/validate-skills.rb skills/my-skill
+ruby scripts/validate-skills.rb plugins/<domain>/skills/my-skill
 ruby tests/validate-skills-test.rb
 ```
 
-The first command checks every package under `skills/`. Use the second form
+The first command checks every package under `plugins/*/skills/`. Use the
+second form
 for a specific skill directory or `SKILL.md` file. Errors fail validation;
 warnings flag review points without failing it.
 

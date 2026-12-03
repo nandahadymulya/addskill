@@ -1,13 +1,27 @@
 {
   "name": "skillkit",
+  "owner": {
+    "name": "Nanda Hady Mulya"
+  },
   "description": "Portable agent skills for engineering, knowledge, and design.",
-  "owner": { "name": "Nanda Hady Mulya" },
   "plugins": [
     {
-      "name": "skillkit-core",
+      "name": "skillkit-design",
       "version": "0.0.0",
-      "description": "The core Skillkit workflows.",
-      "source": "./"
+      "description": "Create and review banners and icons.",
+      "source": "./plugins/design"
+    },
+    {
+      "name": "skillkit-knowledge",
+      "version": "0.0.0",
+      "description": "Capture authorized evidence and draft source-backed wiki updates.",
+      "source": "./plugins/knowledge"
+    },
+    {
+      "name": "skillkit-tooling",
+      "version": "0.0.0",
+      "description": "Create repository baselines and author reusable agent skills.",
+      "source": "./plugins/tooling"
     }
   ]
 }

@@ -181,7 +181,7 @@ class SkillValidator
 end
 
 if $PROGRAM_NAME == __FILE__
-  paths = ARGV.empty? ? Dir.glob(File.join(SkillValidator::ROOT, "skills/*/")) : ARGV
+  paths = ARGV.empty? ? Dir.glob(File.join(SkillValidator::ROOT, "plugins/*/skills/*/")) : ARGV
   files = paths.map { |path| File.directory?(path) ? File.join(path, "SKILL.md") : path }
   if files.empty? || files.any? { |path| File.basename(path) != "SKILL.md" }
     warn "Usage: ruby scripts/validate-skills.rb [skill-directory | SKILL.md ...]"

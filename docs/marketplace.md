@@ -1,32 +1,59 @@
 # Skillkit marketplace
 
-Marketplace ID: `skillkit`. Plugin ID: `skillkit-core`. The plugin bundles the
-same four portable skills found in the root `skills/` directory. The Claude Code
-and Codex manifests point at that directory in the same repository. There are
-no separate skill copies to keep in sync, and no standalone agents or hooks
-are bundled.
+The marketplace ID is `skillkit`. Each plugin is independently installable.
+Pick the domain you need:
+
+| Plugin | Skills |
+| --- | --- |
+| `skillkit-tooling` | Repository scaffolding, skill authoring |
+| `skillkit-knowledge` | Second Brain |
+| `skillkit-design` | Visual design |
+
+The domain plugins replace the unreleased `skillkit-core` bundle. Remove the
+old bundle before installing the new plugins to avoid loading skills twice.
+A previously pinned copy is unchanged; update its source path when adopting
+a newer revision. All domains share one release version.
 
 ## Claude Code
 
-In Claude Code, add the repository marketplace and install the plugin:
+In Claude Code, add the repository marketplace, then install a domain:
 
 ```text
 /plugin marketplace add nandahadymulya/skillkit
-/plugin install skillkit-core@skillkit
+/plugin install skillkit-knowledge@skillkit
 ```
 
-## Codex
+The marketplace entry supplies plugin metadata. Claude finds skills in the
+plugin's default `skills/` directory.
 
-Add the repository marketplace from the CLI:
+## Codex
 
 ```sh
 codex plugin marketplace add nandahadymulya/skillkit
 ```
 
-Select Skillkit Core from the Skillkit source in the Plugins Directory.
-Do not also copy the same skills into your project if you want to avoid
-discovering them twice. Use the [manual install](../README.md#get-started)
-when you want to pin a single skill in a consuming repository instead.
+Select the Skillkit marketplace in the Plugins Directory and install the
+domain you need. Codex uses its own marketplace catalog to locate the domain's
+portable manifest.
 
-See [Claude Code marketplace docs](https://code.claude.com/docs/en/plugins/create-marketplace)
-and [Codex plugin packaging](https://developers.openai.com/plugins/build/plugins).
+## Install one skill
+
+Use the [Skills CLI](https://github.com/vercel-labs/skills) instead of a domain
+plugin if you want only one skill. From the consuming project:
+
+```sh
+npx skills add nandahadymulya/skillkit --skill second-brain -a codex
+```
+
+Do not also install the domain in that client if it would expose the same
+skill twice.
+
+## Other clients
+
+Use the [manual skill install](../README.md#get-started) if your client reads
+`SKILL.md` directly. This repository does not ship native marketplace or
+extension adapters for other clients yet.
+
+See [Claude Code marketplace docs](https://code.claude.com/docs/en/plugins/create-marketplace),
+[Codex plugin packaging](https://developers.openai.com/plugins/build/plugins),
+and the [adapter framework](plugin-framework.md).
