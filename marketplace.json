@@ -1,0 +1,7 @@
+{
+  "name": "skillkit",
+  "displayName": "Skillkit",
+  "owner": "Nanda Hady Mulya",
+  "description": "Portable agent skills for engineering, knowledge, and design.",
+  "plugins": ["design", "knowledge", "tooling"]
+}

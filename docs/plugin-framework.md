@@ -7,6 +7,12 @@ and uses the standard `skills/` layout. The root package owns the collection
 version; Changesets updates that version and synchronizes every manifest.
 The public wiki is a reading surface and does not ship as a plugin resource.
 
+Edit the root [`marketplace.json`](../marketplace.json) for the marketplace
+identity and the ordered list of domains available to install. The list uses
+folder names, such as `knowledge`. A domain can exist in the repository and
+pass validation without appearing in either client catalog. This is not an
+access control: every committed file in the public repository is still public.
+
 ## Add a skill or domain
 
 1. Extend the closest domain when its users would reasonably install both
@@ -15,7 +21,8 @@ The public wiki is a reading surface and does not ship as a plugin resource.
    collection and include supporting files inside the skill. Port only
    workflows the rights holder has approved for public distribution.
 3. For a new domain, copy a portable manifest and set its name to
-   `skillkit-<domain>`. Keep the current collection version.
+   `skillkit-<domain>`. Keep the current collection version. Add its folder
+   name to the root marketplace list when the domain is ready for discovery.
 4. Run the checks and include a Changeset for changes to the install surface:
 
    ```sh
@@ -27,8 +34,10 @@ The public wiki is a reading surface and does not ship as a plugin resource.
 
 Prefer a single command-line entry point? Use the [local authoring CLI](authoring-cli.md).
 
-The root Claude and Codex catalogs are generated and committed so clients
-can discover plugins directly from Git. Do not edit them by hand.
+The adapters generate [Claude's catalog](../.claude-plugin/marketplace.json)
+and [Codex's catalog](../.agents/plugins/marketplace.json). Commit these
+outputs so clients can discover plugins directly from Git. Do not edit them
+by hand. The marketplace check fails if either output is stale.
 
 ## Add a client adapter
 

@@ -27,6 +27,11 @@ impl Fixture {
             "package.json",
             r#"{"name":"skillkit","version":"0.0.0","private":true}"#,
         );
+        fixture.write(
+            "marketplace.json",
+            r#"{"name":"fixture","displayName":"Fixture","owner":"Example",
+                "description":"Synthetic catalog","plugins":["tooling"]}"#,
+        );
         fixture.write("plugins/tooling/plugin.json", MANIFEST);
         fixture.write(
             "plugins/tooling/skills/demo/SKILL.md",
