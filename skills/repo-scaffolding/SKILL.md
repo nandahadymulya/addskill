@@ -28,7 +28,9 @@ metadata:
    load only the templates needed.
 3. Adapt the docs to the project's actual commands and permissions. Omit
    unsupported badges, contact channels, and setup claims. Choose no license
-   unless the owner specifies one; preserve third-party notices.
+   unless the owner specifies one. Preserve required notices; load
+   [NOTICE guidance](references/notice.md) when the chosen license or included
+   material requires attribution or notice text.
 4. Validate the selected files and local links. Before any authorized public
    push, inspect the staged content for secrets, internal paths, and private
    material. Push only the intended scaffold; do not import an existing

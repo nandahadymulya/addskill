@@ -5,7 +5,8 @@
    license was selected.
 2. Verify the license identifier and use its canonical text. Fill in required
    owner and year values only when known.
-3. Preserve existing third-party notices. Do not apply a new license to code
+3. Preserve existing third-party notices. See [NOTICE](notice.md) for placement
+   and preservation. Do not apply a new license to code
    or assets that the owner is not authorized to relicense.
 
 Use the [SPDX License List](https://spdx.org/licenses/) to identify the exact

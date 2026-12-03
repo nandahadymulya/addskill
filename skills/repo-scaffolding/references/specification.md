@@ -17,6 +17,8 @@ by Git or by a host. Follow stricter owner or organization policy.
 - [README.md](readme.md): required for every scaffold.
 - [AGENTS.md](agents.md) and [CONSTRAINTS.md](constraints.md): required for an
   agent-ready scaffold, regardless of visibility.
+- [NOTICE](notice.md): required when applicable terms call for a NOTICE file.
+  Preserve required notices in the prescribed form and location.
 - [SECURITY.md](security.md): required for public repositories under this
   profile, and for private repositories that handle sensitive data or have a
   required reporting process. Document only channels the owner has verified.
@@ -35,5 +37,6 @@ by Git or by a host. Follow stricter owner or organization policy.
 ## Verify
 
 Check that every required file is present and populated, local links resolve,
-public content is safe to publish, and hosted settings match what the user
+required notices are preserved, public content is safe to publish, and hosted
+settings match what the user
 authorized. Report exceptions; do not mark a missing requirement as satisfied.
