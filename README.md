@@ -26,7 +26,8 @@ write them. Each skill can be copied with its own supporting files.
 
 ## Get started
 
-Clone Skillkit:
+Install the [Skillkit marketplace plugin](docs/marketplace.md) in Claude Code
+or Codex, or clone Skillkit to copy a single skill:
 
 ```sh
 git clone https://github.com/nandahadymulya/skillkit.git

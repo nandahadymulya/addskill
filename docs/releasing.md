@@ -1,0 +1,46 @@
+# Releasing Skillkit
+
+Skillkit releases as one collection. The private root `package.json` is the
+version source for the Claude Code and Codex plugin manifests and marketplaces.
+Do not version individual skill directories or publish the tooling package to
+npm. Changesets prepares the version and changelog; it does not publish here.
+
+## Record a change
+
+For a user-facing skill or plugin change, run:
+
+```sh
+npm ci --ignore-scripts
+npm run changeset
+```
+
+Choose the bump for the single `skillkit` package. Use patch for a fix, minor
+for a capability, and call out breaking changes explicitly. Skip Changesets
+for internal changes with no consumer impact. Review the generated note as
+part of the feature pull request.
+
+## Prepare a release
+
+From a clean, updated `main`, create a release branch and run:
+
+```sh
+npm ci --ignore-scripts
+npm run version
+npm run check:marketplace
+ruby scripts/validate-skills.rb
+```
+
+Open a release PR containing the version, changelog, lockfile, and manifest
+updates. Review the diff before merging. The initial pending changeset
+prepares `0.1.0`; `0.0.0` is only the unreleased setup baseline.
+
+## Tag and publish the GitHub release
+
+After the release PR is merged and the maintainer authorizes publication,
+update local `main` to match the reviewed GitHub commit. Run
+`npm run release:tag` from the clean branch to create the local tag. Inspect
+the tag target, push only that tag, and create the GitHub Release with the
+matching changelog entry. Do not run `changeset publish` or `npm publish`.
+
+GitHub Actions validates marketplace consistency. It does not open release PRs,
+push tags, or publish. Those steps stay manual for now.

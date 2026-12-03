@@ -15,3 +15,6 @@ first.
 
 Keep reusable changes here and project policy in the consuming repository.
 Submit changes for maintainer review; passing checks does not authorize merging.
+
+For changes that affect users, follow the [release guide](docs/releasing.md)
+and include a Changeset. Do not publish from a feature branch.

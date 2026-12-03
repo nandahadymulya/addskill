@@ -1,0 +1,16 @@
+{
+  "name": "skillkit",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Release tooling for the Skillkit collection.",
+  "license": "MIT",
+  "scripts": {
+    "changeset": "changeset",
+    "version": "changeset version && node scripts/sync-plugin-version.mjs && npm install --package-lock-only --ignore-scripts --offline",
+    "check:marketplace": "node scripts/sync-plugin-version.mjs --check",
+    "release:tag": "npm run check:marketplace && changeset tag"
+  },
+  "devDependencies": {
+    "@changesets/cli": "2.31.1"
+  }
+}
