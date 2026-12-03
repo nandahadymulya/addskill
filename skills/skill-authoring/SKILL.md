@@ -6,7 +6,6 @@ description: >-
   how a skill performs against a baseline.
 metadata:
   author: nandahadymulya
-  category: tooling
   icon: file
   logo: assets/logo.svg
   logo-small: assets/logo-small.svg

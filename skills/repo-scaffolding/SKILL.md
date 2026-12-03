@@ -10,7 +10,6 @@ compatibility: >-
   access to the selected Git host and owner namespace.
 metadata:
   author: nandahadymulya
-  category: tooling
   icon: folder
   logo: assets/logo.svg
   logo-small: assets/logo-small.svg

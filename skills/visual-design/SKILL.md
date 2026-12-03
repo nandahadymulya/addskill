@@ -7,7 +7,6 @@ description: >-
 metadata:
   icon: palette
   author: nandahadymulya
-  category: design
   logo: assets/logo.svg
   logo-small: assets/logo-small.svg
 ---

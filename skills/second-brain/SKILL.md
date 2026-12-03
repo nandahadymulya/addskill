@@ -10,7 +10,6 @@ compatibility: >-
   and its authorized source collection.
 metadata:
   author: nandahadymulya
-  category: brain
   icon: book
   logo: assets/logo.svg
   logo-small: assets/logo-small.svg

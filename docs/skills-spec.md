@@ -21,8 +21,8 @@ starts with YAML frontmatter, followed by the Markdown instructions.
   Describe actual environment or tool requirements; omit if there are none.
   A requirements statement is not a list of tested clients.
 - `metadata`: Optional. A string-to-string map. Record attribution in
-  `author`. Keys such as `category`, `icon`, `logo`, and `logo-small` are
-  catalog or display hints; client support varies.
+  `author`. Keys such as `icon`, `logo`, and `logo-small` are display hints;
+  client support varies.
 
 Other fields allowed by the upstream spec may be valid in other projects but
 are outside this authoring profile.
@@ -37,7 +37,6 @@ compatibility: >-
   Requires access to the target wiki workspace and its source collection.
 metadata:
   author: nandahadymulya
-  category: brain
   logo: assets/logo.svg
   logo-small: assets/logo-small.svg
 ---
