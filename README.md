@@ -10,6 +10,8 @@
   <p>
     <a href="#get-started">Start</a>
     ·
+    <a href="./wiki/index.md">Wiki</a>
+    ·
     <a href="./docs/skills-spec.md">Spec</a>
     ·
     <a href="./CONTRIBUTING.md">Contributing</a>
@@ -22,7 +24,8 @@
 # Skillkit
 
 Skillkit is a shared home for reusable agent skills and the conventions used to
-write them. Each skill can be copied with its own supporting files.
+write them. Each skill can be copied with its own supporting files. The
+[public wiki](wiki/index.md) explains practices you can adapt across projects.
 
 ## Get started
 
