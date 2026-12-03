@@ -7,7 +7,8 @@ trusted Skillkit checkout because `check` runs the workspace scripts.
 ## Requirements
 
 - Rust and Cargo 1.85 or newer.
-- Node.js for checking the marketplace. Skillkit CI uses Node.js 24.
+- Node.js and the dev dependencies from `npm ci --ignore-scripts`.
+  Skillkit CI uses Node.js 24.
 - Ruby 3.1 or newer for the skill validator used by `check`.
 
 ## Create and check a skill

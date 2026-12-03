@@ -16,12 +16,13 @@ function fixture(t) {
     mkdirSync(join(root, plugin, "skills", skill), { recursive: true });
     writeFileSync(join(root, plugin, "skills", skill, "SKILL.md"), `---\nname: ${skill}\ndescription: A test skill\n---\n`);
     write(`${plugin}/plugin.json`, {
-      $schema: "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+      $schema: "../../schemas/v1/plugin.schema.json",
       name: `skillkit-${domain}`, version: "0.0.0", description: "Synthetic release fixture",
       author: { name: "Example" }, license: "MIT",
     });
   };
   const setCatalog = (plugins, metadata = {}) => write("marketplace.json", {
+    $schema: "./schemas/v1/marketplace.schema.json",
     name: "fixture-marketplace", displayName: "Fixture", owner: "Example",
     description: "Synthetic catalog", plugins, ...metadata,
   });
@@ -53,17 +54,31 @@ test("only the release mode synchronizes a changed root version", (t) => {
   assert.equal(checkMarketplace(f.root, "check").version, "0.1.0");
 });
 
-test("rejects unknown, duplicate, and malformed catalog entries before rendering", (t) => {
+test("rejects unknown, duplicate, and malformed catalog entries during validation", (t) => {
   const f = fixture(t);
   f.add("tooling", "repo-scaffolding");
   f.setCatalog(["knowledge"]);
   assert.throws(() => checkMarketplace(f.root), /unknown plugin domain: knowledge/);
   f.setCatalog(["tooling", "tooling"]);
-  assert.throws(() => checkMarketplace(f.root), /duplicate plugin domain: tooling/);
+  assert.throws(() => checkMarketplace(f.root), /\/plugins.*duplicate/);
   f.setCatalog(["../tooling"]);
-  assert.throws(() => checkMarketplace(f.root), /invalid plugin domain/);
+  assert.throws(() => checkMarketplace(f.root), /\/plugins\/0.*pattern/);
   f.setCatalog([]);
-  assert.throws(() => checkMarketplace(f.root), /invalid marketplace metadata/);
+  assert.throws(() => checkMarketplace(f.root), /\/plugins.*fewer/);
   f.setCatalog(["tooling"], { owner: "" });
-  assert.throws(() => checkMarketplace(f.root), /invalid marketplace metadata/);
+  assert.throws(() => checkMarketplace(f.root), /\/owner.*pattern/);
+});
+
+test("rejects shapes that violate the first-party schemas", (t) => {
+  const f = fixture(t);
+  f.add("tooling", "repo-scaffolding");
+  f.setCatalog(["tooling"], { tags: ["unexpected"] });
+  assert.throws(() => checkMarketplace(f.root), /marketplace\.json.*unexpected property tags/);
+  f.setCatalog(["tooling"]);
+  const path = "plugins/tooling/plugin.json";
+  const original = f.read(path);
+  f.write(path, { ...original, author: ["Example"] });
+  assert.throws(() => checkMarketplace(f.root), /plugin\.json.*\/author.*object/);
+  f.write(path, { ...original, $schema: "https://example.invalid/schema.json" });
+  assert.throws(() => checkMarketplace(f.root), /plugin\.json.*\/\$schema.*local/);
 });

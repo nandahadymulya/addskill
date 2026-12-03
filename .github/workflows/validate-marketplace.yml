@@ -18,6 +18,7 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: 24
+      - run: npm ci --ignore-scripts
       - run: npm run check:marketplace
       - run: npm run test:marketplace
       - uses: ruby/setup-ruby@dded702b094698505298fa97dd589e6cd7f0db38 # v1

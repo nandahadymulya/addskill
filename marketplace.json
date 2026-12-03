@@ -1,4 +1,5 @@
 {
+  "$schema": "./schemas/v1/marketplace.schema.json",
   "name": "skillkit",
   "displayName": "Skillkit",
   "owner": "Nanda Hady Mulya",
