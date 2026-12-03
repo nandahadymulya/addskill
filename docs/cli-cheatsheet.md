@@ -36,7 +36,7 @@ addskill install second-brain --client codex --rev "$rev"
 addskill install domain engineering --client claude --rev "$rev"
 ```
 
-Codex uses `.agents/skills/`; Claude Code uses `.claude/skills/`. The
+See [client targets](clients.md) for each project's skills directory. The
 result shows the client, installed paths, and pinned commit. An existing
 skill directory is not overwritten. See the [marketplace guide](marketplace.md)
 for domains, first-time setup, and upgrades.

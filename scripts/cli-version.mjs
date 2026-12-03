@@ -56,7 +56,7 @@ function syncOrCheck(sync) {
 
   for (const [path, found] of [[cargoPath, crateVersion], [lockPath, lockVersion], [docsPath, docsVersion]]) {
     if (found !== version) {
-      throw new Error(`${path}: expected CLI version ${version}, got ${found}. Run npm run sync:cli-version.`);
+      throw new Error(`${path}: expected CLI version ${version}, got ${found}. Run pnpm run sync:cli-version.`);
     }
   }
   console.log(`CLI and cheatsheet: ${version}`);

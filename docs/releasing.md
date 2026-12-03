@@ -10,8 +10,8 @@ npm. Changesets prepares the version and changelog; it does not publish here.
 For a user-facing skill or plugin change, run:
 
 ```sh
-npm ci --ignore-scripts
-npm run changeset
+pnpm install --frozen-lockfile --ignore-scripts
+pnpm run changeset
 ```
 
 Choose the bump for the single `skillkit` package. Use patch for a fix, minor
@@ -24,11 +24,11 @@ part of the feature pull request.
 From a clean, updated `main`, create a release branch and run:
 
 ```sh
-npm ci --ignore-scripts
+pnpm install --frozen-lockfile --ignore-scripts
 cargo fetch --manifest-path cli/Cargo.toml --locked
-npm run version
-npm run check:marketplace
-npm run check:cli-version
+pnpm run version
+pnpm run check:marketplace
+pnpm run check:cli-version
 ruby scripts/validate-skills.rb
 ```
 
@@ -48,9 +48,9 @@ prepares `0.1.0`; `0.0.0` is only the unreleased setup baseline.
 
 After the release PR is merged and the maintainer authorizes publication,
 update local `main` to match the reviewed GitHub commit. Run
-`npm run release:tag` from the clean branch to create the local tag. Inspect
+`pnpm run release:tag` from the clean branch to create the local tag. Inspect
 the tag target, push only that tag, and create the GitHub Release with the
-matching changelog entry. Do not run `changeset publish` or `npm publish`.
+matching changelog entry. Do not run `changeset publish` or `pnpm publish`.
 
 GitHub Actions validates the source catalog and runs the CLI tests. It does
 not open release PRs, push tags, or publish. The CLI can be installed from

@@ -25,7 +25,8 @@
 
 Skillkit is a portable Agent Skills collection with a versioned manifest
 format and a Rust CLI called `addskill`. Install one skill or a whole domain
-into a Claude Code or Codex project. Each install uses an explicit Git commit.
+into a [supported client](docs/clients.md). Each install uses an explicit
+Git commit.
 
 ## Get started
 

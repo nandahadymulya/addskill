@@ -38,9 +38,9 @@ does not fetch schemas from the network. These files do not change the
 4. Run the checks and include a Changeset for changes to the install surface:
 
    ```sh
-   npm ci --ignore-scripts
-   npm run check:marketplace
-   npm run test:marketplace
+   pnpm install --frozen-lockfile --ignore-scripts
+   pnpm run check:marketplace
+   pnpm run test:marketplace
    ruby scripts/validate-skills.rb
    ```
 
@@ -48,10 +48,10 @@ Prefer a single command-line entry point? Use the [local authoring CLI](authorin
 
 ## Add a client adapter
 
-The CLI maps a client to its project skill directory. Extend the installer
-in [`cli/`](../cli/) to support another client; keep its path and behavior
-specific to that client. Do not create another source catalog or a
-second copy of the skill definitions.
+The CLI maps each [client](clients.md) to its project skill directory.
+Extend the installer in [`cli/`](../cli/) to support another client. Keep
+its path and behavior specific to that client. Do not create another
+source catalog or a second copy of the skill definitions.
 
 Verify installation in a fresh project and confirm that the intended
 client discovers the resulting skills before documenting support.

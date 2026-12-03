@@ -160,7 +160,7 @@ fn execute(action: Action) -> Result<()> {
             run_validation(
                 &root,
                 "Marketplace",
-                "node",
+                "bun",
                 &["scripts/marketplace.mjs", "--check"],
             )?;
             run_validation(&root, "Skill", "ruby", &["scripts/validate-skills.rb"])?;
