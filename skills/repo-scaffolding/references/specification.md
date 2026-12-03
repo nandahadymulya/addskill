@@ -10,7 +10,7 @@ by Git or by a host. Follow stricter owner or organization policy.
   Public and private are both supported. Unspecified visibility does not
   authorize remote creation.
 - Agent-ready: use when the user requests agent participation or explicitly
-  asks for repository instructions.
+  asks for repository instructions or Claude Code support.
 
 ## Required files
 
@@ -27,8 +27,8 @@ by Git or by a host. Follow stricter owner or organization policy.
 
 - [CONTRIBUTING.md](contributing.md): recommended for public or shared team
   repositories. Skip it for a solo repo unless it adds useful rules.
-- [CLAUDE.md](claude.md): include when Claude Code support is requested. For an
-  agent-ready repo, reference AGENTS.md instead of duplicating instructions.
+- [CLAUDE.md](claude.md): include for Claude Code support as a relative
+  symbolic link to the root `AGENTS.md`. Do not duplicate the instructions.
 - [LICENSE](license.md): include when the rights holder selects a license.
   Public visibility does not create a license.
 - Git ignore rules: include only for the stack in use. Add CI, code owners,
