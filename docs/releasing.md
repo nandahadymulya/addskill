@@ -49,9 +49,17 @@ release:
 3. Run **Release** (`release.yml`) on `main` with the tag and the successful
    Build run ID. It verifies that the tag and run match, checks the package
    and formula, and generates `SHA256SUMS`. By default it only verifies.
-4. To create the draft, rerun **Release** with `create_draft` enabled.
-   Review the draft and publish it explicitly in GitHub. No job can publish
-   the draft automatically.
+4. To publish on GitHub, enable `create_draft` when you dispatch **Release**.
+   The workflow verifies the build, creates the draft, then waits for the
+   `github-release` environment. Inspect the draft and its assets. In the
+   workflow run, select **Review deployments**, then **Approve and deploy**.
+   The final job rechecks the tag and draft assets, then publishes to GitHub.
+
+The `github-release` environment must require a maintainer reviewer. Restrict
+deployments to protected branches; the release workflow only runs on `main`.
+For a solo maintainer, leave **Prevent self-review** off so the maintainer can
+approve a run they started. Keep the `npm` environment separate. If the draft
+or tag changed while waiting, stop and investigate before retrying.
 
 A push, tag, or merge never publishes packages. The **CI** workflow
 (`ci.yml`) checks the repository independently of the release.
