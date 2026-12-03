@@ -1,44 +1,61 @@
 # CONSTRAINTS.md template
 
-Use `MUST` for a required action and `MUST NOT` for a prohibition. Each rule
-needs a concrete check or a named human review. Distinguish enforced gates
-from planned checks. Project-specific rules require the owner's agreement.
+Keep explicit `MUST` and `MUST NOT` sections. Tie hard rules to an applicable
+check or reviewer. Use `SHOULD` for preferences. Separate actual gates from
+not-yet-enforced targets, and match release policy to the owner and repo.
 
 ~~~markdown
-# Repository constraints
+# Constraints for {{project-name}}
 
 ## Priority
 
-These constraints govern changes to this repository. If a request conflicts
-with an enforced rule or authorization is unclear, stop the affected action
-and ask the maintainer.
+A MUST is required. A MUST NOT is prohibited. A SHOULD is a default that
+can be skipped with a stated reason. Do not weaken a gate to land a change.
 
 ## MUST
 
-- Run the checks required for the files changed. Report skipped checks and
-  why they could not run.
-- Preserve required license and attribution notices when adding or moving
-  third-party material.
-- [Add project-specific invariants the maintainer has approved.]
+### Scope, Architecture, and Code
+
+- Stay within the agreed paths and preserve unrelated changes.
+- {{Document dependency direction, execution boundaries, and owned modules.}}
+
+### Data, Security, and Reliability
+
+- Validate untrusted inputs at the relevant boundary and handle failures.
+- Preserve required notices and applicable security rules.
+
+### Testing, Docs, and Git
+
+- Add or update relevant tests for behavior changes. Run applicable gates.
+- Update affected permanent docs in the same change.
+- Follow the approved branch, review, and publication process.
+- Stop the affected action when scope, approval, or a hard rule is unclear.
 
 ## MUST NOT
 
-- Commit credentials, private data, or unredacted diagnostic logs.
-- Publish, merge, deploy, change repository visibility, or rewrite shared
-  history without the required authorization.
-- Bypass a required review or weaken a failing gate to land a change.
+- Commit secrets, private data, or unredacted diagnostic evidence.
+- Bypass required reviews, skip checks without approval, or weaken gates.
+- Push, merge, deploy, change visibility, or rewrite shared history without
+  the required authorization.
+- Claim that an unwired control is enforced.
 
 ## Verification
 
-- [Name the command, CI gate, or human review for each applicable rule.]
-- [List proposed checks separately; do not describe them as enforced.]
+| Gate | Pass condition | Verified command or reviewer | When |
+| --- | --- | --- | --- |
+| {{gate}} | {{threshold}} | {{command or reviewer}} | {{scope}} |
+
+### Not Enforced Yet (Non-Blocking)
+
+| Check | Current state | Next step |
+| --- | --- | --- |
+| {{check}} | {{what is missing}} | {{approved next action}} |
 
 ## Exceptions
 
-Record any deviation the governing policy permits and the maintainer
-approves. Include its scope, approver, expiry if applicable, and follow-up.
+None unless the governing policy allows an exception and the maintainer
+records its scope, approver, reason, and expiry.
 ~~~
 
-Replace or remove bracketed instructions before committing. Repository
-constraints document the rules; the configured checks and access controls
-enforce them.
+Omit the non-blocking table if there are no recorded targets. Do not leave
+placeholder rules, commands, or thresholds in the generated file.
