@@ -11,6 +11,20 @@ addskill install --help
 addskill install domain --help
 ```
 
+## Install or update the CLI
+
+For a published release, install the CLI from its Git tag:
+
+```sh
+tag=YOUR_REVIEWED_RELEASE_TAG
+cargo install --git https://github.com/nandahadymulya/skillkit.git \
+  --tag "$tag" --locked skillkit
+addskill --version
+```
+
+Cargo installs a release build. Before the first tag, follow the
+[Git commit installation](../README.md#get-started) instead.
+
 ## Use skills in a project
 
 Run from the project root. Replace `YOUR_REVIEWED_COMMIT_SHA` with the
@@ -66,4 +80,5 @@ mkdir -p ~/.config/fish/completions
 addskill completion fish > ~/.config/fish/completions/addskill.fish
 ```
 
-Run `addskill completion --help` for the full shell list.
+Regenerate the completion script after upgrading the binary. Run
+`addskill completion --help` for the full shell list.

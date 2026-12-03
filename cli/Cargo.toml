@@ -16,3 +16,7 @@ tempfile = "3"
 [[bin]]
 name = "addskill"
 path = "src/main.rs"
+
+[profile.release]
+lto = true
+strip = true
