@@ -61,6 +61,8 @@ Read [Contributing](CONTRIBUTING.md) before opening a pull request.
 
 - Follow the [skill specification](docs/skills-spec.md).
 - Keep proposals within the [repository constraints](CONSTRAINTS.md).
+- Maintainers: see the [release guide](docs/releasing.md#build-and-release)
+  for approving GitHub releases.
 
 ## Security
 

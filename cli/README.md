@@ -42,4 +42,5 @@ sh tests/distribution.sh
 ```
 
 See the [authoring guide](../docs/authoring-cli.md) for repository validation
-and the [release guide](../docs/releasing.md) for staging and publication.
+and the [release guide](../docs/releasing.md#build-and-release) for staging
+release binaries and approving their publication in GitHub Actions.
