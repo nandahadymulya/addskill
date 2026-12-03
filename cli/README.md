@@ -31,13 +31,11 @@ For an older commit, use the package name found in that commit's
 
 ## Maintainer toolchain
 
-Install Bun and pnpm using the versions pinned in the root
-[`package.json`](../package.json). CI uses Node.js 24 for pnpm and Ruby 3.3
-for the legacy skill validator. These tools are needed for repository
-validation, not for using a released binary.
+Install the Bun version pinned in the root [`package.json`](../package.json).
+Bun is used for repository validation, not for installing released skills.
 
 ```sh
-pnpm install --frozen-lockfile --ignore-scripts
+bun install --frozen-lockfile --ignore-scripts
 cargo fmt --manifest-path cli/Cargo.toml --check
 cargo test --manifest-path cli/Cargo.toml --locked
 sh tests/distribution.sh

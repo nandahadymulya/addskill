@@ -40,10 +40,10 @@ does not fetch schemas from the network. These files do not change the
 4. Run the checks and include a Changeset for changes to the install surface:
 
    ```sh
-   pnpm install --frozen-lockfile --ignore-scripts
-   pnpm run check:marketplace
-   pnpm run test:marketplace
-   ruby scripts/validate-skills.rb
+   bun install --frozen-lockfile --ignore-scripts
+   bun run check:marketplace
+   bun run test:marketplace
+   bun run check:skills
    ```
 
 Prefer a single command-line entry point? Use the [local authoring CLI](authoring-cli.md).

@@ -5,19 +5,23 @@
   "description": "Release tooling for the AddSkill collection.",
   "license": "MIT",
   "scripts": {
-    "changeset": "changeset",
-    "version": "changeset version && bun scripts/marketplace.mjs --sync-version && pnpm run sync:cli-version",
+    "changeset": "bun --bun ./node_modules/@changesets/cli/bin.js",
+    "version": "bun run changeset version && bun scripts/marketplace.mjs --sync-version && bun run sync:cli-version",
     "check:marketplace": "bun scripts/marketplace.mjs --check",
     "check:cli-version": "bun scripts/cli-version.mjs --check",
     "sync:cli-version": "bun scripts/cli-version.mjs --sync-version",
-    "release:tag": "pnpm run check:marketplace && pnpm run check:cli-version && changeset tag",
-    "test:marketplace": "bun test tests/marketplace.test.mjs"
+    "release:tag": "bun run check:marketplace && bun run check:cli-version && bun run changeset tag",
+    "test:marketplace": "bun test tests/marketplace.test.mjs",
+    "check:skills": "bun scripts/validate-skills.mjs",
+    "test:skills": "bun test tests/validate-skills.test.mjs",
+    "test:release": "bun test tests/verify-release.test.mjs"
   },
   "devDependencies": {
     "@changesets/cli": "2.31.1",
-    "ajv": "8.20.0"
+    "ajv": "8.20.0",
+    "yaml": "^2.9.1"
   },
-  "packageManager": "pnpm@12.23.0",
+  "packageManager": "bun@1.4.5",
   "engines": {
     "bun": ">=1.4.5"
   }

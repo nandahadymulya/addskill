@@ -11,8 +11,12 @@ BIN
 for target in darwin-universal linux-arm64 linux-x64; do
   cp "$tmp/binary" "$tmp/binaries/addskill-$target"
 done
+cp "$tmp/binary" "$tmp/binaries/addskill-windows-x64.zip"
+bun cli/distribution/stage-windows.mjs "$tmp/binaries"
 bun cli/distribution/stage.mjs "$tmp/binaries" "$tmp/dist"
 test -f "$tmp/dist/release/addskill-darwin-universal"
+test -f "$tmp/dist/release/addskill-windows-x64.zip"
+test -f "$tmp/dist/release/install.ps1"
 test ! -e "$tmp/dist/release/addskill-darwin-arm64"
 test ! -e "$tmp/dist/release/addskill-darwin-x64"
 # Both macOS architectures must pick the same assets in the installer and npm.
@@ -50,10 +54,10 @@ if FIXTURE_BINARY="$tmp/invalid" sh "$tmp/dist/release/install.sh" "$tmp/rejecte
 fi
 test ! -e "$tmp/rejected/addskill"
 
-npm pack "$tmp/dist/npm" --pack-destination "$tmp" --silent
+(cd "$tmp/dist/npm" && bun pm pack --ignore-scripts --destination "$tmp" --quiet)
 cd "$tmp/project"
 printf '{"private":true}\n' > package.json
-npm install --ignore-scripts --offline --no-audit --no-fund "$tmp"/addskill-*.tgz
-test "$(npx --offline addskill --version)" = 'stub:--version'
+bun install --ignore-scripts --offline "$tmp"/addskill-*.tgz
+test "$(bun x --no-install addskill --version)" = 'stub:--version'
 test "$(bun x --no-install addskill --help)" = 'stub:--help'
 printf 'CLI distribution smoke tests passed.\n'

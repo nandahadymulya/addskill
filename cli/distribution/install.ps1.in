@@ -1,0 +1,73 @@
+[CmdletBinding()]
+param(
+    [string]$InstallDir = (Join-Path $env:LOCALAPPDATA 'Programs\AddSkill'),
+    [string]$Archive,
+    [switch]$NoPath
+)
+
+$ErrorActionPreference = 'Stop'
+$Version = '@VERSION@'
+$Checksum = '@SHA256@'
+$Url = "https://github.com/nandahadymulya/addskill/releases/download/v$Version/addskill-windows-x64.zip"
+$InstallDir = [IO.Path]::GetFullPath($InstallDir)
+$Destination = Join-Path $InstallDir 'addskill.exe'
+if (Test-Path -LiteralPath $Destination) {
+    throw "$Destination already exists. Move it before reinstalling."
+}
+
+$Temp = Join-Path ([IO.Path]::GetTempPath()) ([IO.Path]::GetRandomFileName())
+New-Item -ItemType Directory -Path $Temp | Out-Null
+$Staged = $null
+try {
+    $Zip = Join-Path $Temp 'addskill.zip'
+    if ($Archive) {
+        Copy-Item -LiteralPath $Archive -Destination $Zip
+    } else {
+        # Windows PowerShell can require opting into TLS 1.2.
+        [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+        Invoke-WebRequest -UseBasicParsing -Uri $Url -OutFile $Zip
+    }
+    if ((Get-FileHash -LiteralPath $Zip -Algorithm SHA256).Hash -ne $Checksum) {
+        throw 'Download checksum mismatch.'
+    }
+
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $ZipFile = [IO.Compression.ZipFile]::OpenRead($Zip)
+    try {
+        $Entry = $ZipFile.GetEntry('addskill.exe')
+        if ($null -eq $Entry -or $Entry.Length -eq 0) {
+            throw 'The archive does not contain addskill.exe.'
+        }
+        [IO.Directory]::CreateDirectory($InstallDir) | Out-Null
+        $Staged = Join-Path $InstallDir ([IO.Path]::GetRandomFileName())
+        $InputStream = $Entry.Open()
+        try {
+            $OutputStream = [IO.File]::Open($Staged, [IO.FileMode]::CreateNew)
+            try {
+                $InputStream.CopyTo($OutputStream)
+            } finally {
+                $OutputStream.Dispose()
+            }
+        } finally {
+            $InputStream.Dispose()
+        }
+    } finally {
+        $ZipFile.Dispose()
+    }
+
+    [IO.File]::Move($Staged, $Destination)
+    Write-Output "Installed addskill $Version to $Destination"
+    if (-not $NoPath) {
+        $UserPath = [Environment]::GetEnvironmentVariable('Path', 'User')
+        $Entries = @($UserPath -split ';' | Where-Object { $_ })
+        if ($Entries -notcontains $InstallDir) {
+            [Environment]::SetEnvironmentVariable('Path', (($Entries + $InstallDir) -join ';'), 'User')
+        }
+        Write-Output 'Open a new terminal, then run addskill --version.'
+    }
+} finally {
+    if ($Staged -and (Test-Path -LiteralPath $Staged)) {
+        Remove-Item -LiteralPath $Staged -Force
+    }
+    Remove-Item -LiteralPath $Temp -Recurse -Force
+}

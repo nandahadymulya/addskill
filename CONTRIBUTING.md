@@ -1,8 +1,13 @@
-# Contributing
+# Contributing to AddSkill
+
+Use the [issue forms](https://github.com/nandahadymulya/addskill/issues/new/choose)
+to report a bug or propose a change. Report sensitive findings using the
+[security policy](SECURITY.md), not a public issue.
 
 Open a pull request for a new skill or a change to a shared workflow. Read the
 [skill specification](docs/skills-spec.md) and [constraints](CONSTRAINTS.md)
-first.
+first. Set up the [maintainer tools](cli/README.md#maintainer-toolchain) before
+you run the local checks.
 
 - Explain the task, the intended trigger, and what the skill must leave alone.
 - Include one matching prompt and one nearby prompt that should not trigger it.
@@ -15,6 +20,18 @@ first.
 
 Keep reusable changes here and project policy in the consuming repository.
 Submit changes for maintainer review; passing checks does not authorize merging.
+
+## Local Git checks
+
+Git normalizes tracked text to LF. To opt into the lightweight pre-commit
+whitespace check for this checkout, run:
+
+```sh
+git config --local core.hooksPath .githooks
+```
+
+If you already use custom hooks, keep that setup and run
+`git diff --cached --check` yourself. CI runs regardless of local hooks.
 
 For changes that affect users, follow the [release guide](docs/releasing.md)
 and include a Changeset. Do not publish from a feature branch.

@@ -1,6 +1,6 @@
 # Repository scaffolding profile
 
-These are Skillkit defaults. A project's approved policy takes precedence.
+These are AddSkill defaults. A project's approved policy takes precedence.
 Choose depth and audience separately. A hosted repository is not necessarily
 public, and a full product scaffold is not necessarily open source.
 

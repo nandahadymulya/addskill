@@ -1,12 +1,13 @@
 # Skill validation
 
-Run the strict portable validator from the repository root with Ruby 3.1 or
-newer. It reads Markdown and YAML without running bundled commands or scripts.
+Run the strict portable validator from the repository root with Bun and
+the dependencies pinned in `bun.lock`. It reads Markdown and YAML without
+running bundled commands or scripts.
 
 ```sh
-ruby scripts/validate-skills.rb
-ruby scripts/validate-skills.rb plugins/knowledge/skills/second-brain
-ruby tests/validate-skills-test.rb
+bun run check:skills
+bun run check:skills plugins/knowledge/skills/second-brain
+bun run test:skills
 ```
 
 The first command checks every package under `plugins/*/skills/`. Use the
@@ -34,7 +35,7 @@ Client adapters are outside this portable profile. A bundled
 
 <!-- markdownlint-enable MD013 -->
 
-A AddSkill name starts with a lowercase ASCII letter. Use lowercase ASCII
+An AddSkill name starts with a lowercase ASCII letter. Use lowercase ASCII
 letters and digits with single hyphens between segments. A negative trigger
 describes a plausible request the skill should leave alone. The validator checks
 recognizable phrases, not their quality; reviewers should check a near-miss prompt.

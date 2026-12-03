@@ -1,85 +1,83 @@
 # Releasing AddSkill
 
-AddSkill releases as one collection. The private root `package.json` is the
-version source for the portable domain manifests.
-Do not version individual skill directories or publish the tooling package to
-npm. Changesets prepares the version and changelog; it does not publish here.
+AddSkill ships one version across the CLI and domain manifests. The private
+root `package.json` and Changesets control the version. Individual skills
+do not have release versions.
 
 ## Record a change
 
-For a user-facing skill or plugin change, run:
+From the repository root with [maintainer tools installed](../cli/README.md):
 
 ```sh
-pnpm install --frozen-lockfile --ignore-scripts
-pnpm run changeset
+bun install --frozen-lockfile --ignore-scripts
+bun run changeset
 ```
 
-Choose the bump for the single `addskill` package. Use patch for a fix, minor
-for a capability, and call out breaking changes explicitly. Skip Changesets
-for internal changes with no consumer impact. Review the generated note as
-part of the feature pull request.
+Choose the bump for `addskill`: patch for a fix, minor for a capability.
+Call out breaking changes in the note. Skip changesets for internal changes
+that have no consumer impact.
 
-## Prepare a release
+## Prepare the version
 
 From a clean, updated `main`, create a release branch and run:
 
 ```sh
-pnpm install --frozen-lockfile --ignore-scripts
+bun install --frozen-lockfile --ignore-scripts
 cargo fetch --manifest-path cli/Cargo.toml --locked
-pnpm run version
-pnpm run check:marketplace
-pnpm run check:cli-version
-ruby scripts/validate-skills.rb
-```
-
-The version command synchronizes the domain manifests, CLI crate and
-lockfile, and [cheatsheet version](cli-cheatsheet.md). Verify the build
-reports the same version:
-
-```sh
+bun run version
+bun run check:marketplace
+bun run check:cli-version
+bun run check:skills
 cargo run --manifest-path cli/Cargo.toml --locked -- --version
 ```
 
-Open a release PR containing the version, changelog, lockfiles, and manifest
-updates. Review the diff before merging. The initial pending changeset
-prepares `0.1.0`; `0.0.0` is only the unreleased setup baseline.
+Open a PR with the version and changelog. The command also updates the domain
+manifests, Cargo manifest and lockfile, and CLI cheatsheet. Do not bump them
+independently. `0.0.0` is the unreleased setup baseline.
 
-## Tag and publish the GitHub release
+## Build and release
 
-After the release PR is merged and the maintainer authorizes publication,
-update local `main` to match the reviewed GitHub commit. Run
-`pnpm run release:tag` from the clean branch to create the local tag. Inspect
-the tag target, push only that tag, and create the GitHub Release with the
-matching changelog entry. Do not run `changeset publish` or `pnpm publish`.
+After the release PR is reviewed and merged, and the maintainer approves the
+release:
 
-## Stage CLI installers
+1. On clean `main`, use `bun run release:tag` to create the local tag.
+   Inspect it and push only the reviewed tag.
+2. Run **Build** (`build.yml`) manually on `main` at that exact commit.
+   Build tests each platform and stages one universal macOS binary, two Linux
+   binaries, Windows x64 ZIP, matching shell and PowerShell installers, a
+   Homebrew formula, and one npm tarball.
+3. Run **Release** (`release.yml`) on `main` with the tag and the successful
+   Build run ID. It verifies that the tag and run match, checks the package
+   and formula, and generates `SHA256SUMS`. By default it only verifies.
+4. To create the draft, rerun **Release** with `create_draft` enabled.
+   Review the draft and publish it explicitly in GitHub. No job can publish
+   the draft automatically.
 
-Run **Stage CLI distribution** on the exact reviewed release commit. It
-builds and tests ARM64 and x64 on native macOS and glibc Linux runners.
-The staging job combines the two Mac builds into `addskill-darwin-universal`
-and verifies both architectures. Only that Mac binary and the two Linux
-binaries go into the staged release. Download `staged-cli-distribution`
-from the run; nothing is published automatically.
+A push, tag, or merge never publishes packages. The **CI** workflow
+(`ci.yml`) checks the repository independently of the release.
 
-| Output | Where it goes after approval |
-| --- | --- |
-| `release/addskill-*` and `release/install.sh` | Matching GitHub Release |
-| `Formula/addskill.rb` | Maintainer-owned Homebrew tap |
-| `packages/addskill-<version>.tgz` | npm; one package for npx and bunx |
-| Crate `addskill` | crates.io from the reviewed release commit |
+## Distribute packages
 
-Publish the GitHub assets first, then verify the raw binaries and `install.sh`
-are downloadable from that tag. With separate publication approval, publish
-the staged npm tarball (not the private root package), add the formula to the
-tap, and publish the crate using `cargo publish --manifest-path cli/Cargo.toml
---locked`. Re-check package-name availability before publishing.
+Publish the GitHub Release before enabling other install channels. The same
+release serves the prebuilt binaries, shell installer, formula, and npm
+launcher tarball.
 
-The curl installer and npm launcher fetch only the matching binary from that
-release and check an embedded SHA-256 before using it. The npm launcher uses
-`sh` and `curl`; it fetches the binary per run and does not install it onto
-your PATH. Neither package embeds skills. Installs via Cargo compile from source
-instead. Git is still needed by `addskill install` to fetch the pinned skills.
+- **Homebrew:** copy `addskill.rb` from the release to the maintainer-owned
+  tap and test it there. The formula installs a prebuilt binary by checksum.
+- **npm:** publish the verified `addskill-<version>.tgz` to npmjs.org, not the
+  private workspace package. That one package serves both `npx` and `bunx`.
+  GitHub Packages is not used for the public launcher.
+- **Cargo:** the crate is a source-build path for maintainers. A crates.io
+  publish is optional and manual, not a prerequisite for user installation.
 
-Do not document registry commands as live until the corresponding channel has
-been published and smoke-tested. Before first release, use the pinned Git
-installation in [Build from source](../cli/README.md#build-from-source).
+**Publish** (`publish.yml`) defaults to verifying the npm tarball on an
+already-public release. Enable trusted publishing on npm for this repository,
+`publish.yml`, and the `npm` environment. Set environment protection on GitHub
+before enabling `publish_npm`. If the initial package is not yet registered
+and trusted publishing cannot be configured, bootstrap it manually from the
+verified tarball with the maintainer's npm account.
+
+The public npm tarball contains a small launcher, not binaries or skills.
+Test public install commands before marking those channels as available in
+the [install guide](install.md). Do not use `changeset publish` or publish
+the private root package.

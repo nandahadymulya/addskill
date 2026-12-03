@@ -34,6 +34,9 @@ function stage() {
   const formula = join(dir, "Formula");
   for (const path of [release, npm, formula]) mkdirSync(path);
   for (const { name, bytes } of assets) writeFileSync(join(release, name), bytes, { mode: 0o755 });
+  for (const name of ["addskill-windows-x64.zip", "install.ps1"]) {
+    copyFileSync(join(input, name), join(release, name));
+  }
   const cases = assets.map(({ pattern, name, sha }) => `  ${pattern}) asset='${name}'; sha='${sha}' ;;`).join("\n");
   const launcher = (mode) => template.replace("@VERSION@", version).replace("@MODE@", mode).replace("@TARGETS@", cases);
   writeFileSync(join(release, "install.sh"), launcher("install"), { mode: 0o755 });

@@ -1,0 +1,33 @@
+name: Bug report
+description: Report something that does not work as documented.
+title: "[Bug]: "
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      description: Include addskill --version and the pinned skill commit if relevant.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Include OS, architecture, install method, and client if relevant.
+      placeholder: Windows x64, PowerShell installer, Codex
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Include the smallest set of steps and expected behavior. Remove secrets and private content.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened?
+      description: Include the relevant error output if available.
+    validations:
+      required: true
