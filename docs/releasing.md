@@ -25,14 +25,16 @@ From a clean, updated `main`, create a release branch and run:
 
 ```sh
 npm ci --ignore-scripts
+cargo fetch --manifest-path cli/Cargo.toml --locked
 npm run version
 npm run check:marketplace
+npm run check:cli-version
 ruby scripts/validate-skills.rb
 ```
 
-Set the same release version in `cli/Cargo.toml`, then run
-`cargo check --manifest-path cli/Cargo.toml` to update the crate entry in
-`cli/Cargo.lock`. Verify the build reports the same version:
+The version command synchronizes the domain manifests, CLI crate and
+lockfile, and [cheatsheet version](cli-cheatsheet.md). Verify the build
+reports the same version:
 
 ```sh
 cargo run --manifest-path cli/Cargo.toml --locked -- --version

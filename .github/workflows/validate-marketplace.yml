@@ -20,6 +20,7 @@ jobs:
           node-version: 24
       - run: npm ci --ignore-scripts
       - run: npm run check:marketplace
+      - run: npm run check:cli-version
       - run: npm run test:marketplace
       - uses: ruby/setup-ruby@dded702b094698505298fa97dd589e6cd7f0db38 # v1
         with:

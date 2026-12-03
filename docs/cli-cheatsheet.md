@@ -1,6 +1,8 @@
 # addskill CLI cheatsheet
 
-These examples match the unreleased Skillkit CLI (`0.0.0`).
+**CLI version:** `0.0.0` <!-- cli-version -->
+
+Check your installed build before using these examples:
 
 ```sh
 addskill --version
