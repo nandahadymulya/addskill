@@ -1,15 +1,16 @@
 <!-- markdownlint-disable-file MD041 -->
 <!-- markdownlint-disable MD033 -->
 <div align="center">
-  <img src="./banner.svg" alt="Skillkit" width="160"/>
 
-  [![Visibility](https://img.shields.io/badge/visibility-public-black?style=flat&colorA=000000&colorB=000000)](#skillkit)
-  [![Format](https://img.shields.io/badge/format-Agent%20Skills-black?style=flat&colorA=000000&colorB=000000)](https://agentskills.io/specification)
+  ![logo](./logo.png)
+
+  [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+  [![GitHub stars](https://img.shields.io/github/stars/nandahadymulya/skillkit?color=blue)](https://github.com/nandahadymulya/skillkit/stargazers)
 
   <p>
-    <a href="./docs/skills-spec.md">Spec</a>
+    <a href="#get-started">Start</a>
     ·
-    <a href="#why-skillkit">Why Skillkit</a>
+    <a href="./docs/skills-spec.md">Spec</a>
     ·
     <a href="./CONTRIBUTING.md">Contributing</a>
     ·
@@ -22,6 +23,27 @@
 
 Skillkit is a shared home for reusable agent skills and the conventions used to
 write them. Each skill can be copied with its own supporting files.
+
+## Get started
+
+Clone Skillkit:
+
+```sh
+git clone https://github.com/nandahadymulya/skillkit.git
+```
+
+Pick a skill from [Skills](#skills). Copy its entire folder from `skillkit/skills/`
+into your client's skill directory so its references and assets come with it.
+For example, from a project next to the clone, copy a skill to `.agents/skills/`
+if your client reads that directory:
+
+```sh
+mkdir -p .agents/skills
+cp -R ../skillkit/skills/skill-authoring .agents/skills/
+```
+
+Pin the [source commit](docs/skills-spec.md#reuse-across-repositories) for a shared
+project and review changes before updating the installed copy.
 
 ## Why Skillkit
 
