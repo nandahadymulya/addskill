@@ -1,8 +1,7 @@
 # Skill Anatomy
 
-This guide explains how to write effective, portable skills. For mechanical
-checks, see [Validate skills](../CONTRIBUTING.md#validate-skills) and the
-[YAML policy](../scripts/validation/skills.yml).
+A skill gives an agent a repeatable way to do a task. It says when to start,
+what to do, and what evidence shows the task is complete.
 
 ## Directory Layout
 
