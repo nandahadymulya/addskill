@@ -5,7 +5,7 @@ to report a bug or propose a change. Report sensitive findings using the
 [security policy](SECURITY.md), not a public issue.
 
 Open a pull request for a new skill or a change to a shared workflow. Read the
-[skill specification](docs/skills-spec.md) and [constraints](CONSTRAINTS.md)
+[skill anatomy](docs/skill-anatomy.md) and [constraints](CONSTRAINTS.md)
 first. Set up the [maintainer tools](cli/README.md#maintainer-toolchain) before
 you run the local checks.
 
@@ -14,7 +14,7 @@ you run the local checks.
 - Link supporting files only when the workflow needs them. Check all bundled
   paths from a copy of the skill directory.
 - Run the [repository checks](docs/authoring-cli.md#run-repository-checks)
-  and review any warnings. See the [skill validation rules](docs/skills-validation.md).
+  and review any warnings. For skills, see [Validate skills](#validate-skills).
 - Use synthetic or explicitly public evidence in examples and fixtures.
 - State what you tested and any client-specific behavior you could not verify.
 
@@ -35,6 +35,15 @@ Submit changes for maintainer review; passing checks does not authorize merging.
 
 See [Releasing](docs/releasing.md) for the version, build, and recovery steps.
 Do not publish from a feature branch.
+
+## Validate skills
+
+From the repository root, run `bun run check:skills`. To validate one skill,
+pass its directory or `SKILL.md` path. If you change the validator or its
+[policy](scripts/validation/skills.yml), run `bun run test:skills` as well.
+
+Errors fail validation. Review warnings and verify that references support
+their claims; the validator cannot check that for you.
 
 ## Local Git checks
 

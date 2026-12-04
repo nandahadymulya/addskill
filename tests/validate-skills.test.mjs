@@ -12,14 +12,16 @@ const base = { name: "my-skill", description: "Validates JSON. Do not use for YA
 
 function fixture(label, {
   overrides = {}, body = "Read the [guide](references/guide.md).", yaml,
-  exit = 0, expected = "0 error(s), 0 warning(s)", missing = false, sidecar = false, escape = false,
+  exit = 0, expected = "0 error(s), 0 warning(s)", missing = false, sidecar = false, escape = false, referenceBody = "# Guide\n",
 } = {}) {
   test(label, (t) => {
     const workspace = mkdtempSync(join(tmpdir(), "addskill-validator-"));
     t.after(() => rmSync(workspace, { recursive: true, force: true }));
     const skill = join(workspace, "my-skill");
     mkdirSync(join(skill, "references"), { recursive: true });
-    if (!missing) writeFileSync(join(skill, "references/guide.md"), "# Guide\n");
+    if (!missing) writeFileSync(join(skill, "references/guide.md"), referenceBody);
+    mkdirSync(join(skill, "assets"));
+    writeFileSync(join(skill, "assets/example.svg"), "<svg />");
     if (sidecar) {
       mkdirSync(join(skill, "agents"));
       writeFileSync(join(skill, "agents/openai.yaml"), "interface: {}\n");
@@ -27,6 +29,8 @@ function fixture(label, {
     if (escape) {
       writeFileSync(join(workspace, "outside.md"), "# Outside\n");
       symlinkSync(join(workspace, "outside.md"), join(skill, "references/outside.md"));
+      mkdirSync(join(workspace, "external-dir"));
+      symlinkSync(join(workspace, "external-dir"), join(skill, "references/external-dir"));
     }
     writeFileSync(join(skill, "SKILL.md"), `---\n${yaml ?? stringify({ ...base, ...overrides })}---\n${body}\n`);
     const result = spawnSync(process.execPath, [validator, skill], { encoding: "utf8" });
@@ -75,4 +79,36 @@ fixture("client invocation", { body: "Use `$my-skill`.", expected: "0 error(s), 
 fixture("long body", { body: Array(501).fill("Line").join("\n"), expected: "exceeds 500 lines" });
 fixture("fenced examples and external links", {
   body: "~~~~text\nUse $1 from .claude/\n~~~\n[missing](references/no.md)\n~~~~\n[ok](https://example.com/references/no.md)",
+});
+
+fixture("argument token boundary", { body: "Read `$ARGUMENTS_EXTRA` when available." });
+fixture("reference link can navigate within the package", {
+  referenceBody: "# Guide\n\nRead the [asset](../assets/example.svg).\n",
+});
+fixture("reference link cannot escape the package", {
+  referenceBody: "# Guide\n\nRead the [outside file](../../outside.md).\n",
+  escape: true, exit: 1, expected: "escapes the skill directory",
+});
+fixture("non-bundled path cannot escape the package", {
+  body: "[Outside](../outside.md)", escape: true, exit: 1, expected: "escapes the skill directory",
+});
+fixture("reference symlink cannot escape the package", {
+  referenceBody: "# Guide\n\n[Outside](outside.md)\n",
+  escape: true, exit: 1, expected: "escapes the skill directory",
+});
+fixture("references heading accepts real links", {
+  referenceBody: "# Guide\n\n## References\n- [Upstream](https://example.com/doc)\n",
+});
+fixture("empty references heading is rejected", {
+  referenceBody: "# Guide\n\n## References\nNo sources here.\n\n## Next\n[Unrelated](https://example.com)\n",
+  exit: 1, expected: "must contain at least 1 source link",
+});
+fixture("image and fenced example do not count as source links", {
+  referenceBody: "# Guide\n\n## References\n![Logo](../assets/example.svg)\n~~~md\n[Sample](https://example.com)\n~~~\n",
+  exit: 1, expected: "must contain at least 1 source link",
+});
+
+fixture("parent segments are not flattened before symlink resolution", {
+  referenceBody: "# Guide\n\n[Asset](external-dir/../guide.md)\n",
+  escape: true, exit: 1, expected: "escapes the skill directory",
 });

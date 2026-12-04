@@ -10,3 +10,24 @@ allowed_frontmatter_keys:
     - model
     - argument-hint
     - hooks
+
+frontmatter_limits:
+  name: 64
+  description: 1024
+  compatibility: 500
+
+frontmatter_patterns:
+  name: '^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$'
+
+references:
+  heading: References
+  min_links_if_present: 1
+
+warnings:
+  skill_md_max_lines: 500
+
+portability:
+  forbid_root_escape: true # Resolved local paths must stay inside the skill package.
+  forbidden_syntax_patterns:
+    - '(?<![\\\w])\$ARGUMENTS\b'
+    - '(?<![\\\w])\$[0-9]+(?!\w)'

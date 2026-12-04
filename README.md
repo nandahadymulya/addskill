@@ -16,7 +16,7 @@
     ·
     <a href="./docs/marketplace.md">Marketplace</a>
     ·
-    <a href="./docs/skills-spec.md">Skill Specification</a>
+    <a href="./docs/skill-anatomy.md">Skill Anatomy</a>
   </p>
 </div>
 <!-- markdownlint-enable MD033 -->
@@ -51,7 +51,7 @@ and does not execute them.
 - [`cli/`](cli/README.md): Rust CLI implementation and maintainer setup
 - [`scripts/`](scripts/): validation and release helpers
 - [`docs/`](docs/): [plugin framework](docs/plugin-framework.md),
-  [skill spec](docs/skills-spec.md), and [authoring CLI](docs/authoring-cli.md)
+  [skill anatomy](docs/skill-anatomy.md), and [authoring CLI](docs/authoring-cli.md)
 
 ### Manifest anatomy
 
@@ -77,7 +77,7 @@ clients or `addskill to claude '<manifest URL>'` to skip the picker.
 
 Read [Contributing](CONTRIBUTING.md) before opening a pull request.
 
-- Follow the [skill specification](docs/skills-spec.md).
+- Follow the [skill anatomy](docs/skill-anatomy.md).
 - Keep proposals within the [repository constraints](CONSTRAINTS.md).
 - Maintainers: see the [release guide](docs/releasing.md#build-and-release)
   for approving GitHub releases.
