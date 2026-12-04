@@ -17,8 +17,11 @@ plugins/<domain>/skills/
     └── README.md         # Optional: human-facing only; no runtime instructions
 ```
 
-`SKILL.md` is the only required file. Add `scripts/` or `references/` only
-when the skill actually needs them.
+`SKILL.md` is the only required file. Add `scripts/`, `references/`, or
+`assets/` only when the skill actually needs them.
+
+A skill describes a procedure, not a grant of permissions. Its core workflow
+must run without files outside the package or another skill.
 
 ## Writing the Description
 
