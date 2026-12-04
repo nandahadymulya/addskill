@@ -37,12 +37,13 @@ independently. `0.0.0` is the unreleased setup baseline.
 
 ## Build and release
 
-After the release PR is reviewed and merged, and the maintainer approves the
-release:
+After the release PR is reviewed and merged:
 
-1. On clean `main`, use `bun run release:tag` to create the local tag.
-   Inspect it and push only the reviewed tag.
-2. Run **Build** (`build.yml`) manually on `main` at that exact commit.
+1. **Tag** (`tag.yml`) checks for a version increase from a same-repository
+   release PR named `release/vX.Y.Z` merged to `main`. It verifies the
+   synchronized versions and creates `vX.Y.Z` at that merge commit.
+   An unchanged version does not trigger a release build.
+2. **Tag** starts **Build** (`build.yml`) on `main` at that exact commit.
    Build tests each platform and stages one universal macOS binary, two Linux
    binaries, Windows x64 ZIP, matching shell and PowerShell installers, a
    Homebrew formula, and one npm tarball.
@@ -60,6 +61,14 @@ deployments to protected branches; the release workflow only runs on `main`.
 For a solo maintainer, leave **Prevent self-review** off so the maintainer can
 approve a run they started. Keep the `npm` environment separate. If the draft
 or tag changed while waiting, stop and investigate before retrying.
+
+If automatic preparation fails, inspect the **Tag** run first. Rerunning
+reuses a matching tag and an existing Build run instead of creating them
+again. It never moves a tag. If a Build failed, rerun its failed jobs.
+For manual recovery, work from the verified release commit while it is
+still the tip of `main`: use `bun run release:tag`, push only the reviewed
+tag, and dispatch **Build** if there is no matching run. If `main` moved,
+stop and inspect the commits; do not rebuild or move a tag to a newer one.
 
 A push, tag, or merge never publishes packages. The **CI** workflow
 (`ci.yml`) checks the repository independently of the release.
