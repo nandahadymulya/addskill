@@ -1,9 +1,9 @@
 ---
 name: skill-authoring
 description: >-
-  Authors and improves portable Agent Skills packages. Use when asked to
-  create or revise a SKILL.md, clarify its activation boundaries, or compare
-  how a skill performs against a baseline.
+  Authors and evaluates portable Agent Skills packages. Use to draft or revise
+  a SKILL.md, refine its triggers, or review test evidence for automatic
+  activation and output quality.
 metadata:
   author: nandahadymulya
   icon: file
@@ -13,20 +13,25 @@ metadata:
 
 # Skill Authoring
 
+## Workflow
+
 1. Determine the task, expected output, and closest request that should not
    use this skill. Read the consuming repository's authoring rules.
-2. Draft a focused package using the [format guide](references/format.md).
-   Put routing and essential constraints in SKILL.md. Put detail in references
-   only when the agent can load it for a particular mode.
-3. Check the package separately from its behavior. Validate its YAML, name,
-   dependencies, and relative paths from an isolated copy.
-4. Use the [evaluation guide](references/evaluation.md) to check automatic
-   selection and output quality independently. Run only authorized tests;
-   use fixtures that cannot trigger real writes or expose sensitive data.
-5. Revise weak triggers or instructions, rerun the affected cases, and report
-   exactly what passed. Distinguish a format check, a manual walkthrough, and
-   a real client run. Do not claim client compatibility solely from lint.
+2. Use the [format guide](references/format.md) to draft or review the package.
+   Keep routing and essential constraints in `SKILL.md`. Move detail to a
+   bundled reference when it applies to a particular mode. Keep client-specific
+   installation and shortcuts outside the portable workflow.
+3. Validate the package in isolation. Use the
+   [evaluation guide](references/evaluation.md) for behavior checks with
+   fixtures that cannot trigger real writes or expose sensitive data. Run only
+   authorized checks.
+4. Revise weak triggers or instructions and rerun the affected cases.
 
-Use the [Agent Skills specification](https://agentskills.io/specification) as
-the format authority. Keep client-specific installation and shortcut guidance
-outside the portable workflow.
+## Verification
+
+- Package validation records the checks of YAML, name, dependencies, and
+  relative paths in the isolated copy.
+- Automatic selection records the client and the observed result for each test
+  prompt. Mark selection unverified when the client supplies no activation signal.
+- Output quality records the criteria met against the baseline. Report a manual
+  invocation as a procedure check and name any comparison that could not run.
