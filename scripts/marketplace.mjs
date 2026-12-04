@@ -62,9 +62,16 @@ export function checkMarketplace(root, mode = "check") {
   if (catalog.name !== pkg.name) {
     throw new Error("marketplace.json: name must match the root package name.");
   }
-  const selected = catalog.plugins;
-  for (const domain of selected) {
+  const selected = new Set();
+  for (const entry of catalog.plugins) {
+    const legacy = typeof entry === "string";
+    const domain = legacy ? entry : entry.source.slice("./plugins/".length);
+    if (!legacy && entry.name !== `${catalog.name}-${domain}`) {
+      throw new Error(`marketplace.json: ${entry.name} does not match source ${entry.source}`);
+    }
     if (!domains.includes(domain)) throw new Error(`marketplace.json: unknown plugin domain: ${domain}`);
+    if (selected.has(domain)) throw new Error(`marketplace.json: duplicate plugin domain: ${domain}`);
+    selected.add(domain);
   }
   let skillCount = 0;
   for (const domain of domains) {
@@ -98,12 +105,12 @@ export function checkMarketplace(root, mode = "check") {
       }
       skillNames.add(skill);
     }
-    if (selected.includes(domain)) skillCount += skills.length;
+    if (selected.has(domain)) skillCount += skills.length;
   }
   for (const [path, data] of updates) {
     writeFileSync(join(root, path), JSON.stringify(data, null, 2) + "\n");
   }
-  return { plugins: selected.length, skills: skillCount, version: pkg.version };
+  return { plugins: selected.size, skills: skillCount, version: pkg.version };
 }
 
 export function runMarketplace(root, args) {

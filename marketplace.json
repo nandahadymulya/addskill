@@ -2,15 +2,38 @@
   "$schema": "./schemas/v1/marketplace.schema.json",
   "name": "addskill",
   "displayName": "AddSkills",
-  "owner": "Nanda Hady Mulya",
+  "owner": {
+    "name": "Nanda Hady Mulya"
+  },
   "description": "Portable agent skills for engineering, knowledge, and design.",
   "plugins": [
-    "audio",
-    "career",
-    "design",
-    "documentation",
-    "engineering",
-    "knowledge",
-    "tooling"
+    {
+      "name": "addskill-audio",
+      "source": "./plugins/audio"
+    },
+    {
+      "name": "addskill-career",
+      "source": "./plugins/career"
+    },
+    {
+      "name": "addskill-design",
+      "source": "./plugins/design"
+    },
+    {
+      "name": "addskill-documentation",
+      "source": "./plugins/documentation"
+    },
+    {
+      "name": "addskill-engineering",
+      "source": "./plugins/engineering"
+    },
+    {
+      "name": "addskill-knowledge",
+      "source": "./plugins/knowledge"
+    },
+    {
+      "name": "addskill-tooling",
+      "source": "./plugins/tooling"
+    }
   ]
 }
