@@ -82,9 +82,10 @@ native client marketplace manifest.
    bun install --frozen-lockfile --ignore-scripts
    bun run check:marketplace
    bun run test:marketplace
-   bun run check:skills
    ```
 
+For portable skill checks, see
+[Validate skills](../CONTRIBUTING.md#validate-skills).
 Prefer a single command-line entry point? Use the [local authoring CLI](authoring-cli.md).
 
 ## Add a client adapter

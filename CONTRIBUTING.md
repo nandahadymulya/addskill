@@ -14,12 +14,21 @@ you run the local checks.
 - Link supporting files only when the workflow needs them. Check all bundled
   paths from a copy of the skill directory.
 - Run the [repository checks](docs/authoring-cli.md#run-repository-checks)
-  and review any warnings. See the [skill validation rules](docs/skills-validation.md).
+  and review any warnings. For skills, see [Validate skills](#validate-skills).
 - Use synthetic or explicitly public evidence in examples and fixtures.
 - State what you tested and any client-specific behavior you could not verify.
 
 Keep reusable changes here and project policy in the consuming repository.
 Submit changes for maintainer review; passing checks does not authorize merging.
+
+## Validate skills
+
+From the repository root, run `bun run check:skills`. To validate one skill,
+pass its directory or `SKILL.md` path. If you change the validator or its
+[policy](scripts/validation/skills.yml), run `bun run test:skills` as well.
+
+Errors fail validation. Review warnings and verify that references support
+their claims; the validator cannot check that for you.
 
 ## Local Git checks
 

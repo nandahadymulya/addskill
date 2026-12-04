@@ -1,7 +1,7 @@
 # Skill Anatomy
 
 This guide explains how to write effective, portable skills. For mechanical
-checks, see the [validation rules](skills-validation.md) and the
+checks, see [Validate skills](../CONTRIBUTING.md#validate-skills) and the
 [YAML policy](../scripts/validation/skills.yml).
 
 ## Directory Layout
@@ -144,9 +144,7 @@ Watch for two smells:
 
 ## Before Shipping
 
-1. Run `bun run check:skills <path-to-skill>` to verify structure,
-   frontmatter, and
-   portability.
+1. [Run skill validation](../CONTRIBUTING.md#validate-skills).
 2. Test behavior with three prompts:
    - One that should activate the skill.
    - One that should not activate the skill.
