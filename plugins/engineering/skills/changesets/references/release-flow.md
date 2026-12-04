@@ -35,5 +35,9 @@ Version PR checks, creating a draft, and publication approval are separate
 and depend on the target repo's configuration. Read that configuration
 before assuming a tag, build, or publish happens automatically.
 
-See the upstream [Changesets docs](https://changesets.dev/) and
-[Changesets GitHub Action](https://github.com/changesets/action).
+## References
+
+- [Changesets: Getting Started](https://changesets.dev/guide/getting-started):
+  supported tooling, adding a changeset, and the basic versioning flow.
+- [Changesets GitHub Action](https://github.com/changesets/action):
+  the automated version PR and optional publishing workflow.
