@@ -2,7 +2,7 @@
   "$schema": "../../schemas/v1/plugin.schema.json",
   "name": "addskill-design",
   "version": "0.3.0",
-  "description": "Create and review banners and icons.",
+  "description": "Design product flows and interaction states, and create or review banners and icons.",
   "author": {
     "name": "Nanda Hady Mulya",
     "url": "https://addskills.nandahadymulya.com"
