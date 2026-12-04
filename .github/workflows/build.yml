@@ -2,6 +2,11 @@ name: Build
 
 on:
   workflow_dispatch:
+    inputs:
+      expected_sha:
+        description: Commit expected by the automatic release tag workflow
+        type: string
+        required: false
   pull_request:
     paths:
       - 'cli/**'
@@ -23,6 +28,9 @@ concurrency:
 defaults:
   run:
     shell: bash
+
+env:
+  EXPECTED_SHA: ${{ inputs.expected_sha }}
 
 jobs:
   build:
@@ -46,6 +54,13 @@ jobs:
             machine: x86_64
     runs-on: ${{ matrix.runner }}
     steps:
+      - name: Verify requested release commit
+        if: inputs.expected_sha != ''
+        run: |
+          if [[ "$GITHUB_SHA" != "$EXPECTED_SHA" ]]; then
+            echo "Build ref moved; refusing to build a different release commit."
+            exit 1
+          fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -72,6 +87,13 @@ jobs:
     runs-on: windows-2025
     timeout-minutes: 15
     steps:
+      - name: Verify requested release commit
+        if: inputs.expected_sha != ''
+        run: |
+          if [[ "$GITHUB_SHA" != "$EXPECTED_SHA" ]]; then
+            echo "Build ref moved; refusing to build a different release commit."
+            exit 1
+          fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
