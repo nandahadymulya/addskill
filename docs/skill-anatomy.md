@@ -1,6 +1,7 @@
 # Skill Anatomy
 
-This document describes the structure and format of agent-skills skill files. Use this as a guide when contributing new skills or understanding existing ones.
+An AddSkill package explains when to use a skill, what steps to follow, and
+how to verify the result.
 
 ## Directory Layout
 
