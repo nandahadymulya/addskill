@@ -54,7 +54,7 @@ esac
   const release = { isDraft: false, isPrerelease: false, tagName: "v0.1.0" };
   const env = {
     ...process.env, PATH: `${join(cwd, "bin")}:${process.env.PATH}`,
-    GITHUB_REPOSITORY: "owner/addskill", RELEASE_TAG: "v0.1.0", BUILD_RUN: "123",
+    GITHUB_REPOSITORY: "owner/addskill", RELEASE_TAG: "v0.1.0", BUILD_RUN: "123", GITHUB_EVENT_NAME: "workflow_dispatch",
     GITHUB_OUTPUT: join(cwd, "output"),
     MOCK_RUN: JSON.stringify(build), MOCK_RELEASE: JSON.stringify(release),
   };
@@ -68,9 +68,24 @@ esac
   result = verify([], { RELEASE_TAG: "v0.0.0" });
   assert.equal(result.status, 1);
   assert.match(result.stderr, /not v0.0.0/);
-  result = verify([]);
+  const automatic = {
+    ...build, display_title: "Build release v0.1.0",
+    head_repository: { full_name: "owner/addskill" },
+  };
+  for (const rejected of [
+    { ...automatic, head_repository: { full_name: "fork/addskill" } },
+    { ...automatic, event: "pull_request" },
+    { ...automatic, display_title: "Build" },
+    { ...automatic, conclusion: "failure" },
+  ]) {
+    result = verify([], { GITHUB_EVENT_NAME: "workflow_run", MOCK_RUN: JSON.stringify(rejected) });
+    assert.equal(result.status, 1);
+  }
+  result = verify([], {
+    GITHUB_EVENT_NAME: "workflow_run", RELEASE_TAG: "", MOCK_RUN: JSON.stringify(automatic),
+  });
   assert.equal(result.status, 0, result.stderr);
-  assert.equal(readFileSync(join(cwd, "output"), "utf8"), `commit=${commit}\n`);
+  assert.equal(readFileSync(join(cwd, "output"), "utf8"), `commit=${commit}\ntag=v0.1.0\n`);
 
   for (const file of [tarball, "SHA256SUMS"]) copyFileSync(join(cwd, "release-assets", file), join(cwd, "published", file));
   result = verify(["--npm"], { MOCK_RELEASE: JSON.stringify({ ...release, isDraft: true }) });

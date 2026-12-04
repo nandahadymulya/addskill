@@ -23,7 +23,11 @@ test("an unchanged version does not prepare a release", () => {
 
 test("only the matching merged internal release PR is accepted", () => {
   expect(verifyReleasePR({ tag, sha, repo, pulls: [pr] })).toBe(27);
+  const generated = { ...pr, head: { ...pr.head, ref: "changeset-release/main" } };
+  expect(verifyReleasePR({ tag, sha, repo, pulls: [generated] })).toBe(27);
   for (const bad of [
+    { ...generated, head: { ...generated.head, repo: { full_name: "fork/addskill" } } },
+    { ...generated, head: { ...generated.head, ref: "changeset-release/develop" } },
     { ...pr, merged_at: null },
     { ...pr, merge_commit_sha: other },
     { ...pr, base: { ...pr.base, ref: "develop" } },
@@ -70,15 +74,26 @@ test("rerunning tag creation reuses the matching tag without moving it", async (
 test("dispatch checks the tag and reuses only the exact existing build", async () => {
   const { api, writes } = fakeGitHub({ target: sha });
   expect(await dispatchBuild(api, release)).toBeNull();
-  expect(writes).toEqual([["actions/workflows/build.yml/dispatches", { ref: "main", inputs: { expected_sha: sha } }]]);
+  expect(writes).toEqual([["actions/workflows/build.yml/dispatches", { ref: "main", inputs: { expected_sha: sha, release_tag: tag } }]]);
   const existing = fakeGitHub({ target: sha, runs: [{
     path: ".github/workflows/build.yml", head_branch: "main",
-    event: "workflow_dispatch", head_sha: sha, html_url: "https://github.com/example/addskill/actions/runs/1",
+    event: "workflow_dispatch", head_sha: sha, display_title: `Build release ${tag}`, html_url: "https://github.com/example/addskill/actions/runs/1",
   }] });
   expect(await dispatchBuild(existing.api, release)).toEndWith("/actions/runs/1");
   expect(existing.writes).toEqual([]);
   for (const bad of [fakeGitHub({ target: other }), fakeGitHub({ main: other, target: sha })]) {
     await expect(dispatchBuild(bad.api, release)).rejects.toThrow();
     expect(bad.writes).toEqual([]);
+  }
+});
+
+test("unlabelled or other-version Builds cannot block the release build", async () => {
+  for (const display_title of ["Build", "Build release v0.2.0"]) {
+    const fixture = fakeGitHub({ target: sha, runs: [{
+      path: ".github/workflows/build.yml", head_branch: "main",
+      event: "workflow_dispatch", head_sha: sha, display_title,
+    }] });
+    expect(await dispatchBuild(fixture.api, release)).toBeNull();
+    expect(fixture.writes).toHaveLength(1);
   }
 });

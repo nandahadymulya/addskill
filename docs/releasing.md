@@ -17,44 +17,44 @@ Choose the bump for `addskill`: patch for a fix, minor for a capability.
 Call out breaking changes in the note. Skip changesets for internal changes
 that have no consumer impact.
 
-## Prepare the version
+## Decide when to release
 
-From a clean, updated `main`, create a release branch and run:
+On `main`, **Version** (`version.yml`) uses Changesets to open or update one
+`chore: release AddSkill` PR. Leave it open until ready to release. Changesets
+collects pending notes and runs `bun run version` to update the changelog,
+domain manifests, Cargo manifest and lockfile, and CLI cheatsheet. Do not bump
+them independently. `0.0.0` is the unreleased setup baseline.
 
-```sh
-bun install --frozen-lockfile --ignore-scripts
-cargo fetch --manifest-path cli/Cargo.toml --locked
-bun run version
-bun run check:marketplace
-bun run check:cli-version
-bun run check:skills
-cargo run --manifest-path cli/Cargo.toml --locked -- --version
-```
+### One-time GitHub setup
 
-Open a PR with the version and changelog. The command also updates the domain
-manifests, Cargo manifest and lockfile, and CLI cheatsheet. Do not bump them
-independently. `0.0.0` is the unreleased setup baseline.
+In **Settings → Actions → General → Workflow permissions**, enable
+**Allow GitHub Actions to create and approve pull requests**. Version uses
+that setting only to create or update the PR; it does not approve or merge it.
+Keep the default token read-only and keep branch protection on `main`.
+GitHub can require **Approve and run workflows** on a PR opened or updated by
+`GITHUB_TOKEN`. That starts PR checks only; it does not approve publication.
+
+To prepare a release PR manually if Version is unavailable, start a
+`release/vX.Y.Z` branch from updated `main`, install maintainer dependencies,
+run `cargo fetch --manifest-path cli/Cargo.toml --locked` and
+`bun run version`, then open a PR containing the generated changes.
 
 ## Build and release
 
-After the release PR is reviewed and merged:
+After the release PR passes checks and a maintainer merges it:
 
-1. **Tag** (`tag.yml`) checks for a version increase from a same-repository
-   release PR named `release/vX.Y.Z` merged to `main`. It verifies the
-   synchronized versions and creates `vX.Y.Z` at that merge commit.
+1. **Tag** (`tag.yml`) requires a stable version increase on `main` from a
+   merged same-repository Changesets PR or a manual `release/vX.Y.Z` PR. It
+   verifies the synchronized versions, tags that commit, and starts **Build**.
    An unchanged version does not trigger a release build.
-2. **Tag** starts **Build** (`build.yml`) on `main` at that exact commit.
-   Build tests each platform and stages one universal macOS binary, two Linux
-   binaries, Windows x64 ZIP, matching shell and PowerShell installers, a
-   Homebrew formula, and one npm tarball.
-3. Run **Release** (`release.yml`) on `main` with the tag and the successful
-   Build run ID. It verifies that the tag and run match, checks the package
-   and formula, and generates `SHA256SUMS`. By default it only verifies.
-4. To publish on GitHub, enable `create_draft` when you dispatch **Release**.
-   The workflow verifies the build, creates the draft, then waits for the
-   `github-release` environment. Inspect the draft and its assets. In the
-   workflow run, select **Review deployments**, then **Approve and deploy**.
-   The final job rechecks the tag and draft assets, then publishes to GitHub.
+2. **Build** (`build.yml`) tests each platform and stages the universal macOS
+   binary, both Linux binaries, Windows x64 ZIP, installers, Homebrew formula,
+   and npm tarball.
+3. After the matching release Build succeeds, **Release** (`release.yml`)
+   checks the exact tag, run, and assets, creates a GitHub draft, and waits
+   at `github-release`. Inspect the draft, then choose
+   **Review deployments → Approve and deploy** in the Release run. The final
+   job rechecks the draft and its assets before publishing.
 
 The `github-release` environment must require a maintainer reviewer. Restrict
 deployments to protected branches; the release workflow only runs on `main`.
@@ -67,8 +67,11 @@ reuses a matching tag and an existing Build run instead of creating them
 again. It never moves a tag. If a Build failed, rerun its failed jobs.
 For manual recovery, work from the verified release commit while it is
 still the tip of `main`: use `bun run release:tag`, push only the reviewed
-tag, and dispatch **Build** if there is no matching run. If `main` moved,
-stop and inspect the commits; do not rebuild or move a tag to a newer one.
+tag, and dispatch **Build** if there is no matching run. An unlabelled manual
+Build does not start Release. Dispatch **Release** with the verified tag and
+successful Build run ID; select `create_draft` to request approval, or leave it
+off to verify only. If `main` moved, stop and inspect the commits; do not move
+a tag to a newer one.
 
 A push, tag, or merge never publishes packages. The **CI** workflow
 (`ci.yml`) checks the repository independently of the release.

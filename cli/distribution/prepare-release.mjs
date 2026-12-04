@@ -29,10 +29,11 @@ export function verifyReleasePR({ tag, sha, repo, pulls }) {
   const approved = pulls.filter((pr) => (
     pr.state === "closed" && pr.merged_at && pr.merge_commit_sha === sha
     && pr.base?.ref === "main" && pr.base?.repo?.full_name === repo
-    && pr.head?.ref === `release/${tag}` && pr.head?.repo?.full_name === repo
+    && (pr.head?.ref === `release/${tag}` || pr.head?.ref === "changeset-release/main")
+    && pr.head?.repo?.full_name === repo
   ));
   if (approved.length !== 1) {
-    throw new Error(`Expected one merged same-repository release/${tag} PR for this main commit.`);
+    throw new Error(`Expected one merged same-repository Changesets or release/${tag} PR for this main commit.`);
   }
   return approved[0].number;
 }
@@ -67,11 +68,11 @@ export async function dispatchBuild(api, { tag, sha }) {
   const runs = await api(`actions/workflows/build.yml/runs?branch=main&event=workflow_dispatch&head_sha=${sha}`);
   const existing = runs.workflow_runs?.find((run) => (
     run.path === ".github/workflows/build.yml" && run.head_branch === "main"
-    && run.event === "workflow_dispatch" && run.head_sha === sha
+    && run.event === "workflow_dispatch" && run.head_sha === sha && run.display_title === `Build release ${tag}`
   ));
   if (existing) return existing.html_url ?? "verified Build already exists";
   await verifyMain(api, sha);
-  await api("actions/workflows/build.yml/dispatches", { method: "POST", body: { ref: "main", inputs: { expected_sha: sha } } });
+  await api("actions/workflows/build.yml/dispatches", { method: "POST", body: { ref: "main", inputs: { expected_sha: sha, release_tag: tag } } });
   return null;
 }
 
