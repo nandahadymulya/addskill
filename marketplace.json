@@ -1,7 +1,7 @@
 {
   "$schema": "./schemas/v1/marketplace.schema.json",
   "name": "addskill",
-  "displayName": "AddSkill",
+  "displayName": "AddSkills",
   "owner": "Nanda Hady Mulya",
   "description": "Portable agent skills for engineering, knowledge, and design.",
   "plugins": [

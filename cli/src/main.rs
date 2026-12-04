@@ -129,6 +129,22 @@ fn run_validation(root: &Path, label: &str, program: &str, args: &[&str]) -> Res
     }
 }
 
+fn sync_skills(root: &Path, options: &args::SyncArgs) -> Result<()> {
+    let status = Command::new("bun")
+        .arg(root.join("scripts/sync-skills.mjs"))
+        .arg(&options.manifest)
+        .arg(options.client.directory())
+        .arg(if options.apply { "apply" } else { "preview" })
+        .args(&options.catalogs)
+        .status()
+        .map_err(|e| format!("Could not run the Bun manifest installer: {e}"))?;
+    if status.success() {
+        Ok(())
+    } else {
+        Err("Skill manifest sync failed.".into())
+    }
+}
+
 fn execute(action: Action) -> Result<()> {
     if let Action::Completion { shell } = action {
         clap_complete::generate(
@@ -144,6 +160,13 @@ fn execute(action: Action) -> Result<()> {
         return install::Install::new(&args)?.run(&start);
     }
 
+    if let Action::Sync(options) = &action {
+        let root = match &options.toolchain {
+            Some(path) => workspace(path)?,
+            None => workspace(&start)?,
+        };
+        return sync_skills(&root, options);
+    }
     let root = workspace(&start)?;
     match action {
         Action::Init {
@@ -165,6 +188,7 @@ fn execute(action: Action) -> Result<()> {
             )?;
             run_validation(&root, "Skill", "bun", &["scripts/validate-skills.mjs"])?;
         }
+        Action::Sync(_) => unreachable!(),
         Action::Completion { .. } | Action::Install(_) => unreachable!(),
     }
     Ok(())

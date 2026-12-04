@@ -55,6 +55,12 @@ does not run them, and refuses to overwrite existing skill directories.
 - [`docs/`](docs/): [plugin framework](docs/plugin-framework.md),
   [skill spec](docs/skills-spec.md), and [authoring CLI](docs/authoring-cli.md)
 
+## Team marketplaces
+
+Use the [AddSkills marketplace format](docs/plugin-framework.md) for team
+catalogs. A [team manifest](docs/team-skills.md) can select shared skills
+or domains by version and give them project-local names.
+
 ## Contributing
 
 Read [Contributing](CONTRIBUTING.md) before opening a pull request.
