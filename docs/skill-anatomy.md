@@ -5,15 +5,16 @@ what to do, and what evidence shows the task is complete.
 
 ## Directory Layout
 
-Every skill is a self-contained directory:
+In AddSkill, each skill is self-contained inside its domain:
 
 ```text
-my-skill/
-├── SKILL.md          # Required: frontmatter + runtime instructions
-├── scripts/          # Optional: runnable helpers
-├── references/       # Optional: Skill-specific reference documentation
-├── assets/           # Optional: templates and static resources
-└── README.md         # Optional: human-facing overview
+plugins/<domain>/skills/
+└── skill-name/
+    ├── SKILL.md          # Required: frontmatter + runtime instructions
+    ├── scripts/          # Optional: runnable helpers
+    ├── references/       # Optional: Skill-specific reference documentation
+    ├── assets/           # Optional: templates and static resources
+    └── README.md         # Optional: human-facing overview
 ```
 
 Add `scripts/`, `references/`, or `assets/` only when the skill actually needs
