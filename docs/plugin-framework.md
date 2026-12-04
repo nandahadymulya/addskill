@@ -27,6 +27,14 @@ license, and version alignment. It
 does not fetch schemas from the network. These files do not change the
 [Agent Skills format](skills-spec.md) for `SKILL.md` or the installer.
 
+For external references, use the canonical v1 schema URLs:
+
+- [Marketplace schema](https://raw.githubusercontent.com/nandahadymulya/addskills/main/schemas/v1/marketplace.schema.json)
+- [Plugin schema](https://raw.githubusercontent.com/nandahadymulya/addskills/main/schemas/v1/plugin.schema.json)
+
+The GitHub repository is `nandahadymulya/addskills`; the CLI command and
+marketplace ID remain `addskill`.
+
 ## Reuse skills in another marketplace
 
 A domain's `plugin.json` can select another marketplace's skill or domain

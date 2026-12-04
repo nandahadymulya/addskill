@@ -4,8 +4,8 @@
 
   ![AddSkill logo](./assets/logo.png)
 
-  [![Latest release](https://img.shields.io/github/v/release/nandahadymulya/addskill?label=release&style=flat-square&labelColor=252C36&color=426797)](https://github.com/nandahadymulya/addskill/releases/latest)
-  [![Release downloads](https://img.shields.io/github/downloads/nandahadymulya/addskill/total?label=downloads&style=flat-square&labelColor=252C36&color=426797)](https://github.com/nandahadymulya/addskill/releases)
+  [![Latest release](https://img.shields.io/github/v/release/nandahadymulya/addskills?label=release&style=flat-square&labelColor=252C36&color=426797)](https://github.com/nandahadymulya/addskills/releases/latest)
+  [![Release downloads](https://img.shields.io/github/downloads/nandahadymulya/addskills/total?label=downloads&style=flat-square&labelColor=252C36&color=426797)](https://github.com/nandahadymulya/addskills/releases)
   [![License: MIT](https://img.shields.io/badge/License-MIT-426797?style=flat-square&labelColor=252C36)](LICENSE)
   [![Privacy policy](https://img.shields.io/badge/Privacy-Policy-426797?style=flat-square&labelColor=252C36)](PRIVACY.md)
 
@@ -31,7 +31,7 @@ CLI for installing one skill or an entire domain in your project.
 On macOS or Linux, download the latest installer. Review it before running it.
 
 ```sh
-curl -fsSLO https://github.com/nandahadymulya/addskill/releases/latest/download/install.sh
+curl -fsSLO https://github.com/nandahadymulya/addskills/releases/latest/download/install.sh
 sh install.sh
 ```
 

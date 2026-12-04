@@ -7,7 +7,7 @@ use std::io::{ErrorKind, Write};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-const UPSTREAM: &str = "https://github.com/nandahadymulya/addskill.git";
+const UPSTREAM: &str = "https://github.com/nandahadymulya/addskills.git";
 pub(crate) const PIN_FILE: &str = ".addskill.json";
 const MAX_FILE: usize = 8 * 1024 * 1024;
 pub(crate) const MAX_INSTALL: usize = 32 * 1024 * 1024;

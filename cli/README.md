@@ -21,7 +21,7 @@ commit:
 
 ```sh
 rev=YOUR_REVIEWED_COMMIT_SHA
-cargo install --git https://github.com/nandahadymulya/addskill.git \
+cargo install --git https://github.com/nandahadymulya/addskills.git \
   --rev "$rev" --locked addskill
 addskill --version
 ```

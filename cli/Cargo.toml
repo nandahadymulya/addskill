@@ -6,7 +6,7 @@ rust-version = "1.85"
 publish = ["crates-io"]
 description = "Install and maintain AddSkill skills."
 license = "MIT"
-repository = "https://github.com/nandahadymulya/addskill"
+repository = "https://github.com/nandahadymulya/addskills"
 
 [dependencies]
 clap = { version = "4.6", default-features = false, features = ["std", "derive", "help", "usage", "error-context", "suggestions"] }

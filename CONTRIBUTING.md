@@ -1,6 +1,6 @@
 # Contributing to AddSkill
 
-Use the [issue forms](https://github.com/nandahadymulya/addskill/issues/new/choose)
+Use the [issue forms](https://github.com/nandahadymulya/addskills/issues/new/choose)
 to report a bug or propose a change. Report sensitive findings using the
 [security policy](SECURITY.md), not a public issue.
 
