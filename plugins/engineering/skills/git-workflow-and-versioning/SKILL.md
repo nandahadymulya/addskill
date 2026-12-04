@@ -1,16 +1,16 @@
 ---
-name: git-workflow
+name: git-workflow-and-versioning
 description: >-
   Organizes work in Git using safe branch changes, focused commits, and
   deliberate synchronization. Use when preparing a branch, splitting staged
-  changes, reviewing a commit, or reconciling with an upstream branch.
+  changes, reconciling with upstream, or recording release intent.
   Do not use to draft issues or PRs, configure CI, or publish a release.
 compatibility: Requires Git and access to the target checkout.
 metadata:
   author: nandahadymulya
 ---
 
-# Git Workflow
+# Git Workflow and Versioning
 
 1. **Inspect the checkout.** Confirm the branch, upstream, worktree, and
    staged, unstaged, and untracked changes. Read the repository's Git
