@@ -5,7 +5,7 @@ to report a bug or propose a change. Report sensitive findings using the
 [security policy](SECURITY.md), not a public issue.
 
 Open a pull request for a new skill or a change to a shared workflow. Read the
-[skill specification](docs/skills-spec.md) and [constraints](CONSTRAINTS.md)
+[skill anatomy](docs/skill-anatomy.md) and [constraints](CONSTRAINTS.md)
 first. Set up the [maintainer tools](cli/README.md#maintainer-toolchain) before
 you run the local checks.
 

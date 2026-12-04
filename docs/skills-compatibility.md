@@ -34,4 +34,4 @@ Sources: [Claude Code skills](https://code.claude.com/docs/en/skills),
 [Codex sidecar reference](https://github.com/openai/codex/blob/main/codex-rs/skills/src/assets/samples/skill-creator/references/openai_yaml.md),
 and [Antigravity skills](https://antigravity.google/docs/skills/).
 
-See the [AddSkill profile](skills-spec.md) and [validator rules](skills-validation.md).
+See [Skill Anatomy](skill-anatomy.md) and the [validator rules](skills-validation.md).

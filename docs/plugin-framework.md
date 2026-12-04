@@ -48,7 +48,7 @@ file using `$schema`. The authoring check uses the same files and adds
 repository checks for domain names, existing paths, unique skill names,
 license, and version alignment. It
 does not fetch schemas from the network. These files do not change the
-[Agent Skills format](skills-spec.md) for `SKILL.md` or the installer.
+[Agent Skills format](https://agentskills.io/specification) for `SKILL.md` or the installer.
 
 For external references, use the canonical v1 schema URLs:
 
@@ -69,7 +69,7 @@ native client marketplace manifest.
 
 1. Extend the closest domain when its users would reasonably install both
    skills. Add a domain only when users need it as an independent install.
-2. Follow the [skill spec](skills-spec.md). Keep names unique across the
+2. Follow the [skill anatomy](skill-anatomy.md). Keep names unique across the
    collection and include supporting files inside the skill. Port only
    workflows the rights holder has approved for public distribution.
 3. For a new domain, copy a portable manifest and set its name to
