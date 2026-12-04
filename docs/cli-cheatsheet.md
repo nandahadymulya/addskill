@@ -46,6 +46,18 @@ addskill update second-brain --client codex --tag vX.Y.Z --apply
 See [Update one skill](marketplace.md#update-one-skill) for legacy installs,
 local changes, and local repositories.
 
+## Install from a team manifest
+
+Use a build that lists the `LINK` argument in `addskill --help`:
+
+```sh
+addskill '<GitHub plugin.json URL>'
+addskill to claude '<GitHub plugin.json URL>'
+```
+
+Both preview the install and ask before writing. For non-interactive use,
+see [team skills](team-skills.md#use-in-automation).
+
 ## Maintain AddSkill
 
 Run from a trusted AddSkill checkout with authoring dependencies installed.

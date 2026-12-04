@@ -216,3 +216,21 @@ fn reports_the_installed_cli_version() {
         concat!("addskill ", env!("CARGO_PKG_VERSION"), "\n")
     );
 }
+
+#[test]
+fn interactive_forms_fail_closed_without_a_terminal() {
+    let f = Fixture::new();
+    let url = "https://github.com/example/team/blob/main/plugin.json";
+    for args in [&[url][..], &["to", "claude", url][..]] {
+        let output = f.run("", args);
+        assert!(!output.status.success());
+        assert!(output.stdout.is_empty());
+        let error = String::from_utf8_lossy(&output.stderr);
+        assert!(
+            error.contains("Interactive install requires a terminal"),
+            "{error}"
+        );
+    }
+    assert!(!f.0.join(".claude").exists());
+    assert!(!f.0.join(".agents").exists());
+}
