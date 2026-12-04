@@ -23,6 +23,11 @@ Submit changes for maintainer review; passing checks does not authorize merging.
 
 ## Change and release workflow
 
+Name contributor branches `<type>/<topic>` and separate words in the topic
+with hyphens. Use a type that matches the change, such as `docs/latest-install`,
+`feat/team-skill-manifests`, `fix/release-workflow-chain`, `ci/release-approval`,
+or `chore/pre-release-cleanup`.
+
 1. Open a PR against `main`. Include a Changeset for user-facing changes, such
    as a new skill or CLI behavior. Internal-only changes and typo fixes do not
    need a version bump.

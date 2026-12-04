@@ -2,7 +2,7 @@
   "$schema": "../../schemas/v1/plugin.schema.json",
   "name": "addskill-career",
   "version": "0.3.0",
-  "description": "Find roles and prepare evidence-based application materials.",
+  "description": "Find open roles, tailor resumes, and prepare applications for specific job postings.",
   "author": {
     "name": "Nanda Hady Mulya",
     "url": "https://addskills.nandahadymulya.com"

@@ -1,6 +1,7 @@
 # Skill Anatomy
 
-A skill packages the steps and checks for a specific task.
+An AddSkill package explains when to use a skill, what steps to follow, and
+how to verify the result.
 
 ## Directory Layout
 
