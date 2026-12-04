@@ -17,7 +17,10 @@ warnings flag review points without failing it.
 ## Frontmatter
 
 The [YAML policy](../scripts/validation/skills.yml) defines the allowed
-`SKILL.md` frontmatter keys. The [manifest schemas](plugin-framework.md#manifest-schemas)
+`SKILL.md` frontmatter keys, limits, and name pattern. It also sets the
+Markdown line warning, argument substitution patterns, root boundary, and
+minimum links in a `## References` section.
+The [manifest schemas](plugin-framework.md#manifest-schemas)
 cover `marketplace.json` and `plugin.json` separately.
 Missing required fields, unknown keys, and explicitly forbidden keys are errors.
 Client adapters are outside this portable profile. A bundled
@@ -49,8 +52,9 @@ Errors:
   by a backtick-delimited shell command).
 - Hardcoded client paths such as `.claude/`, `.cursor/`, `.codex/`,
   `.agent/`, or `~/.gemini/`.
-- A Markdown link into `references/`, `scripts/`, or `assets/` whose target
-  is missing or resolves outside the skill directory, including via a symlink.
+- A local Markdown link whose target is missing or resolves outside the
+  skill directory, including via a symlink. `../` is allowed when its
+  resolved target stays inside the package.
 
 Warnings:
 
@@ -59,6 +63,16 @@ Warnings:
   command, such as `run /skill-name` or `use $skill-name`.
 
 Body checks scan prose and inline code, skipping fenced examples. Link checks
-cover common inline Markdown links and reference definitions on one line.
+cover common inline Markdown links and reference definitions on one line in
+`SKILL.md` and Markdown files in `references/`.
+
+## Sources in reference files
+
+When a reference file has a `## References` section, it must contain a
+source link. Direct Markdown links and angle-bracket HTTPS or HTTP links count;
+images, links in fenced examples, and bare URLs do not. The validator does
+not infer whether a file needs citations, verify remote URLs, or judge whether
+a source supports a claim. Review sourced material against its originals.
+
 These are portability checks, not a full Markdown parser, a security scan, or
 proof of runtime compatibility. See the [compatibility matrix](skills-compatibility.md).
