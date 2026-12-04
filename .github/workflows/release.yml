@@ -1,6 +1,10 @@
 name: Release
 
 on:
+  workflow_run:
+    workflows: [Build]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
     inputs:
       tag:
@@ -30,11 +34,19 @@ defaults:
 jobs:
   verify:
     name: Verify release inputs and assets
-    if: github.ref == 'refs/heads/main'
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+        (github.event.workflow_run.conclusion == 'success' &&
+         github.event.workflow_run.event == 'workflow_dispatch' &&
+         github.event.workflow_run.head_branch == 'main' &&
+         github.event.workflow_run.head_repository.full_name == github.repository &&
+         startsWith(github.event.workflow_run.display_title, 'Build release ')))
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     outputs:
       commit: ${{ steps.release_files.outputs.commit }}
+      tag: ${{ steps.release_files.outputs.tag }}
     permissions:
       actions: read
       contents: read
@@ -51,7 +63,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ inputs.tag }}
-          BUILD_RUN: ${{ inputs.build_run }}
+          BUILD_RUN: ${{ inputs.build_run || github.event.workflow_run.id }}
         run: bun cli/distribution/verify-release.mjs
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -62,7 +74,7 @@ jobs:
 
   draft:
     name: Create GitHub Release draft
-    if: inputs.create_draft
+    if: github.event_name == 'workflow_run' || inputs.create_draft
     needs: verify
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -80,7 +92,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          RELEASE_TAG: ${{ inputs.tag }}
+          RELEASE_TAG: ${{ needs.verify.outputs.tag }}
           VERIFIED_COMMIT: ${{ needs.verify.outputs.commit }}
         run: |
           test -n "$VERIFIED_COMMIT"
@@ -99,7 +111,7 @@ jobs:
     timeout-minutes: 10
     environment:
       name: github-release
-      url: ${{ format('{0}/{1}/releases/tag/{2}', github.server_url, github.repository, inputs.tag) }}
+      url: ${{ format('{0}/{1}/releases/tag/{2}', github.server_url, github.repository, needs.verify.outputs.tag) }}
     permissions:
       actions: read
       contents: write
@@ -112,7 +124,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          RELEASE_TAG: ${{ inputs.tag }}
+          RELEASE_TAG: ${{ needs.verify.outputs.tag }}
           VERIFIED_COMMIT: ${{ needs.verify.outputs.commit }}
           RELEASE_ID: ${{ needs.draft.outputs.release_id }}
         run: |
