@@ -21,6 +21,21 @@ you run the local checks.
 Keep reusable changes here and project policy in the consuming repository.
 Submit changes for maintainer review; passing checks does not authorize merging.
 
+## Change and release workflow
+
+1. Open a PR against `main`. Include a Changeset for user-facing changes, such
+   as a new skill or CLI behavior. Internal-only changes and typo fixes do not
+   need a version bump.
+2. After the PR merges, Changesets opens or updates a version PR if changesets
+   are pending. Leave that PR open to defer release.
+3. Before merging the version PR, wait for its checks. If GitHub asks to run
+   checks on the bot PR, approve the workflows. That is not publish approval.
+4. Merging the version PR starts release preparation. A maintainer reviews and
+   approves the final publish job in the protected `github-release` environment.
+
+See [Releasing](docs/releasing.md) for the version, build, and recovery steps.
+Do not publish from a feature branch.
+
 ## Local Git checks
 
 Git normalizes tracked text to LF. To opt into the lightweight pre-commit
@@ -34,9 +49,6 @@ If you already use custom hooks, keep that setup and run
 `git diff --cached --check` yourself. CI runs regardless of local hooks.
 Docs-only changes such as README or user guides get a whitespace check
 without building the CLI. Changes to skill Markdown still run the full checks.
-
-For changes that affect users, follow the [release guide](docs/releasing.md)
-and include a Changeset. Do not publish from a feature branch.
 
 The [authoring CLI](docs/authoring-cli.md) provides one command to validate
 manifests and skills in a trusted checkout.

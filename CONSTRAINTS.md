@@ -15,3 +15,7 @@
    branch.
 6. **Human control.** A maintainer must authorize merges or releases. Review
    and validation results do not substitute for that authorization.
+7. **Release integrity.** Build and draft assets must match the exact tagged
+   `main` commit. Never move a release tag or bypass the required
+   `github-release` reviewer. Passing CI or merging a version PR does not
+   authorize publication. See [Releasing](docs/releasing.md).
