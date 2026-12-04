@@ -18,6 +18,8 @@ pub struct Cli {
 pub enum Action {
     /// Install a skill or a domain into the current project
     Install(InstallArgs),
+    /// Preview or apply an update for one installed skill
+    Update(UpdateArgs),
     /// Create a starter skill in a AddSkill checkout
     Init {
         #[command(subcommand)]
@@ -68,7 +70,7 @@ pub enum InitTarget {
 
 #[derive(Args)]
 #[command(
-    after_help = "Examples:\n  addskill install second-brain --client codex --rev COMMIT\n  addskill install domain knowledge --client claude --rev COMMIT"
+    after_help = "Examples:\n  addskill install second-brain --client codex --tag v0.1.0\n  addskill install domain knowledge --client claude --tag v0.1.0"
 )]
 pub struct InstallArgs {
     /// Name of a single skill
@@ -79,12 +81,36 @@ pub struct InstallArgs {
     /// Client whose project skill folder receives the files
     #[arg(long, global = true, value_enum)]
     pub client: Option<Client>,
-    /// Full Git commit SHA to install; no moving branches or tags
-    #[arg(long, global = true, value_name = "COMMIT")]
+    /// Full Git commit SHA to install instead of a release tag
+    #[arg(long, global = true, value_name = "COMMIT", conflicts_with = "tag")]
     pub rev: Option<String>,
+    /// Stable release tag (vX.Y.Z); records the resolved commit
+    #[arg(long, global = true, value_name = "VERSION")]
+    pub tag: Option<String>,
     /// Read from a local Git repository instead of the public AddSkill source
     #[arg(long, global = true, value_name = "PATH", value_hint = clap::ValueHint::DirPath)]
     pub source: Option<PathBuf>,
+}
+
+#[derive(Args)]
+pub struct UpdateArgs {
+    /// Name of an installed skill
+    pub skill: String,
+    /// Client whose project skill folder contains the files
+    #[arg(long, value_enum)]
+    pub client: Client,
+    /// Stable release tag to update to (vX.Y.Z)
+    #[arg(long, value_name = "VERSION")]
+    pub tag: String,
+    /// Previous release tag for a legacy install without a saved pin
+    #[arg(long, value_name = "VERSION")]
+    pub from_tag: Option<String>,
+    /// Same local Git repository used to install the skill, if applicable
+    #[arg(long, value_hint = clap::ValueHint::DirPath)]
+    pub source: Option<PathBuf>,
+    /// Apply the update; without this flag, only preview the changes
+    #[arg(long)]
+    pub apply: bool,
 }
 
 #[derive(Subcommand)]

@@ -32,6 +32,20 @@ result shows the client, installed paths, and pinned commit. An existing
 skill directory is not overwritten. See the [marketplace guide](marketplace.md)
 for domains, first-time setup, and upgrades.
 
+## Install by tag or update a skill
+
+These commands are not in the v0.1.0 binary. Use a build with
+`addskill update --help`, and replace `vX.Y.Z` with a reviewed release tag:
+
+```sh
+addskill install second-brain --client codex --tag v0.1.0
+addskill update second-brain --client codex --tag vX.Y.Z
+addskill update second-brain --client codex --tag vX.Y.Z --apply
+```
+
+See [Update one skill](marketplace.md#update-one-skill) for legacy installs,
+local changes, and local repositories.
+
 ## Maintain AddSkill
 
 Run from a trusted AddSkill checkout with authoring dependencies installed.

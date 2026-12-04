@@ -19,30 +19,47 @@ Pick one domain or one skill:
 
 ## Install
 
-First [install the CLI](../README.md#get-started). From your project's root,
-use the full SHA of a reviewed AddSkill commit. Install needs Git; the
-project does not need a AddSkill checkout.
+[Install the CLI](install.md) and run it from your project root. Git is
+required; an AddSkill checkout is not. If `addskill install --help` lists
+`--tag`, install from a reviewed release tag:
 
 ```sh
-rev=YOUR_REVIEWED_COMMIT_SHA
-addskill install second-brain --client codex --rev "$rev"
-addskill install domain engineering --client claude --rev "$rev"
+addskill install second-brain --client codex --tag v0.1.0
+addskill install domain engineering --client claude --tag v0.1.0
 ```
 
-The CLI fetches only the pinned revision from the public AddSkill source.
-See [client targets](clients.md) for the project paths and shared folders.
-The whole skill directory travels together. The installer does not execute
-bundled scripts or require Bun.
+The CLI resolves the tag to a commit and writes it to `.addskill.json` inside
+each installed skill. Branch names and prerelease tags are not accepted.
+Use `--rev <full-commit-sha>` instead for an exact commit, or if you have the
+v0.1.0 binary, which does not have `--tag` or `update`.
 
-A domain installs its skills as individual packages. The CLI does not
-register a native marketplace or install hooks or agents. Remote team
-marketplaces are not supported yet.
-For a local smoke test, pass `--source /path/to/addskill` and a full commit
-SHA from that repository; working tree edits are not installed.
+See [client targets](clients.md) for project paths and shared folders.
+AddSkill does not execute bundled scripts, overwrite an installed skill
+during install, or require Bun. A domain installs individual skill packages;
+it does not register a client marketplace or install hooks or agents.
+For a local Git repository, pass `--source /path/to/addskill`; working tree
+edits are not installed.
 
-## Upgrade
+## Update one skill
 
-The CLI refuses to replace any existing skill directory. Review the old
-and new revisions, then move the affected skill directories out of the
-client's skill search path and run install again with the new SHA. The
-same rule applies to files you have edited locally.
+If `addskill update --help` is available, replace `vX.Y.Z` with your target
+release tag. Run once to preview and repeat with `--apply` after reviewing:
+
+```sh
+addskill update second-brain --client codex --tag vX.Y.Z
+addskill update second-brain --client codex --tag vX.Y.Z --apply
+```
+
+The preview shows the old and new commits and which files change. Updates
+are never automatic and refuse to replace local edits, extra files, missing
+files, or symlinks. To update a domain's skills, update each skill separately.
+For a managed local install, pass the original `--source` again.
+
+For an older install without a saved pin, add `--from-tag v0.1.0` if that
+tag matches the version you installed. AddSkill checks the existing files
+before adopting them. If you do not know the previous tag, move the old
+skill outside the client's skill directory before reinstalling, and keep
+your original files.
+
+This updates the skill, not the binary. See [Install AddSkill](install.md)
+for the binary.
