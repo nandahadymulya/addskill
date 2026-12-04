@@ -1,7 +1,6 @@
 # Skill Anatomy
 
-A skill gives an agent a repeatable way to do a task. It says when to start,
-what to do, and what evidence shows the task is complete.
+A skill packages the steps and checks for a specific task.
 
 ## Directory Layout
 
