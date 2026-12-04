@@ -50,7 +50,7 @@ case "$1:$2" in
 esac
 `, { mode: 0o755 });
 
-  const build = { path: ".github/workflows/build.yml", event: "workflow_dispatch", head_branch: "main", head_sha: commit, conclusion: "success" };
+  const build = { head_repository: { full_name: "owner/addskill" }, path: ".github/workflows/build.yml", event: "workflow_dispatch", head_branch: "main", head_sha: commit, conclusion: "success" };
   const release = { isDraft: false, isPrerelease: false, tagName: "v0.1.0" };
   const env = {
     ...process.env, PATH: `${join(cwd, "bin")}:${process.env.PATH}`,
@@ -68,22 +68,29 @@ esac
   result = verify([], { RELEASE_TAG: "v0.0.0" });
   assert.equal(result.status, 1);
   assert.match(result.stderr, /not v0.0.0/);
-  const automatic = {
-    ...build, display_title: "Build release v0.1.0",
-    head_repository: { full_name: "owner/addskill" },
-  };
-  for (const rejected of [
-    { ...automatic, head_repository: { full_name: "fork/addskill" } },
-    { ...automatic, event: "pull_request" },
-    { ...automatic, display_title: "Build" },
-    { ...automatic, conclusion: "failure" },
+  for (const invalid of [
+    { ...build, head_repository: { full_name: "fork/addskill" } },
+    { ...build, event: "pull_request" },
+    { ...build, conclusion: "failure" },
   ]) {
-    result = verify([], { GITHUB_EVENT_NAME: "workflow_run", MOCK_RUN: JSON.stringify(rejected) });
+    result = verify([], { MOCK_RUN: JSON.stringify(invalid) });
     assert.equal(result.status, 1);
   }
-  result = verify([], {
-    GITHUB_EVENT_NAME: "workflow_run", RELEASE_TAG: "", MOCK_RUN: JSON.stringify(automatic),
-  });
+
+  const automatic = { GITHUB_EVENT_NAME: "push", GITHUB_REF: "refs/heads/main", GITHUB_SHA: commit, BUILD_RUN: "" };
+  for (const invalid of [{ GITHUB_SHA: "another-commit" }, { GITHUB_REF: "refs/heads/feature" }, { BUILD_RUN: "123" }]) {
+    result = verify([], { ...automatic, ...invalid });
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /same-run artifacts/);
+  }
+  result = verify([], automatic);
+  assert.equal(result.status, 1, "automatic release needs the same-run artifact");
+  result = verify([]);
+  assert.equal(result.status, 0, result.stderr);
+  rmSync(join(cwd, "release-assets"), { recursive: true });
+  rmSync(join(cwd, "output"));
+  exec("mv", "stage", "staged-cli-distribution");
+  result = verify([], { ...automatic, MOCK_RUN: "not used" });
   assert.equal(result.status, 0, result.stderr);
   assert.equal(readFileSync(join(cwd, "output"), "utf8"), `commit=${commit}\ntag=v0.1.0\n`);
 

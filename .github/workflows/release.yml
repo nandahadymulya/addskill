@@ -1,10 +1,16 @@
 name: Release
 
 on:
-  workflow_run:
-    workflows: [Build]
-    types: [completed]
-    branches: [main]
+  workflow_call:
+    inputs:
+      tag:
+        description: Verified stable tag for the caller's commit
+        type: string
+        required: true
+      create_draft:
+        description: Create a draft and request approval to publish
+        default: false
+        type: boolean
   workflow_dispatch:
     inputs:
       tag:
@@ -36,12 +42,7 @@ jobs:
     name: Verify release inputs and assets
     if: >-
       github.ref == 'refs/heads/main' &&
-      (github.event_name == 'workflow_dispatch' ||
-        (github.event.workflow_run.conclusion == 'success' &&
-         github.event.workflow_run.event == 'workflow_dispatch' &&
-         github.event.workflow_run.head_branch == 'main' &&
-         github.event.workflow_run.head_repository.full_name == github.repository &&
-         startsWith(github.event.workflow_run.display_title, 'Build release ')))
+      (github.event_name == 'workflow_dispatch' || github.event_name == 'push')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     outputs:
@@ -58,12 +59,18 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: '1.4.5'
-      - name: Verify the tag and retrieve its build
+      - name: Retrieve the distributions staged in this run
+        if: github.event_name == 'push'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: staged-cli-distribution
+          path: staged-cli-distribution
+      - name: Verify the tag and build assets
         id: release_files
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ inputs.tag }}
-          BUILD_RUN: ${{ inputs.build_run || github.event.workflow_run.id }}
+          BUILD_RUN: ${{ inputs.build_run }}
         run: bun cli/distribution/verify-release.mjs
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -74,7 +81,7 @@ jobs:
 
   draft:
     name: Create GitHub Release draft
-    if: github.event_name == 'workflow_run' || inputs.create_draft
+    if: inputs.create_draft
     needs: verify
     runs-on: ubuntu-24.04
     timeout-minutes: 10
