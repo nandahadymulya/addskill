@@ -1,3 +1,9 @@
 node_modules/
 .DS_Store
 /cli/target/
+/dist/
+/binaries/
+/.env
+/.env.local
+/docs/specs/
+/docs/tasks/
