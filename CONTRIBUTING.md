@@ -24,15 +24,19 @@ Submit changes for maintainer review; passing checks does not authorize merging.
 ## Change and release workflow
 
 Name contributor branches `<type>/<topic>` and separate words in the topic
-with hyphens. Use a type that matches the change, such as `docs/latest-install`,
-`feat/team-skill-manifests`, `fix/release-workflow-chain`, `ci/release-approval`,
-or `chore/pre-release-cleanup`.
+with hyphens. Use `feat/`, `fix/`, `hotfix/`, or `chore/`, such as
+`feat/team-skill-manifests`, `fix/release-workflow-chain`,
+`hotfix/installer-checksum`, or `chore/pre-release-cleanup`. Docs, refactor,
+and CI work use `chore/` on the branch. The commit type can still be `docs:`,
+`refactor:`, or `ci:`. See [Branching](docs/branching.md) for the base branch,
+the merge target, and when to use `hotfix/`.
 
-1. Open a PR against `main`. Include a Changeset for user-facing changes, such
-   as a new skill or CLI behavior. Internal-only changes and typo fixes do not
+1. Open a PR against the branch you started from. For work on the active line,
+   that branch is `main`. Include a Changeset for user-facing changes, such as
+   a new skill or CLI behavior. Internal-only changes and typo fixes do not
    need a version bump.
-2. After the PR merges, Changesets opens or updates a version PR if changesets
-   are pending. Leave that PR open to defer release.
+2. On `main`, after the PR merges, Changesets opens or updates a version PR if
+   changesets are pending. Leave that PR open to defer release.
 3. Before merging the version PR, wait for its checks. If GitHub asks to run
    checks on the bot PR, approve the workflows. That is not publish approval.
 4. Merging the version PR starts release preparation. A maintainer reviews and
