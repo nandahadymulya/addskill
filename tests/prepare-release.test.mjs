@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { dispatchBuild, nextTag, tagRelease, verifyReleasePR } from "../cli/distribution/prepare-release.mjs";
+import { nextTag, tagRelease, verifyReleasePR } from "../cli/distribution/prepare-release.mjs";
 
 const repo = "example/addskill";
 const sha = "a".repeat(40);
@@ -39,7 +39,7 @@ test("only the matching merged internal release PR is accepted", () => {
   expect(() => verifyReleasePR({ tag, sha, repo, pulls: [pr, pr] })).toThrow();
 });
 
-function fakeGitHub({ main = sha, target = null, runs = [] } = {}) {
+function fakeGitHub({ main = sha, target = null } = {}) {
   const writes = [];
   const api = async (path, { method = "GET", body } = {}) => {
     if (method === "POST") {
@@ -50,9 +50,6 @@ function fakeGitHub({ main = sha, target = null, runs = [] } = {}) {
     if (path === "git/ref/heads/main") return { object: { sha: main } };
     if (path === `git/ref/tags/${tag}`) return target ? { object: { sha: target } } : null;
     if (path === `commits/${tag}`) return { sha: target };
-    if (path === `actions/workflows/build.yml/runs?branch=main&event=workflow_dispatch&head_sha=${sha}`) {
-      return { workflow_runs: runs };
-    }
     throw new Error(`Unexpected request: ${method} ${path}`);
   };
   return { api, writes };
@@ -69,31 +66,4 @@ test("rerunning tag creation reuses the matching tag without moving it", async (
   const moved = fakeGitHub({ main: other });
   await expect(tagRelease(moved.api, release)).rejects.toThrow("main moved");
   expect(moved.writes).toEqual([]);
-});
-
-test("dispatch checks the tag and reuses only the exact existing build", async () => {
-  const { api, writes } = fakeGitHub({ target: sha });
-  expect(await dispatchBuild(api, release)).toBeNull();
-  expect(writes).toEqual([["actions/workflows/build.yml/dispatches", { ref: "main", inputs: { expected_sha: sha, release_tag: tag } }]]);
-  const existing = fakeGitHub({ target: sha, runs: [{
-    path: ".github/workflows/build.yml", head_branch: "main",
-    event: "workflow_dispatch", head_sha: sha, display_title: `Build release ${tag}`, html_url: "https://github.com/example/addskill/actions/runs/1",
-  }] });
-  expect(await dispatchBuild(existing.api, release)).toEndWith("/actions/runs/1");
-  expect(existing.writes).toEqual([]);
-  for (const bad of [fakeGitHub({ target: other }), fakeGitHub({ main: other, target: sha })]) {
-    await expect(dispatchBuild(bad.api, release)).rejects.toThrow();
-    expect(bad.writes).toEqual([]);
-  }
-});
-
-test("unlabelled or other-version Builds cannot block the release build", async () => {
-  for (const display_title of ["Build", "Build release v0.2.0"]) {
-    const fixture = fakeGitHub({ target: sha, runs: [{
-      path: ".github/workflows/build.yml", head_branch: "main",
-      event: "workflow_dispatch", head_sha: sha, display_title,
-    }] });
-    expect(await dispatchBuild(fixture.api, release)).toBeNull();
-    expect(fixture.writes).toHaveLength(1);
-  }
 });

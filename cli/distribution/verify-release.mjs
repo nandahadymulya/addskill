@@ -32,22 +32,10 @@ function copy(source, dest) {
 
 function verify(tmp) {
   const [mode, extra] = process.argv.slice(2);
-  const { GITHUB_REPOSITORY: repository, BUILD_RUN: runId, GITHUB_EVENT_NAME: event } = process.env;
-  let tag = process.env.RELEASE_TAG;
-  let run;
+  const { GITHUB_REPOSITORY: repository, BUILD_RUN: runId, GITHUB_EVENT_NAME: event,
+    GITHUB_REF: ref, GITHUB_SHA: sha, RELEASE_TAG: tag } = process.env;
   if (extra || (mode && mode !== "--npm")) throw new Error("Use no arguments or --npm.");
   if (!repository) throw new Error("GITHUB_REPOSITORY is required.");
-  if (!mode) {
-    if (!/^[1-9]\d*$/.test(runId ?? "")) throw new Error("Enter a successful numeric Build workflow run ID.");
-    run = JSON.parse(command("gh", "api", `repos/${repository}/actions/runs/${runId}`));
-    if (event === "workflow_run") {
-      const prefix = "Build release ";
-      if (run.head_repository?.full_name !== repository || !run.display_title?.startsWith(prefix)) {
-        throw new Error("Automatic Release requires a Build for this repository and release.");
-      }
-      tag = run.display_title.slice(prefix.length);
-    }
-  }
   if (!tagPattern.test(tag ?? "") || tag === "v0.0.0") throw new Error("Use an existing stable vX.Y.Z release tag, not v0.0.0.");
   const version = tag.slice(1);
   const commit = command("git", "rev-parse", `refs/tags/${tag}^{commit}`);
@@ -75,25 +63,38 @@ function verify(tmp) {
     return;
   }
 
-  if (run.path !== ".github/workflows/build.yml" || run.event !== "workflow_dispatch" ||
-      run.head_branch !== "main" || run.head_sha !== commit || run.conclusion !== "success") {
-    throw new Error("Use a successful dispatched Build run on main for this exact tag commit.");
+  let stage = tmp;
+  if (event === "push") {
+    if (ref !== "refs/heads/main" || sha !== commit || runId) {
+      throw new Error("Automatic Release requires the tagged main commit and its same-run artifacts.");
+    }
+    stage = "staged-cli-distribution";
+  } else {
+    if (event !== "workflow_dispatch" || !/^[1-9]\d*$/.test(runId ?? "")) {
+      throw new Error("Enter a successful numeric Build workflow run ID for manual recovery.");
+    }
+    const run = JSON.parse(command("gh", "api", `repos/${repository}/actions/runs/${runId}`));
+    if (run.path !== ".github/workflows/build.yml" || run.event !== "workflow_dispatch" ||
+        run.head_repository?.full_name !== repository || run.head_branch !== "main" ||
+        run.head_sha !== commit || run.conclusion !== "success") {
+      throw new Error("Use a successful dispatched Build run on main for this exact tag commit.");
+    }
+    command("gh", "run", "download", runId, "--repo", repository, "--dir", tmp, "--name", "staged-cli-distribution");
   }
-  command("gh", "run", "download", runId, "--repo", repository, "--dir", tmp, "--name", "staged-cli-distribution");
   const files = [
-    ...[...binaries, "install.sh", "install.ps1"].map((name) => [name, join(tmp, "release", name)]),
-    ["addskill.rb", join(tmp, "Formula", "addskill.rb")],
-    [tarball, join(tmp, "packages", tarball)],
+    ...[...binaries, "install.sh", "install.ps1"].map((name) => [name, join(stage, "release", name)]),
+    ["addskill.rb", join(stage, "Formula", "addskill.rb")],
+    [tarball, join(stage, "packages", tarball)],
   ];
-  checkNpm(join(tmp, "packages", tarball), version);
-  if (!readFileSync(join(tmp, "Formula/addskill.rb"), "utf8").includes(`version "${version}"`)) {
+  checkNpm(join(stage, "packages", tarball), version);
+  if (!readFileSync(join(stage, "Formula/addskill.rb"), "utf8").includes(`version "${version}"`)) {
     throw new Error("Homebrew formula version does not match the release.");
   }
   mkdirSync("release-assets");
   for (const [name, local] of files) copy(local, join("release-assets", name));
   writeFileSync("release-assets/SHA256SUMS", files.map(([name]) => `${sha256(join("release-assets", name))}  ${name}\n`).join(""));
   if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `commit=${commit}\ntag=${tag}\n`);
-  console.log(`Verified ${tag} assets from Build run ${runId}.`);
+  console.log(`Verified ${tag} assets from ${runId ? `Build run ${runId}` : "the same workflow run"}.`);
 }
 
 const temp = mkdtempSync(join(tmpdir(), "addskill-release-"));

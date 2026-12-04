@@ -2,14 +2,20 @@ name: Build
 run-name: ${{ inputs.release_tag != '' && format('Build release {0}', inputs.release_tag) || 'Build' }}
 
 on:
+  workflow_call:
+    inputs:
+      expected_sha:
+        description: Exact tagged commit to build in the Tag run
+        type: string
+        required: true
   workflow_dispatch:
     inputs:
       expected_sha:
-        description: Commit expected by the automatic release tag workflow
+        description: Exact tagged commit expected for manual recovery
         type: string
         required: false
       release_tag:
-        description: Release tag requested by the Tag workflow
+        description: Release tag for a manual recovery build
         type: string
         required: false
   pull_request:
