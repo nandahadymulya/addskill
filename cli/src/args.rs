@@ -7,11 +7,15 @@ use std::path::PathBuf;
     name = "addskill",
     about = "Install and validate portable agent skills",
     version,
-    arg_required_else_help = true
+    arg_required_else_help = true,
+    args_conflicts_with_subcommands = true
 )]
 pub struct Cli {
+    /// GitHub manifest link or local JSON file; opens the client picker
+    #[arg(value_name = "LINK", value_parser = interactive_link)]
+    pub link: Option<String>,
     #[command(subcommand)]
-    pub command: Action,
+    pub command: Option<Action>,
 }
 
 #[derive(Subcommand)]
@@ -29,12 +33,31 @@ pub enum Action {
     Validate,
     /// Install declared dependencies into the current project's skill folder
     Sync(SyncArgs),
+    /// Preview and install a manifest for a specific client
+    To {
+        #[arg(value_enum)]
+        client: Client,
+        #[arg(value_name = "LINK", value_parser = interactive_link)]
+        link: String,
+    },
     /// Print shell completion source to stdout
     Completion {
         /// Shell to generate completions for
         #[arg(value_enum)]
         shell: Shell,
     },
+}
+
+fn interactive_link(value: &str) -> std::result::Result<String, String> {
+    if value.starts_with("https://github.com/")
+        || (!value.contains("://") && value.ends_with(".json"))
+    {
+        Ok(value.to_owned())
+    } else {
+        Err(format!(
+            "Expected a GitHub manifest URL or local .json file, not {value:?}."
+        ))
+    }
 }
 
 #[derive(Args)]
@@ -130,6 +153,15 @@ pub enum Client {
 }
 
 impl Client {
+    pub const ALL: [Self; 6] = [
+        Self::Claude,
+        Self::Codex,
+        Self::Gemini,
+        Self::Cursor,
+        Self::Grok,
+        Self::Antigravity,
+    ];
+
     pub fn label(self) -> &'static str {
         match self {
             Self::Claude => "Claude Code",

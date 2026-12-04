@@ -2,6 +2,7 @@ mod args;
 mod install;
 mod sync;
 mod update;
+mod ux;
 
 use args::{Action, Cli, InitTarget};
 use clap::{CommandFactory, Parser};
@@ -146,6 +147,7 @@ fn execute(action: Action) -> Result<()> {
         Action::Install(args) => return install::Install::new(&args)?.run(&start),
         Action::Update(args) => return update::run(&start, &args),
         Action::Sync(args) => return sync::run(&start, &args),
+        Action::To { client, link } => return ux::run(&start, &link, Some(client)),
         _ => {}
     }
 
@@ -170,7 +172,11 @@ fn execute(action: Action) -> Result<()> {
             )?;
             run_validation(&root, "Skill", "bun", &["scripts/validate-skills.mjs"])?;
         }
-        Action::Completion { .. } | Action::Install(_) | Action::Update(_) | Action::Sync(_) => {
+        Action::Completion { .. }
+        | Action::Install(_)
+        | Action::Update(_)
+        | Action::Sync(_)
+        | Action::To { .. } => {
             unreachable!()
         }
     }
@@ -178,7 +184,15 @@ fn execute(action: Action) -> Result<()> {
 }
 
 fn main() -> ExitCode {
-    match execute(Cli::parse().command) {
+    let cli = Cli::parse();
+    let result = match (cli.command, cli.link) {
+        (Some(action), _) => execute(action),
+        (None, Some(link)) => env::current_dir()
+            .map_err(|e| e.to_string())
+            .and_then(|root| ux::run(&root, &link, None)),
+        (None, None) => unreachable!("clap requires a command or a link"),
+    };
+    match result {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
             eprintln!("addskill: {error}");

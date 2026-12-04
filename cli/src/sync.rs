@@ -5,7 +5,7 @@ use crate::install::{
 };
 use crate::{valid_slug, Result};
 use serde_json::{Map, Value};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::io::{ErrorKind, Read};
 use std::path::{Path, PathBuf};
@@ -185,11 +185,16 @@ struct Selected {
     upstream: String,
     version: String,
     commit: String,
+    exposed: bool,
     files: Files,
 }
 
-pub fn run(root: &Path, args: &SyncArgs) -> Result<()> {
-    let manifest: Value = serde_json::from_slice(&read_manifest(&args.manifest, root)?)
+fn select(
+    root: &Path,
+    input: &str,
+    local_source: Option<&Path>,
+) -> Result<BTreeMap<String, Selected>> {
+    let manifest: Value = serde_json::from_slice(&read_manifest(input, root)?)
         .map_err(|e| format!("Invalid team manifest: {e}"))?;
     if manifest["$schema"] != "../../schemas/v1/plugin.schema.json"
         || !manifest["name"]
@@ -238,7 +243,7 @@ pub fn run(root: &Path, args: &SyncArgs) -> Result<()> {
             return Err("expose must be true, false, or a nonempty alias map.".into());
         }
         let aliases = expose.and_then(Value::as_object);
-        let source = fetch_snapshot(root, args.source.as_deref(), &reference, &target, true)?;
+        let source = fetch_snapshot(root, local_source, &reference, &target, true)?;
         if let Some(aliases) = aliases {
             for (name, alias) in aliases {
                 if !source.skills.contains_key(name)
@@ -257,13 +262,6 @@ pub fn run(root: &Path, args: &SyncArgs) -> Result<()> {
             if selected.contains_key(&alias) {
                 return Err(format!("Conflicting skill name: {alias}."));
             }
-            adjust(
-                &mut files,
-                &upstream,
-                &alias,
-                matches!(args.client, Client::Claude),
-                exposed,
-            )?;
             for (path, notice) in &source.notices {
                 if files.insert(path.clone(), notice.clone()).is_some() {
                     return Err(format!(
@@ -282,62 +280,143 @@ pub fn run(root: &Path, args: &SyncArgs) -> Result<()> {
                     upstream,
                     version: version.into(),
                     commit: source.commit.clone(),
+                    exposed,
                     files,
                 },
             );
         }
     }
-    let client = root.join(args.client.directory());
-    let skills = client.join("skills");
-    ensure_existing_directory(&client)?;
-    ensure_existing_directory(&skills)?;
-    for name in selected.keys() {
-        require_absent(&skills.join(name))?;
+    Ok(selected)
+}
+
+struct Destination {
+    directory: &'static str,
+    skills: BTreeMap<String, Selected>,
+}
+
+pub(crate) struct Plan {
+    root: PathBuf,
+    destinations: Vec<Destination>,
+}
+
+impl Plan {
+    pub(crate) fn prepare(
+        root: &Path,
+        input: &str,
+        local_source: Option<&Path>,
+        clients: &[Client],
+    ) -> Result<Self> {
+        if clients.is_empty() {
+            return Err("Choose at least one client.".into());
+        }
+        let selected = select(root, input, local_source)?;
+        let mut directories = BTreeSet::new();
+        let mut destinations = Vec::new();
+        for client in clients {
+            let directory = client.directory();
+            if !directories.insert(directory) {
+                continue;
+            }
+            let mut skills = BTreeMap::new();
+            for (alias, item) in &selected {
+                let mut files = item.files.clone();
+                adjust(
+                    &mut files,
+                    &item.upstream,
+                    alias,
+                    matches!(client, Client::Claude),
+                    item.exposed,
+                )?;
+                skills.insert(
+                    alias.clone(),
+                    Selected {
+                        upstream: item.upstream.clone(),
+                        version: item.version.clone(),
+                        commit: item.commit.clone(),
+                        exposed: item.exposed,
+                        files,
+                    },
+                );
+            }
+            destinations.push(Destination { directory, skills });
+        }
+        let plan = Self {
+            root: root.to_owned(),
+            destinations,
+        };
+        plan.check()?;
+        Ok(plan)
     }
-    let mut created: Vec<PathBuf> = Vec::new();
-    if args.apply {
-        ensure_dir(&client)?;
-        ensure_dir(&skills)?;
-        for (name, item) in &selected {
-            let dest = skills.join(name);
-            let result = fs::create_dir(&dest)
-                .map_err(|e| format!("Cannot create {}: {e}", dest.display()))
-                .and_then(|()| {
-                    created.push(dest.clone());
-                    write_files(&dest, &item.files)
-                });
-            if let Err(error) = result {
-                let failed: Vec<_> = created
-                    .iter()
-                    .filter(|dir| fs::remove_dir_all(dir).is_err())
-                    .collect();
-                return if failed.is_empty() {
-                    Err(error)
-                } else {
-                    Err(format!("{error} Could not clean up {failed:?}."))
-                };
+
+    fn check(&self) -> Result<()> {
+        for dest in &self.destinations {
+            let client = self.root.join(dest.directory);
+            let skills = client.join("skills");
+            ensure_existing_directory(&client)?;
+            ensure_existing_directory(&skills)?;
+            for name in dest.skills.keys() {
+                require_absent(&skills.join(name))?;
+            }
+        }
+        Ok(())
+    }
+
+    pub(crate) fn apply(&self) -> Result<()> {
+        self.check()?;
+        let mut created = Vec::new();
+        let result = (|| {
+            for dest in &self.destinations {
+                let client = self.root.join(dest.directory);
+                let skills = client.join("skills");
+                ensure_dir(&client)?;
+                ensure_dir(&skills)?;
+                for (name, item) in &dest.skills {
+                    let path = skills.join(name);
+                    fs::create_dir(&path)
+                        .map_err(|e| format!("Cannot create {}: {e}", path.display()))?;
+                    created.push(path.clone());
+                    write_files(&path, &item.files)?;
+                }
+            }
+            Ok(())
+        })();
+        if let Err(error) = result {
+            let failed: Vec<_> = created
+                .iter()
+                .filter(|dir| fs::remove_dir_all(dir).is_err())
+                .collect();
+            return if failed.is_empty() {
+                Err(error)
+            } else {
+                Err(format!("{error} Could not clean up {failed:?}."))
+            };
+        }
+        Ok(())
+    }
+
+    pub(crate) fn print(&self, verb: &str) {
+        for dest in &self.destinations {
+            for (alias, item) in &dest.skills {
+                let path = Path::new(dest.directory).join("skills").join(alias);
+                println!(
+                    "{verb} {} {} → {} ({})",
+                    item.upstream,
+                    item.version,
+                    path.display(),
+                    item.commit
+                );
             }
         }
     }
+}
 
-    let verb = if args.apply {
-        "Installed"
+pub fn run(root: &Path, args: &SyncArgs) -> Result<()> {
+    let plan = Plan::prepare(root, &args.manifest, args.source.as_deref(), &[args.client])?;
+    if args.apply {
+        plan.apply()?;
+        plan.print("Installed");
     } else {
-        "Would install"
-    };
-    for (alias, item) in selected {
-        let path = Path::new(args.client.directory())
-            .join("skills")
-            .join(alias);
-        println!(
-            "{verb} {} {} → {} ({})",
-            item.upstream,
-            item.version,
-            path.display(),
-            item.commit
-        );
-    }
-    if !args.apply {
+        plan.print("Would install");
         println!("Preview only. Add --apply to write files.");
     }
     Ok(())

@@ -28,7 +28,26 @@ user-invocable in Claude Code. With `false` or omitted, Claude Code hides
 those imported skills from the user menu. Other clients do not get that
 Claude-specific flag.
 
-## Preview and install
+## Install interactively
+
+From the project that will use the skills, give AddSkill a link to the
+manifest file. Use an authenticated GitHub CLI for private links.
+
+```sh
+addskill '<GitHub plugin.json URL>'
+addskill to claude '<GitHub plugin.json URL>'
+```
+
+The first form opens a client picker. Use the arrow keys to move, Space to
+select one or more clients, and Enter to see the preview. The second form
+skips the picker. Both ask **Yes / No** before writing; **No** is the
+default. Press `y` to accept or Esc to cancel. When selected clients share
+one skill directory, AddSkill installs there only once.
+
+Use a build whose help lists the `LINK` argument. These forms are not in
+v0.1.0 and require an interactive terminal.
+
+## Use in automation
 
 Run from the project that will use the skills. For a private GitHub link,
 first sign in with GitHub CLI. Use a link to the manifest file, not to the
