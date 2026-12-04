@@ -27,12 +27,30 @@ pub enum Action {
     },
     /// Validate manifests and SKILL.md files in a AddSkill checkout
     Validate,
+    /// Install declared dependencies into the current project's skill folder
+    Sync(SyncArgs),
     /// Print shell completion source to stdout
     Completion {
         /// Shell to generate completions for
         #[arg(value_enum)]
         shell: Shell,
     },
+}
+
+#[derive(Args)]
+pub struct SyncArgs {
+    /// Local AddSkill manifest or GitHub file URL (private URLs use gh authentication)
+    #[arg(long)]
+    pub manifest: String,
+    /// Client whose project skill directory receives the dependencies
+    #[arg(long, value_enum)]
+    pub client: Client,
+    /// Optional local Git repository instead of the public AddSkill catalog
+    #[arg(long, value_hint = clap::ValueHint::DirPath)]
+    pub source: Option<PathBuf>,
+    /// Write the selected skills; otherwise only preview
+    #[arg(long)]
+    pub apply: bool,
 }
 
 #[derive(Subcommand)]

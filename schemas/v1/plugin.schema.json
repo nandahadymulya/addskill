@@ -32,9 +32,48 @@
     },
     "license": {
       "$ref": "#/$defs/text"
+    },
+    "dependencies": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/dependency" }
     }
   },
   "$defs": {
+    "skillSlug": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+      "maxLength": 64
+    },
+    "dependency": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["marketplace", "version"],
+      "oneOf": [
+        { "properties": { "skill": true }, "required": ["skill"] },
+        { "properties": { "domain": true }, "required": ["domain"] }
+      ],
+      "properties": {
+        "marketplace": { "$ref": "#/$defs/skillSlug" },
+        "skill": { "$ref": "#/$defs/skillSlug" },
+        "domain": { "$ref": "#/$defs/skillSlug" },
+        "version": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+        },
+        "expose": {
+          "default": false,
+          "oneOf": [
+            { "type": "boolean" },
+            {
+              "type": "object",
+              "minProperties": 1,
+              "propertyNames": { "$ref": "#/$defs/skillSlug" },
+              "additionalProperties": { "$ref": "#/$defs/skillSlug" }
+            }
+          ]
+        }
+      }
+    },
     "text": {
       "type": "string",
       "pattern": "\\S"

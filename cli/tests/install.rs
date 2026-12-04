@@ -48,7 +48,11 @@ fn fixture() -> (tempfile::TempDir, tempfile::TempDir, String) {
     ] {
         let base = p.join("plugins").join(domain).join("skills").join(skill);
         fs::create_dir_all(base.join("references")).unwrap();
-        fs::write(base.join("SKILL.md"), format!("# {skill}\n")).unwrap();
+        fs::write(
+            base.join("SKILL.md"),
+            format!("---\nname: {skill}\ndescription: Fixture.\n---\n\n# {skill}\n"),
+        )
+        .unwrap();
         fs::write(base.join("references/format.md"), "Pinned content\n").unwrap();
     }
     git(p, &["add", "."]);
@@ -368,7 +372,7 @@ fn resolves_stable_tags_and_previews_then_applies_updates() {
     assert_eq!(fs::read_to_string(&pin).unwrap(), before);
     assert_eq!(
         fs::read_to_string(installed.join("SKILL.md")).unwrap(),
-        "# one\n"
+        "---\nname: one\ndescription: Fixture.\n---\n\n# one\n"
     );
     let apply = [&update[..], &["--apply"]].concat();
     assert!(ok(cli(project.path(), repo.path(), &apply)).contains("Updated one"));
@@ -398,7 +402,11 @@ fn refuses_to_overwrite_local_edits_or_untracked_files() {
         assert!(!result.status.success());
         assert!(String::from_utf8_lossy(&result.stderr).contains("Local changes"));
         assert_eq!(fs::read_to_string(path).unwrap(), "Keep this");
-        fs::write(skill.join("SKILL.md"), "# one\n").unwrap();
+        fs::write(
+            skill.join("SKILL.md"),
+            "---\nname: one\ndescription: Fixture.\n---\n\n# one\n",
+        )
+        .unwrap();
     }
 }
 
@@ -456,4 +464,78 @@ fn refuses_non_release_refs_and_accepts_only_one_install_selector() {
     .status
     .success());
     assert!(!project.path().join(".agents").exists());
+}
+
+fn write_manifest(project: &Path, dependencies: serde_json::Value) {
+    let manifest = serde_json::json!({
+        "$schema": "../../schemas/v1/plugin.schema.json",
+        "name": "team-brain",
+        "version": "0.1.0",
+        "description": "Fixture",
+        "author": { "name": "Fixture" },
+        "license": "MIT",
+        "dependencies": dependencies,
+    });
+    fs::write(project.join("plugin.json"), manifest.to_string()).unwrap();
+}
+
+fn sync_fixture(project: &Path, source: &Path, client: &str, apply: bool) -> Output {
+    let mut args = vec!["sync", "--client", client, "--manifest", "plugin.json"];
+    if apply {
+        args.push("--apply");
+    }
+    cli(project, source, &args)
+}
+
+#[test]
+fn manifest_sync_previews_and_installs_only_the_selected_skill() {
+    let (repo, project, _) = fixture();
+    git(repo.path(), &["tag", "v0.1.0"]);
+    write_manifest(
+        project.path(),
+        serde_json::json!([{
+            "marketplace": "addskill", "version": "0.1.0", "skill": "one",
+            "expose": { "one": "team-brain" },
+        }]),
+    );
+    let preview = ok(sync_fixture(project.path(), repo.path(), "claude", false));
+    assert!(preview.contains("Would install one 0.1.0"));
+    assert!(!project.path().join(".claude").exists());
+    ok(sync_fixture(project.path(), repo.path(), "claude", true));
+    let skills = project.path().join(".claude/skills");
+    assert_eq!(fs::read_dir(&skills).unwrap().count(), 1);
+    let text = fs::read_to_string(skills.join("team-brain/SKILL.md")).unwrap();
+    assert!(text.contains("name: team-brain\n"));
+    assert!(text.contains("user-invocable: true\n"));
+    assert!(skills.join("team-brain/references/format.md").is_file());
+    assert!(!sync_fixture(project.path(), repo.path(), "claude", true)
+        .status
+        .success());
+}
+
+#[test]
+fn manifest_sync_selects_a_domain_and_rejects_invalid_dependencies_before_writing() {
+    let (repo, project, _) = fixture();
+    git(repo.path(), &["tag", "v0.1.0"]);
+    let dep =
+        serde_json::json!({"marketplace": "addskill", "version": "0.1.0", "domain": "knowledge"});
+    for bad in [
+        serde_json::json!([{"marketplace": "addskill", "version": "0.1.0", "domain": "knowledge", "skill": "one"}]),
+        serde_json::json!([{"marketplace": "addskill", "version": "^0.1.0", "domain": "knowledge"}]),
+        serde_json::json!([{"marketplace": "addskill", "version": "0.1.0", "skill": "one", "expose": {"two": "wrong"}}]),
+        serde_json::json!([dep.clone(), dep.clone()]),
+    ] {
+        write_manifest(project.path(), bad);
+        assert!(!sync_fixture(project.path(), repo.path(), "codex", true)
+            .status
+            .success());
+        assert!(!project.path().join(".agents").exists());
+    }
+    write_manifest(project.path(), serde_json::json!([dep]));
+    ok(sync_fixture(project.path(), repo.path(), "codex", true));
+    let skills = project.path().join(".agents/skills");
+    assert_eq!(fs::read_dir(&skills).unwrap().count(), 2);
+    assert!(!fs::read_to_string(skills.join("one/SKILL.md"))
+        .unwrap()
+        .contains("user-invocable"));
 }

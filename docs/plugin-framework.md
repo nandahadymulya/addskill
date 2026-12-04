@@ -27,6 +27,13 @@ license, and version alignment. It
 does not fetch schemas from the network. These files do not change the
 [Agent Skills format](skills-spec.md) for `SKILL.md` or the installer.
 
+## Reuse skills in another marketplace
+
+A domain's `plugin.json` can select another marketplace's skill or domain
+through `dependencies`. See [Install from a team manifest](team-skills.md)
+for exact versions and command names. The canonical manifest is not a
+native client marketplace manifest.
+
 ## Add a skill or domain
 
 1. Extend the closest domain when its users would reasonably install both

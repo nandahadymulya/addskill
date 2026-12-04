@@ -27,6 +27,18 @@ function checkShape(validate, path, value) {
   throw new Error(`${path}: ${problems.join("; ")}`);
 }
 
+export function readMarketplaceManifest(path) {
+  const manifest = readJson(path);
+  checkShape(validateMarketplace, path, manifest);
+  return manifest;
+}
+
+export function readPluginManifest(path) {
+  const manifest = readJson(path);
+  checkShape(validatePlugin, path, manifest);
+  return manifest;
+}
+
 function directories(path) {
   const entries = readdirSync(path, { withFileTypes: true });
   for (const entry of entries) {
@@ -46,8 +58,7 @@ export function checkMarketplace(root, mode = "check") {
   const updates = new Map();
   const skillNames = new Set();
   const domains = directories(join(root, "plugins"));
-  const catalog = read("marketplace.json");
-  checkShape(validateMarketplace, "marketplace.json", catalog);
+  const catalog = readMarketplaceManifest(join(root, "marketplace.json"));
   if (catalog.name !== pkg.name) {
     throw new Error("marketplace.json: name must match the root package name.");
   }
@@ -63,8 +74,7 @@ export function checkMarketplace(root, mode = "check") {
         !lstatSync(join(root, manifest)).isFile()) {
       throw new Error(`Invalid plugin package: ${path}`);
     }
-    const plugin = read(manifest);
-    checkShape(validatePlugin, manifest, plugin);
+    const plugin = readPluginManifest(join(root, manifest));
     const pluginId = `${catalog.name}-${domain}`;
     if (plugin.name !== pluginId) {
       throw new Error(`${manifest}: name must be ${pluginId}.`);

@@ -1,5 +1,6 @@
 mod args;
 mod install;
+mod sync;
 mod update;
 
 use args::{Action, Cli, InitTarget};
@@ -144,6 +145,7 @@ fn execute(action: Action) -> Result<()> {
     match action {
         Action::Install(args) => return install::Install::new(&args)?.run(&start),
         Action::Update(args) => return update::run(&start, &args),
+        Action::Sync(args) => return sync::run(&start, &args),
         _ => {}
     }
 
@@ -168,7 +170,9 @@ fn execute(action: Action) -> Result<()> {
             )?;
             run_validation(&root, "Skill", "bun", &["scripts/validate-skills.mjs"])?;
         }
-        Action::Completion { .. } | Action::Install(_) | Action::Update(_) => unreachable!(),
+        Action::Completion { .. } | Action::Install(_) | Action::Update(_) | Action::Sync(_) => {
+            unreachable!()
+        }
     }
     Ok(())
 }
