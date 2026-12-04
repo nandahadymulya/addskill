@@ -28,20 +28,30 @@ user-invocable in Claude Code. With `false` or omitted, Claude Code hides
 those imported skills from the user menu. Other clients do not get that
 Claude-specific flag.
 
-From the consuming project, using a tested AddSkill authoring build:
+## Preview and install
+
+Run from the project that will use the skills. For a private GitHub link,
+first sign in with GitHub CLI. Use a link to the manifest file, not to the
+repository or to its README. Prefer a commit permalink for repeatable
+installs.
 
 ```sh
-addskill sync --client claude --manifest plugins/team/plugin.json \
-  --toolchain ../addskill-tools --catalog ../addskill-v0.1.0
+addskill sync --client claude --manifest '<GitHub plugin.json URL>'
 ```
 
-Review the preview, then repeat with `--apply`. AddSkill creates only
-the selected project-local skill directories. It does not install a
-marketplace, run bundled scripts, or overwrite an existing skill. Claude
-Code recognizes the installed `SKILL.md`, not the AddSkill manifest.
+Review the selected skills, then repeat with `--apply`. You can also pass a
+local manifest path. For testing a different local Git checkout of the
+AddSkill catalog, pass `--source <path>`.
 
-This authoring command needs Bun and a trusted AddSkill toolchain checkout
-with its dependencies installed. Supply each source as a reviewed local
-checkout with `--catalog`; the command does not fetch remote or private
-sources. The v0.1.0 binary does not include `sync`. A link-only bootstrap
-that fetches and runs these steps is not included.
+The binary fetches the published AddSkill tag named by the manifest and
+creates only the selected skill directories. It does not need a Bun
+installation, an AddSkill checkout, or a native client marketplace.
+Git is required; GitHub URL input also requires authenticated `gh`.
+It does not run bundled scripts or overwrite existing skills. Claude Code
+recognizes the installed `SKILL.md`, not the AddSkill manifest.
+
+This command is not in the v0.1.0 binary. GitHub URL input supports commit
+permalinks and simple branch or tag names. Dependencies must currently
+target the AddSkill marketplace. To use this command again with changed
+selections, move the old imported skills aside first; existing folders are
+never removed automatically.

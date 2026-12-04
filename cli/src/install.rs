@@ -10,7 +10,7 @@ use std::process::Command;
 const UPSTREAM: &str = "https://github.com/nandahadymulya/addskill.git";
 pub(crate) const PIN_FILE: &str = ".addskill.json";
 const MAX_FILE: usize = 8 * 1024 * 1024;
-const MAX_INSTALL: usize = 32 * 1024 * 1024;
+pub(crate) const MAX_INSTALL: usize = 32 * 1024 * 1024;
 
 pub(crate) enum Target<'a> {
     Skill(&'a str),
@@ -57,6 +57,7 @@ impl<'a> Reference<'a> {
 pub(crate) struct Snapshot {
     pub(crate) commit: String,
     pub(crate) skills: SkillFiles,
+    pub(crate) notices: Files,
 }
 
 impl<'a> Install<'a> {
@@ -89,7 +90,7 @@ impl<'a> Install<'a> {
 
     pub fn run(&self, project: &Path) -> Result<()> {
         let client_dir = self.client.directory();
-        let Snapshot { commit, skills } =
+        let Snapshot { commit, skills, .. } =
             snapshot(project, self.source, &self.reference, &self.target)?;
         let client_path = project.join(client_dir);
         let skills_path = client_path.join("skills");
@@ -150,6 +151,16 @@ pub(crate) fn snapshot(
     reference: &Reference<'_>,
     target: &Target<'_>,
 ) -> Result<Snapshot> {
+    fetch_snapshot(project, source, reference, target, false)
+}
+
+pub(crate) fn fetch_snapshot(
+    project: &Path,
+    source: Option<&Path>,
+    reference: &Reference<'_>,
+    target: &Target<'_>,
+    include_notices: bool,
+) -> Result<Snapshot> {
     let source = match source {
         Some(path) => {
             let path = std::path::absolute(project.join(path))
@@ -197,10 +208,42 @@ pub(crate) fn snapshot(
     Ok(Snapshot {
         commit: commit.into(),
         skills: read_skills(target, temp.path(), commit)?,
+        notices: if include_notices {
+            read_notices(temp.path(), commit)?
+        } else {
+            Files::new()
+        },
     })
 }
 
-pub(crate) fn write_skill(dest: &Path, files: &Files, commit: &str, local: bool) -> Result<()> {
+fn read_notices(repo: &Path, commit: &str) -> Result<Files> {
+    let mut notices = Files::new();
+    for name in ["LICENSE", "NOTICE"] {
+        let entry = git(repo, &["ls-tree", "-l", commit, "--", name])?;
+        if entry.is_empty() {
+            continue;
+        }
+        let entry = std::str::from_utf8(&entry).map_err(|_| "Invalid notice entry.")?;
+        let (meta, file) = entry
+            .trim_end()
+            .split_once('\t')
+            .ok_or("Invalid notice entry.")?;
+        let fields: Vec<_> = meta.split_ascii_whitespace().collect();
+        let ["100644" | "100755", "blob", object, size] = fields.as_slice() else {
+            return Err(format!("Expected a regular upstream {name}."));
+        };
+        if file != name || size.parse::<usize>().ok().is_none_or(|n| n > MAX_FILE) {
+            return Err(format!("Invalid upstream {name}."));
+        }
+        notices.insert(
+            Path::new("licenses").join("addskill").join(name),
+            (git(repo, &["cat-file", "blob", object])?, false),
+        );
+    }
+    Ok(notices)
+}
+
+pub(crate) fn write_files(dest: &Path, files: &Files) -> Result<()> {
     for (relative, (bytes, executable)) in files {
         let path = dest.join(relative);
         fs::create_dir_all(path.parent().expect("skill file always has a parent"))
@@ -215,6 +258,11 @@ pub(crate) fn write_skill(dest: &Path, files: &Files, commit: &str, local: bool)
         set_executable(&file, *executable)
             .map_err(|e| format!("Cannot set mode on {}: {e}", path.display()))?;
     }
+    Ok(())
+}
+
+pub(crate) fn write_skill(dest: &Path, files: &Files, commit: &str, local: bool) -> Result<()> {
+    write_files(dest, files)?;
     let pin = serde_json::json!({"version": 1, "commit": commit, "local": local});
     let mut file = OpenOptions::new()
         .create_new(true)
@@ -369,7 +417,7 @@ fn safe_relative(path: &str) -> bool {
     path.split('/').all(portable_component)
 }
 
-fn portable_component(name: &str) -> bool {
+pub(crate) fn portable_component(name: &str) -> bool {
     if name.is_empty()
         || name.ends_with([' ', '.'])
         || name.eq_ignore_ascii_case(".git")
@@ -409,7 +457,7 @@ pub(crate) fn is_real_dir(meta: &fs::Metadata) -> bool {
     meta.is_dir()
 }
 
-fn ensure_dir(path: &Path) -> Result<()> {
+pub(crate) fn ensure_dir(path: &Path) -> Result<()> {
     match fs::symlink_metadata(path) {
         Ok(meta) if is_real_dir(&meta) => Ok(()),
         Ok(_) => Err(format!("Expected a real directory at {}.", path.display())),
@@ -420,7 +468,7 @@ fn ensure_dir(path: &Path) -> Result<()> {
     }
 }
 
-fn require_absent(path: &Path) -> Result<()> {
+pub(crate) fn require_absent(path: &Path) -> Result<()> {
     match fs::symlink_metadata(path) {
         Ok(_) => Err(format!(
             "{} already exists; refusing to overwrite it.",

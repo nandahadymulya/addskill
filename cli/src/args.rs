@@ -39,18 +39,15 @@ pub enum Action {
 
 #[derive(Args)]
 pub struct SyncArgs {
-    /// AddSkill plugin manifest containing dependencies
-    #[arg(long, value_hint = clap::ValueHint::FilePath)]
-    pub manifest: PathBuf,
+    /// Local AddSkill manifest or GitHub file URL (private URLs use gh authentication)
+    #[arg(long)]
+    pub manifest: String,
     /// Client whose project skill directory receives the dependencies
     #[arg(long, value_enum)]
     pub client: Client,
-    /// Reviewed checkout of a dependency marketplace, repeatable
-    #[arg(long = "catalog", required = true, value_hint = clap::ValueHint::DirPath)]
-    pub catalogs: Vec<PathBuf>,
-    /// AddSkill authoring checkout containing the adapter and its dependencies
+    /// Optional local Git repository instead of the public AddSkill catalog
     #[arg(long, value_hint = clap::ValueHint::DirPath)]
-    pub toolchain: Option<PathBuf>,
+    pub source: Option<PathBuf>,
     /// Write the selected skills; otherwise only preview
     #[arg(long)]
     pub apply: bool,
