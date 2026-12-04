@@ -1,9 +1,8 @@
 ---
 name: visual-design
 description: >-
-  Designs and reviews banners and icons. Use this skill when the user asks for
-  a README or product banner, an app icon, a navigation symbol, or a motion
-  preview for one of those assets.
+  Designs and reviews standalone banners and icons. Use for README and product
+  banners, app icons, navigation symbols, or motion previews of those assets.
 metadata:
   icon: palette
   author: nandahadymulya
@@ -13,22 +12,22 @@ metadata:
 
 # Visual Design
 
-Use this skill for banners and icons. Start with the intended surface, actual
-display size, and any approved artwork or brand rules. Distinguish an opinion, a
-preview, and a request to replace an asset. A preview does not authorize
-changing the destination.
+## Workflow
 
-## Choose the reference
+1. Identify the destination, display size, and approved artwork or brand rules.
+   Confirm whether the request calls for feedback, a preview, or a replacement.
+2. Read [Banner design](references/banner.md) for banners or
+   [Icon design](references/icon.md) for app and navigation icons. Route interface
+   layouts, user flows, and production UI work to the project's design workflow.
+3. Prepare or review the asset using that reference. For motion, animate one
+   meaningful change and keep a static alternative. Leave the destination
+   untouched for feedback and previews. Follow the project's rules for a
+   requested replacement.
 
-- For README or product banners, read [Banner design](references/banner.md).
-- For app or navigation icons, read [Icon design](references/icon.md).
-- For an interface layout, user flow, or production implementation, use the
-  appropriate workflow instead of this skill.
+## Verification
 
-## Preview and handoff
-
-Show the work at the intended size and on relevant backgrounds. If motion is
-requested, animate one meaningful change, check the resting frame and loop, and
-keep a static alternative. Verify links, file format, and any requested size
-limit before handing off. Follow local repository rules when proposing a
-replacement.
+- Check the asset at the requested sizes and backgrounds. Verify links, format,
+  and size limits that apply. For motion, check the resting frame and loop.
+- If you replaced an asset, confirm that the destination uses the intended file.
+- Label the result as feedback, a preview, or a replacement. Report the checks
+  you ran and any checks you could not perform on the target surface.

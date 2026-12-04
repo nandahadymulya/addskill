@@ -5,10 +5,10 @@ The format spec and the evaluation workflow are separate.
 
 ## Activation
 
-Use realistic, substantial prompts without naming the skill. Include a likely
-match, a variant phrasing, and a near-miss that shares vocabulary. Record
-whether the client activated the skill. Manual invocation can test the
-workflow but does not measure automatic selection.
+Use realistic prompts without naming the skill. Include a likely match, a
+variant phrasing, a near-miss that shares vocabulary, and a request that tempts
+the agent to skip a required check. Record whether the client activated the
+skill for each prompt. Manual invocation can verify parts of the procedure.
 
 ## Output quality
 
@@ -19,9 +19,9 @@ correct files, and boundaries that must not be crossed. Review subjective
 quality separately instead of presenting it as a deterministic check.
 
 Use independent sessions if practical. Report client and model when known.
-If the client exposes no activation signal or no controlled baseline is
-available, say so and label the run as a manual check. A viewer, full benchmark
-runner, or specialized grading subagent is optional.
+When the client exposes no activation signal, report selection as unverified.
+When no controlled baseline is available, report the observed output and leave
+the comparative result unverified.
 
 ## Iterate
 
