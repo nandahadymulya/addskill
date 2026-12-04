@@ -1,5 +1,14 @@
 # addskill
 
+## 0.3.0
+
+### Minor Changes
+
+- b0143c1: Use object metadata for the marketplace owner and plugin entries, and allow
+  optional contact fields in plugin author metadata. The new CLI still reads
+  older catalogs. Upgrade the CLI before installing from a tag whose marketplace
+  uses object entries.
+
 <!-- markdownlint-disable-file MD024 -->
 
 ## 0.2.0
