@@ -12,9 +12,9 @@ plugins/<domain>/skills/
 └── skill-name/
     ├── SKILL.md          # Required: frontmatter + runtime instructions
     ├── scripts/          # Optional: runnable helpers
-    ├── references/       # Optional: Skill-specific reference documentation
+    ├── references/       # Optional: skill-specific reference documentation
     ├── assets/           # Optional: templates and static resources
-    └── README.md         # Optional: human-facing overview
+    └── README.md         # Optional: human-facing only; no runtime instructions
 ```
 
 Add `scripts/`, `references/`, or `assets/` only when the skill actually needs
@@ -31,9 +31,8 @@ another skill.
 Clients can use the frontmatter `description` to decide whether to load a
 skill. Write it for an activation decision, not a sales pitch:
 
-- State what the skill does and when it should activate (plus what is out of
-  scope
-  if a nearby task could be mistaken for it).
+- State what the skill does and when it should activate.
+  Disambiguate nearby tasks when needed.
 - Do not summarize the workflow. If the description contains process steps,
   agents
   may follow the summary instead of reading the full `SKILL.md`.
@@ -74,7 +73,7 @@ Confirm before claiming completion:
 - [ ] Verifiable exit criteria backed by evidence
 ```
 
-## Section Purposes
+### Section Purposes
 
 - Overview: Explain what this skill does and why the procedure matters.
 - When to Use: Helps agents and humans decide whether the skill applies. Include
