@@ -11,7 +11,7 @@ Every skill is a self-contained directory:
 my-skill/
 ├── SKILL.md          # Required: frontmatter + runtime instructions
 ├── scripts/          # Optional: runnable helpers
-├── references/       # Optional: detailed docs and examples
+├── references/       # Optional: Skill-specific reference documentation
 ├── assets/           # Optional: templates and static resources
 └── README.md         # Optional: human-facing overview
 ```
