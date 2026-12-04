@@ -291,3 +291,169 @@ fn installs_for_each_client_without_duplicate_packages_in_the_shared_directory()
         }
     }
 }
+
+fn cli(project: &Path, source: &Path, args: &[&str]) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_addskill"))
+        .current_dir(project)
+        .args(args)
+        .arg("--source")
+        .arg(source)
+        .output()
+        .unwrap()
+}
+
+fn ok(result: Output) -> String {
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+    String::from_utf8(result.stdout).unwrap()
+}
+
+fn tag_update(repo: &Path) -> String {
+    git(repo, &["tag", "v0.1.0"]);
+    let skill = repo.join("plugins/knowledge/skills/one");
+    fs::write(skill.join("SKILL.md"), "# Updated\n").unwrap();
+    fs::remove_file(skill.join("references/format.md")).unwrap();
+    fs::write(skill.join("references/new.md"), "# New\n").unwrap();
+    git(repo, &["add", "."]);
+    git(
+        repo,
+        &[
+            "-c",
+            "user.name=Fixture",
+            "-c",
+            "user.email=fixture@example.invalid",
+            "-c",
+            "commit.gpgsign=false",
+            "commit",
+            "-qm",
+            "Upgrade fixture",
+        ],
+    );
+    git(
+        repo,
+        &[
+            "-c",
+            "user.name=Fixture",
+            "-c",
+            "user.email=fixture@example.invalid",
+            "tag",
+            "-a",
+            "v0.2.0",
+            "-m",
+            "Annotated fixture",
+        ],
+    );
+    git(repo, &["rev-parse", "HEAD"])
+}
+
+#[test]
+fn resolves_stable_tags_and_previews_then_applies_updates() {
+    let (repo, project, prior) = fixture();
+    let head = tag_update(repo.path());
+    let installed = project.path().join(".agents/skills/one");
+    let install_args = ["install", "one", "--client", "codex", "--tag", "v0.1.0"];
+    assert!(ok(cli(project.path(), repo.path(), &install_args)).contains(&prior));
+    let pin = installed.join(".addskill.json");
+    let before = fs::read_to_string(&pin).unwrap();
+    assert!(before.contains(&prior));
+    assert!(!before.contains(&repo.path().display().to_string()));
+    let update = ["update", "one", "--client", "codex", "--tag", "v0.2.0"];
+    let preview = ok(cli(project.path(), repo.path(), &update));
+    for label in ["Preview only", "Change:", "Add:", "Remove:", &head] {
+        assert!(preview.contains(label), "{preview}");
+    }
+    assert_eq!(fs::read_to_string(&pin).unwrap(), before);
+    assert_eq!(
+        fs::read_to_string(installed.join("SKILL.md")).unwrap(),
+        "# one\n"
+    );
+    let apply = [&update[..], &["--apply"]].concat();
+    assert!(ok(cli(project.path(), repo.path(), &apply)).contains("Updated one"));
+    assert!(fs::read_to_string(&pin).unwrap().contains(&head));
+    assert!(!installed.join("references/format.md").exists());
+    assert!(installed.join("references/new.md").exists());
+    assert!(ok(cli(project.path(), repo.path(), &apply)).contains("already points to"));
+}
+
+#[test]
+fn refuses_to_overwrite_local_edits_or_untracked_files() {
+    let (repo, project, _) = fixture();
+    tag_update(repo.path());
+    ok(cli(
+        project.path(),
+        repo.path(),
+        &["install", "one", "--client", "codex", "--tag", "v0.1.0"],
+    ));
+    let skill = project.path().join(".agents/skills/one");
+    let apply = [
+        "update", "one", "--client", "codex", "--tag", "v0.2.0", "--apply",
+    ];
+    for name in ["SKILL.md", "local.md"] {
+        let path = skill.join(name);
+        fs::write(&path, "Keep this").unwrap();
+        let result = cli(project.path(), repo.path(), &apply);
+        assert!(!result.status.success());
+        assert!(String::from_utf8_lossy(&result.stderr).contains("Local changes"));
+        assert_eq!(fs::read_to_string(path).unwrap(), "Keep this");
+        fs::write(skill.join("SKILL.md"), "# one\n").unwrap();
+    }
+}
+
+#[test]
+fn migrates_a_legacy_install_only_when_the_baseline_tag_matches() {
+    let (repo, project, prior) = fixture();
+    tag_update(repo.path());
+    ok(install(
+        project.path(),
+        repo.path(),
+        &prior,
+        &["one", "--client", "claude"],
+    ));
+    let pin = project.path().join(".claude/skills/one/.addskill.json");
+    fs::remove_file(&pin).unwrap();
+    let update = [
+        "update", "one", "--client", "claude", "--tag", "v0.2.0", "--apply",
+    ];
+    assert!(!cli(project.path(), repo.path(), &update).status.success());
+    let wrong = [&update[..], &["--from-tag", "v0.2.0"]].concat();
+    assert!(!cli(project.path(), repo.path(), &wrong).status.success());
+    assert!(!pin.exists());
+    let correct = [&update[..], &["--from-tag", "v0.1.0"]].concat();
+    ok(cli(project.path(), repo.path(), &correct));
+    assert!(pin.exists());
+}
+
+#[test]
+fn refuses_non_release_refs_and_accepts_only_one_install_selector() {
+    let (repo, project, prior) = fixture();
+    tag_update(repo.path());
+    for tag in [
+        "HEAD",
+        "refs/tags/v0.1.0",
+        "v00.1.0",
+        "v0.1.0-rc.1",
+        "v0.9.9",
+    ] {
+        assert!(
+            !cli(
+                project.path(),
+                repo.path(),
+                &["install", "one", "--client", "codex", "--tag", tag,]
+            )
+            .status
+            .success(),
+            "{tag}"
+        );
+    }
+    assert!(!cli(
+        project.path(),
+        repo.path(),
+        &["install", "one", "--client", "codex", "--tag", "v0.1.0", "--rev", &prior,]
+    )
+    .status
+    .success());
+    assert!(!project.path().join(".agents").exists());
+}
