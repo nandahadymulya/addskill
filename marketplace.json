@@ -3,7 +3,8 @@
   "name": "addskill",
   "displayName": "AddSkills",
   "owner": {
-    "name": "Nanda Hady Mulya"
+    "name": "Nanda Hady Mulya",
+    "url": "https://addskills.nandahadymulya.com"
   },
   "description": "Portable agent skills for engineering, knowledge, and design.",
   "plugins": [

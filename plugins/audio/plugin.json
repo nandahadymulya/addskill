@@ -4,7 +4,8 @@
   "version": "0.2.0",
   "description": "Verify audio changes with repeatable signal and listening checks.",
   "author": {
-    "name": "Nanda Hady Mulya"
+    "name": "Nanda Hady Mulya",
+    "url": "https://addskills.nandahadymulya.com"
   },
   "license": "MIT"
 }

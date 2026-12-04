@@ -4,7 +4,8 @@
   "version": "0.2.0",
   "description": "Capture authorized evidence and draft source-backed wiki updates.",
   "author": {
-    "name": "Nanda Hady Mulya"
+    "name": "Nanda Hady Mulya",
+    "url": "https://addskills.nandahadymulya.com"
   },
   "license": "MIT"
 }
