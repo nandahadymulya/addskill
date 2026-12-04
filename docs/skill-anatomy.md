@@ -1,6 +1,6 @@
 # Skill Anatomy
 
-A skill packages the steps and checks for a specific task.
+This document describes the structure and format of agent-skills skill files. Use this as a guide when contributing new skills or understanding existing ones.
 
 ## Directory Layout
 
