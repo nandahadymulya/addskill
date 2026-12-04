@@ -58,7 +58,7 @@ and does not execute them.
 Use the [AddSkills marketplace format](docs/plugin-framework.md) for team
 catalogs. A [team manifest](docs/team-skills.md) can select shared skills
 or domains by version and give them project-local names.
-On a build with link installation, run `addskill '<manifest URL>'` to pick
+With AddSkill v0.2.0 or later, run `addskill '<manifest URL>'` to pick
 clients or `addskill to claude '<manifest URL>'` to skip the picker.
 
 ## Contributing

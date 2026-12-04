@@ -44,8 +44,7 @@ skips the picker. Both ask **Yes / No** before writing; **No** is the
 default. Press `y` to accept or Esc to cancel. When selected clients share
 one skill directory, AddSkill installs there only once.
 
-Use a build whose help lists the `LINK` argument. These forms are not in
-v0.1.0 and require an interactive terminal.
+These forms require AddSkill v0.2.0 or later and an interactive terminal.
 
 ## Use in automation
 
@@ -69,7 +68,7 @@ Git is required; GitHub URL input also requires authenticated `gh`.
 It does not run bundled scripts or overwrite existing skills. Claude Code
 recognizes the installed `SKILL.md`, not the AddSkill manifest.
 
-This command is not in the v0.1.0 binary. GitHub URL input supports commit
+This command requires v0.2.0 or later. GitHub URL input supports commit
 permalinks and simple branch or tag names. Dependencies must currently
 target the AddSkill marketplace. To use this command again with changed
 selections, move the old imported skills aside first; existing folders are

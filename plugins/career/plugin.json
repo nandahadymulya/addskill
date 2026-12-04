@@ -1,7 +1,7 @@
 {
   "$schema": "../../schemas/v1/plugin.schema.json",
   "name": "addskill-career",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Find roles and prepare evidence-based application materials.",
   "author": {
     "name": "Nanda Hady Mulya"
