@@ -1,5 +1,23 @@
 # addskill
 
+<!-- markdownlint-disable-file MD024 -->
+
+## 0.2.0
+
+### Minor Changes
+
+- 1fd5da3: Install from a manifest link with a client picker or a direct
+  client
+  shortcut. Review the plan and confirm before writing any skills.
+- 684ad80: Select exact-version skills or domains in team manifests, then
+  preview and
+  install them by project-local names from a GitHub file URL or local manifest.
+  No authoring toolchain or native marketplace is required.
+- 9b09cf1: Install skills and domains from a stable release tag without
+  looking up a
+  commit SHA. Preview updates for an installed skill and apply them explicitly
+  without overwriting local changes.
+
 ## 0.1.0
 
 ### Minor Changes

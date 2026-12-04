@@ -1,6 +1,6 @@
 # addskill CLI cheatsheet
 
-**CLI version:** `0.1.0` <!-- cli-version -->
+**CLI version:** `0.2.0` <!-- cli-version -->
 
 Check your installed build before using these examples:
 
@@ -34,8 +34,8 @@ for domains, first-time setup, and upgrades.
 
 ## Install by tag or update a skill
 
-These commands are not in the v0.1.0 binary. Use a build with
-`addskill update --help`, and replace `vX.Y.Z` with a reviewed release tag:
+These commands require v0.2.0 or later. Replace `vX.Y.Z` with a reviewed
+release tag:
 
 ```sh
 addskill install second-brain --client codex --tag v0.1.0
@@ -48,7 +48,7 @@ local changes, and local repositories.
 
 ## Install from a team manifest
 
-Use a build that lists the `LINK` argument in `addskill --help`:
+Use AddSkill v0.2.0 or later:
 
 ```sh
 addskill '<GitHub plugin.json URL>'
