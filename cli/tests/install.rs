@@ -74,6 +74,80 @@ fn fixture() -> (tempfile::TempDir, tempfile::TempDir, String) {
     (repo, project, sha)
 }
 
+fn commit_catalog(repo: &Path, plugins: serde_json::Value) -> String {
+    let marketplace = serde_json::json!({
+        "name": "addskill",
+        "owner": { "name": "Fixture" },
+        "plugins": plugins,
+    });
+    fs::write(repo.join("marketplace.json"), marketplace.to_string()).unwrap();
+    git(repo, &["add", "marketplace.json"]);
+    git(
+        repo,
+        &[
+            "-c",
+            "user.name=Fixture",
+            "-c",
+            "user.email=fixture@example.invalid",
+            "-c",
+            "commit.gpgsign=false",
+            "commit",
+            "-qm",
+            "Update catalog fixture",
+        ],
+    );
+    git(repo, &["rev-parse", "HEAD"])
+}
+
+#[test]
+fn installs_from_an_object_catalog_and_limits_it_to_listed_domains() {
+    let (repo, project, _) = fixture();
+    let rev = commit_catalog(
+        repo.path(),
+        serde_json::json!([{ "name": "addskill-knowledge", "source": "./plugins/knowledge" }]),
+    );
+    let result = install(
+        project.path(),
+        repo.path(),
+        &rev,
+        &["domain", "knowledge", "--client", "codex"],
+    );
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+    assert!(project.path().join(".agents/skills/one/SKILL.md").is_file());
+    assert!(project.path().join(".agents/skills/two/SKILL.md").is_file());
+    assert!(!project.path().join(".agents/skills/hidden").exists());
+}
+
+#[test]
+fn refuses_mismatched_unsafe_or_duplicate_catalog_objects_before_installing() {
+    let (repo, project, _) = fixture();
+    for plugins in [
+        serde_json::json!([{ "name": "addskill-knowledge", "source": "./plugins/../knowledge" }]),
+        serde_json::json!([{ "name": "addskill-other", "source": "./plugins/knowledge" }]),
+        serde_json::json!([{ "name": "addskill-knowledge", "source": "https://example.invalid" }]),
+        serde_json::json!(["knowledge", { "name": "addskill-knowledge", "source": "./plugins/knowledge" }]),
+    ] {
+        let rev = commit_catalog(repo.path(), plugins);
+        let result = install(
+            project.path(),
+            repo.path(),
+            &rev,
+            &["one", "--client", "codex"],
+        );
+        assert!(!result.status.success());
+        let message = String::from_utf8_lossy(&result.stderr);
+        assert!(
+            message.to_ascii_lowercase().contains("marketplace"),
+            "{message}"
+        );
+        assert!(!project.path().join(".agents").exists());
+    }
+}
+
 #[test]
 fn installs_the_exact_pinned_skill_and_its_references_for_codex() {
     let (repo, project, rev) = fixture();

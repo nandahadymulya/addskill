@@ -3,7 +3,8 @@
 The AddSkill CLI reads the [marketplace manifest](../marketplace.json)
 to find installable domains. Each domain's `plugin.json` describes that
 domain and its version. These are the source manifests; there are no separate
-marketplace manifests for individual clients.
+marketplace manifests for individual clients. Catalog entries use a local
+plugin path; see the [manifest format](plugin-framework.md).
 
 Pick one domain or one skill:
 

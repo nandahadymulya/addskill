@@ -7,10 +7,33 @@ The root package owns the collection version; Changesets updates
 that version and synchronizes every manifest.
 
 Edit the root [`marketplace.json`](../marketplace.json) for the marketplace
-identity and the ordered list of domains available to install. The list uses
-folder names, such as `knowledge`. A domain can exist in the repository and
-pass validation without being installable through the CLI. This is not an
-access control: every committed file in the public repository is still public.
+identity and the ordered list of installable plugins. Follow the shape of the
+[Claude Code marketplace reference](https://code.claude.com/docs/en/plugins/marketplace-reference#top-level-fields)
+for the owner and catalog entries:
+
+```json
+{
+  "owner": { "name": "Example Maintainer" },
+  "plugins": [
+    { "name": "addskill-knowledge", "source": "./plugins/knowledge" }
+  ]
+}
+```
+
+`owner.name` and `author.name` are required when using an object. Both accept
+optional `email` and `url`. Add contact details only if they are public.
+Each entry needs the same `name` as its domain manifest and a local
+`source` of the form `./plugins/<domain>`. AddSkill does not fetch remote
+sources from marketplace entries. Unlisted domains can exist and pass
+validation without being installable through the CLI. They are still public
+if committed to the public repository.
+
+The AddSkill CLI that supports object entries also accepts older catalogs
+with a string owner and domain strings. An older CLI can keep using its
+existing release tag; upgrade it before targeting a tag with object entries.
+These shapes do not make the files a native Claude marketplace. Claude's
+[relevance signals](https://code.claude.com/docs/en/plugins/relevance#add-relevance-to-a-plugin-entry)
+are not part of the portable AddSkill manifest.
 
 ## Manifest schemas
 
@@ -50,8 +73,9 @@ native client marketplace manifest.
    collection and include supporting files inside the skill. Port only
    workflows the rights holder has approved for public distribution.
 3. For a new domain, copy a portable manifest and set its name to
-   `addskill-<domain>`. Keep the current collection version. Add its folder
-   name to the root marketplace list when the domain is ready for discovery.
+   `addskill-<domain>`. Keep the current collection version. Add its entry
+   with `name` and `source` to the root marketplace list when the domain is
+   ready for discovery.
 4. Run the checks and include a Changeset for changes to the install surface:
 
    ```sh

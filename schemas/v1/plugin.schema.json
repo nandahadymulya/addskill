@@ -27,7 +27,9 @@
       "additionalProperties": false,
       "required": ["name"],
       "properties": {
-        "name": { "$ref": "#/$defs/text" }
+        "name": { "$ref": "#/$defs/text" },
+        "email": { "$ref": "#/$defs/text" },
+        "url": { "$ref": "#/$defs/text" }
       }
     },
     "license": {

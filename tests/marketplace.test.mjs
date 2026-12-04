@@ -94,6 +94,35 @@ test("keeps marketplace and domain IDs in the same namespace", (t) => {
   assert.throws(() => checkMarketplace(f.root), /name must be addskill-tooling/);
 });
 
+test("accepts Claude-shaped owner, author and local plugin entries", (t) => {
+  const f = fixture(t);
+  f.add("knowledge", "second-brain");
+  const entry = { name: "addskill-knowledge", source: "./plugins/knowledge" };
+  f.setCatalog([entry], { owner: { name: "Example", url: "https://example.invalid" } });
+  const path = "plugins/knowledge/plugin.json";
+  f.write(path, {
+    ...f.read(path),
+    author: { name: "Example", email: "author@example.invalid", url: "https://example.invalid" },
+  });
+  assert.deepEqual(checkMarketplace(f.root), { plugins: 1, skills: 1, version: "0.0.0" });
+  f.setCatalog([entry], { owner: { email: "author@example.invalid" } });
+  assert.throws(() => checkMarketplace(f.root), /owner.*required property.*name/);
+});
+
+test("rejects ambiguous domain entries and nonlocal sources", (t) => {
+  const f = fixture(t);
+  f.add("knowledge", "second-brain");
+  const entry = { name: "addskill-knowledge", source: "./plugins/knowledge" };
+  for (const source of ["./plugins/../knowledge", "https://example.invalid/plugin", "./plugins/knowledge/skills"]) {
+    f.setCatalog([{ ...entry, source }]);
+    assert.throws(() => checkMarketplace(f.root), /plugins.*source.*pattern/);
+  }
+  f.setCatalog([{ ...entry, name: "addskill-other" }]);
+  assert.throws(() => checkMarketplace(f.root), /does not match source/);
+  f.setCatalog(["knowledge", entry]);
+  assert.throws(() => checkMarketplace(f.root), /duplicate plugin domain: knowledge/);
+});
+
 test("v1 schemas declare Draft 2020-12 and distinct canonical IDs", () => {
   const base = "https://raw.githubusercontent.com/nandahadymulya/addskills/main/schemas/v1/";
   for (const file of ["marketplace.schema.json", "plugin.schema.json"]) {

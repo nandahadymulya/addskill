@@ -26,7 +26,7 @@
 Install portable Agent Skills across AI coding clients. AddSkill is a Rust
 CLI for installing one skill or an entire domain in your project.
 
-## Get started
+## Quickstart
 
 On macOS or Linux, download the latest installer. Review it before running it.
 
@@ -52,6 +52,18 @@ and does not execute them.
 - [`scripts/`](scripts/): validation and release helpers
 - [`docs/`](docs/): [plugin framework](docs/plugin-framework.md),
   [skill spec](docs/skills-spec.md), and [authoring CLI](docs/authoring-cli.md)
+
+### Manifest anatomy
+
+- [`marketplace.json`](marketplace.json) identifies the collection with
+  `owner` and lists installable plugins as `{name, source}` entries.
+- Each [`plugin.json`](plugins/knowledge/plugin.json) identifies a domain with
+  `author`, its version, and optional team dependencies. Its `skills/` folder
+  contains the portable skill packages.
+
+The marketplace's `owner.url` and each plugin's `author.url` point to
+`https://addskills.nandahadymulya.com`, the planned project website.
+See the [manifest reference](docs/plugin-framework.md) for details.
 
 ## Team marketplaces
 

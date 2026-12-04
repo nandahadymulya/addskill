@@ -4,7 +4,8 @@
   "version": "0.2.0",
   "description": "Implement and verify changes, review infrastructure, and prepare GitHub handoffs.",
   "author": {
-    "name": "Nanda Hady Mulya"
+    "name": "Nanda Hady Mulya",
+    "url": "https://addskills.nandahadymulya.com"
   },
   "license": "MIT"
 }

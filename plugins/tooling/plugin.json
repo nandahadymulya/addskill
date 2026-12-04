@@ -4,7 +4,8 @@
   "version": "0.2.0",
   "description": "Create repository baselines and author reusable agent skills.",
   "author": {
-    "name": "Nanda Hady Mulya"
+    "name": "Nanda Hady Mulya",
+    "url": "https://addskills.nandahadymulya.com"
   },
   "license": "MIT"
 }

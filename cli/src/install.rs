@@ -289,10 +289,25 @@ fn read_skills(target: &Target<'_>, repo: &Path, commit: &str) -> Result<SkillFi
         .ok_or("Expected a marketplace plugins list.")?;
     let mut domains = BTreeSet::new();
     for value in values {
-        let domain = value
-            .as_str()
-            .filter(|domain| valid_slug(domain, 55))
-            .ok_or("Invalid marketplace domain.")?;
+        let domain = if let Some(legacy) = value.as_str() {
+            legacy
+        } else {
+            let domain = value["source"]
+                .as_str()
+                .and_then(|source| source.strip_prefix("./plugins/"))
+                .ok_or("Invalid marketplace plugin source; use ./plugins/<domain>.")?;
+            if value["name"]
+                .as_str()
+                .and_then(|name| name.strip_prefix("addskill-"))
+                != Some(domain)
+            {
+                return Err("Marketplace plugin name does not match its source.".into());
+            }
+            domain
+        };
+        if !valid_slug(domain, 55) {
+            return Err("Invalid marketplace domain.".into());
+        }
         if !domains.insert(domain) {
             return Err(format!("Duplicate marketplace domain: {domain}"));
         }
