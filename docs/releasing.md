@@ -13,6 +13,10 @@ bun install --frozen-lockfile --ignore-scripts
 bun run changeset
 ```
 
+See the [upstream Changesets setup guide](https://changesets.dev/guide/getting-started).
+AddSkill keeps Bun for this checkout and tests its versioning commands with
+the pinned Bun toolchain. Upstream does not list Bun as a supported runtime.
+
 Choose the bump for `addskill`: patch for a fix, minor for a capability.
 Call out breaking changes in the note. Skip changesets for internal changes
 that have no consumer impact.
