@@ -17,14 +17,8 @@ plugins/<domain>/skills/
     └── README.md         # Optional: human-facing only; no runtime instructions
 ```
 
-Add `scripts/`, `references/`, or `assets/` only when the skill actually needs
-them.
-Do not create empty directories just to mirror other skills.
-
-A skill describes a procedure. It does not grant filesystem, network, or
-approval
-permissions. The core task must not depend on files outside the package or on
-another skill.
+`SKILL.md` is the only required file. Add `scripts/` or `references/` only
+when the skill actually needs them.
 
 ## Writing the Description
 
