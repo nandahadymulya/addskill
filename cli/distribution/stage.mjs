@@ -43,12 +43,12 @@ function stage() {
   writeFileSync(join(npm, "addskill"), launcher("run"), { mode: 0o755 });
   writeFileSync(join(npm, "package.json"), JSON.stringify({
     name: "addskill", version, description: "Run the AddSkill CLI",
-    license: "MIT", repository: { type: "git", url: "git+https://github.com/nandahadymulya/addskill.git" },
+    license: "MIT", repository: { type: "git", url: "git+https://github.com/nandahadymulya/addskills.git" },
     bin: { addskill: "addskill" }, files: ["addskill"], os: ["darwin", "linux"], cpu: ["arm64", "x64"],
   }, null, 2) + "\n");
   copyFileSync(new URL("../../LICENSE", import.meta.url), join(npm, "LICENSE"));
   const sources = assets.map(({ os, arch, name, sha }) => {
-    const source = `url "https://github.com/nandahadymulya/addskill/releases/download/v${version}/${name}"\nsha256 "${sha}"`;
+    const source = `url "https://github.com/nandahadymulya/addskills/releases/download/v${version}/${name}"\nsha256 "${sha}"`;
     const scope = arch ? `  ${arch} do\n${indent(source, 4)}\n  end` : indent(source, 2);
     return `  ${os} do\n${indent(scope, 2)}\n  end`;
   }).join("\n\n");
@@ -58,7 +58,7 @@ function stage() {
   }).join("\n");
   writeFileSync(join(formula, "addskill.rb"), `class Addskill < Formula
   desc "Install and maintain AddSkill skills"
-  homepage "https://github.com/nandahadymulya/addskill"
+  homepage "https://github.com/nandahadymulya/addskills"
   version "${version}"
   license "MIT"
 

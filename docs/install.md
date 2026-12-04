@@ -18,7 +18,7 @@ directory and continue only if the download succeeds. The installer checks
 the binary checksum and refuses to overwrite an existing `addskill`.
 
 ```sh
-curl -fsSLO https://github.com/nandahadymulya/addskill/releases/latest/download/install.sh
+curl -fsSLO https://github.com/nandahadymulya/addskills/releases/latest/download/install.sh
 ```
 
 ```sh
@@ -30,7 +30,7 @@ stream the installer directly instead:
 
 <!-- markdownlint-disable MD013 -->
 ```sh
-curl -fsSL https://github.com/nandahadymulya/addskill/releases/latest/download/install.sh | sh
+curl -fsSL https://github.com/nandahadymulya/addskills/releases/latest/download/install.sh | sh
 ```
 <!-- markdownlint-enable MD013 -->
 
@@ -75,7 +75,7 @@ its installer and `SHA256SUMS` from that release. Use the same platform
 instructions above. For example, the macOS/Linux installer for v0.1.0 is:
 
 ```sh
-curl -fsSLO https://github.com/nandahadymulya/addskill/releases/download/v0.1.0/install.sh
+curl -fsSLO https://github.com/nandahadymulya/addskills/releases/download/v0.1.0/install.sh
 ```
 
 ## Package managers
@@ -113,7 +113,7 @@ See the [marketplace guide](marketplace.md#install) to install skills by
 tag on supported CLI builds, or by commit SHA on v0.1.0. See the
 [CLI cheatsheet](cli-cheatsheet.md) for more commands and shell completion.
 
-[releases]: https://github.com/nandahadymulya/addskill/releases
-[latest]: https://github.com/nandahadymulya/addskill/releases/latest
-[windows-installer]: https://github.com/nandahadymulya/addskill/releases/latest/download/install.ps1
-[checksums]: https://github.com/nandahadymulya/addskill/releases/latest/download/SHA256SUMS
+[releases]: https://github.com/nandahadymulya/addskills/releases
+[latest]: https://github.com/nandahadymulya/addskills/releases/latest
+[windows-installer]: https://github.com/nandahadymulya/addskills/releases/latest/download/install.ps1
+[checksums]: https://github.com/nandahadymulya/addskills/releases/latest/download/SHA256SUMS

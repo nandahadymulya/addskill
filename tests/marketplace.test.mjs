@@ -95,7 +95,7 @@ test("keeps marketplace and domain IDs in the same namespace", (t) => {
 });
 
 test("v1 schemas declare Draft 2020-12 and distinct canonical IDs", () => {
-  const base = "https://raw.githubusercontent.com/nandahadymulya/addskill/main/schemas/v1/";
+  const base = "https://raw.githubusercontent.com/nandahadymulya/addskills/main/schemas/v1/";
   for (const file of ["marketplace.schema.json", "plugin.schema.json"]) {
     const schema = JSON.parse(readFileSync(new URL(`../schemas/v1/${file}`, import.meta.url), "utf8"));
     assert.equal(schema.$schema, "https://json-schema.org/draft/2020-12/schema");

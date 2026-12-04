@@ -8,7 +8,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $Version = '@VERSION@'
 $Checksum = '@SHA256@'
-$Url = "https://github.com/nandahadymulya/addskill/releases/download/v$Version/addskill-windows-x64.zip"
+$Url = "https://github.com/nandahadymulya/addskills/releases/download/v$Version/addskill-windows-x64.zip"
 $InstallDir = [IO.Path]::GetFullPath($InstallDir)
 if ($AddToPath -and $InstallDir.Contains(';')) {
     throw 'The install directory cannot contain a semicolon when adding it to PATH.'
