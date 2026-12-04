@@ -38,19 +38,10 @@ sh install.sh
 See the [installation guide](docs/install.md) for Windows, PATH setup, or a
 specific version. Prebuilt binaries don't need Rust or Cargo.
 
-You'll need **Git** to install skills. From your project's root, install
-one skill or a domain using a reviewed AddSkill commit:
-
-```sh
-rev=YOUR_REVIEWED_COMMIT_SHA
-addskill install second-brain --client codex --rev "$rev"
-addskill install domain engineering --client claude --rev "$rev"
-```
-
-See the [CLI cheatsheet](docs/cli-cheatsheet.md) for commands and shell
-completion, or the [marketplace guide](docs/marketplace.md) for domains
-and upgrades. The installer keeps supporting files with each skill,
-does not run them, and refuses to overwrite existing skill directories.
+You'll need **Git** to install skills. See the [marketplace guide](docs/marketplace.md)
+for commands supported by your CLI version, or the [CLI cheatsheet](docs/cli-cheatsheet.md)
+for shell completion. AddSkill keeps each skill's supporting files together
+and does not execute them.
 
 ## Repository layout
 

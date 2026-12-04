@@ -168,7 +168,7 @@ fn explains_install_flags_and_emits_only_the_completion_script() {
         assert!(output.status.success());
         assert!(output.stderr.is_empty());
         let help = String::from_utf8_lossy(&output.stdout);
-        for flag in ["--client", "--rev", "--source"] {
+        for flag in ["--client", "--rev", "--tag", "--source"] {
             assert!(help.contains(flag), "{help}");
         }
     }
@@ -180,6 +180,7 @@ fn explains_install_flags_and_emits_only_the_completion_script() {
         for value in [
             "addskill",
             "install",
+            "update",
             "claude",
             "codex",
             "gemini",

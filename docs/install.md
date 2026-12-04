@@ -1,8 +1,8 @@
 # Install AddSkill
 
 AddSkill is a Rust CLI for installing AddSkill skills. Installing the CLI does
-not install any skills. Choose your client and pin a Git commit when you run
-`addskill install`. That command needs Git, regardless of how you got the CLI.
+not install any skills. The `addskill install` command needs Git, regardless
+of how you got the CLI.
 
 ## GitHub Releases
 
@@ -109,16 +109,9 @@ For an unreleased version, see [Build from source](../cli/README.md#build-from-s
 
 ## Install a skill
 
-Run from your project's root. Set `rev` to a reviewed AddSkill commit,
-then choose a [supported client](clients.md):
-
-```sh
-rev=YOUR_REVIEWED_COMMIT_SHA
-addskill install second-brain --client codex --rev "$rev"
-```
-
-See the [CLI cheatsheet](cli-cheatsheet.md) for more commands and shell
-completion.
+See the [marketplace guide](marketplace.md#install) to install skills by
+tag on supported CLI builds, or by commit SHA on v0.1.0. See the
+[CLI cheatsheet](cli-cheatsheet.md) for more commands and shell completion.
 
 [releases]: https://github.com/nandahadymulya/addskill/releases
 [latest]: https://github.com/nandahadymulya/addskill/releases/latest

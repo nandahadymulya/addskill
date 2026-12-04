@@ -1,5 +1,6 @@
 mod args;
 mod install;
+mod update;
 
 use args::{Action, Cli, InitTarget};
 use clap::{CommandFactory, Parser};
@@ -140,8 +141,10 @@ fn execute(action: Action) -> Result<()> {
         return Ok(());
     }
     let start = env::current_dir().map_err(|e| e.to_string())?;
-    if let Action::Install(args) = action {
-        return install::Install::new(&args)?.run(&start);
+    match action {
+        Action::Install(args) => return install::Install::new(&args)?.run(&start),
+        Action::Update(args) => return update::run(&start, &args),
+        _ => {}
     }
 
     let root = workspace(&start)?;
@@ -165,7 +168,7 @@ fn execute(action: Action) -> Result<()> {
             )?;
             run_validation(&root, "Skill", "bun", &["scripts/validate-skills.mjs"])?;
         }
-        Action::Completion { .. } | Action::Install(_) => unreachable!(),
+        Action::Completion { .. } | Action::Install(_) | Action::Update(_) => unreachable!(),
     }
     Ok(())
 }
