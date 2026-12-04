@@ -1,5 +1,5 @@
 ---
-name: ci-cd
+name: cicd-and-automation
 description: >-
   Audit or change how repository events reach CI, deployment, and release
   environments. Use for pipeline triggers, gates, or hotfix and rollback
@@ -9,7 +9,7 @@ metadata:
   author: nandahadymulya
 ---
 
-# CI/CD
+# CI/CD and Automation
 
 ## Trace the path before editing
 
