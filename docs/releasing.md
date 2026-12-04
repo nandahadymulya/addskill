@@ -13,6 +13,10 @@ bun install --frozen-lockfile --ignore-scripts
 bun run changeset
 ```
 
+See the [upstream Changesets setup guide](https://changesets.dev/guide/getting-started).
+AddSkill keeps Bun for this checkout and tests its versioning commands with
+the pinned Bun toolchain. Upstream does not list Bun as a supported runtime.
+
 Choose the bump for `addskill`: patch for a fix, minor for a capability.
 Call out breaking changes in the note. Skip changesets for internal changes
 that have no consumer impact.
@@ -45,15 +49,15 @@ After the release PR passes checks and a maintainer merges it:
 
 1. **Tag** (`tag.yml`) requires a stable version increase on `main` from a
    merged same-repository Changesets PR or a manual `release/vX.Y.Z` PR. It
-   verifies the synchronized versions, tags that commit, and starts **Build**.
+   verifies the synchronized versions, tags that commit, and calls **Build** in the same workflow run.
    An unchanged version does not trigger a release build.
 2. **Build** (`build.yml`) tests each platform and stages the universal macOS
    binary, both Linux binaries, Windows x64 ZIP, installers, Homebrew formula,
    and npm tarball.
 3. After the matching release Build succeeds, **Release** (`release.yml`)
-   checks the exact tag, run, and assets, creates a GitHub draft, and waits
+   checks the exact tag, commit, and same-run assets, creates a GitHub draft, and waits
    at `github-release`. Inspect the draft, then choose
-   **Review deployments → Approve and deploy** in the Release run. The final
+   **Review deployments → Approve and deploy** in the Tag run. The final
    job rechecks the draft and its assets before publishing.
 
 The `github-release` environment must require a maintainer reviewer. Restrict
@@ -63,12 +67,12 @@ approve a run they started. Keep the `npm` environment separate. If the draft
 or tag changed while waiting, stop and investigate before retrying.
 
 If automatic preparation fails, inspect the **Tag** run first. Rerunning
-reuses a matching tag and an existing Build run instead of creating them
-again. It never moves a tag. If a Build failed, rerun its failed jobs.
+reuses a matching tag and never moves it. If a job failed, rerun the failed
+jobs of that Tag run.
 For manual recovery, work from the verified release commit while it is
 still the tip of `main`: use `bun run release:tag`, push only the reviewed
-tag, and dispatch **Build** if there is no matching run. An unlabelled manual
-Build does not start Release. Dispatch **Release** with the verified tag and
+tag, and dispatch **Build** if there is no matching run. Manual Build does
+not start Release. Dispatch **Release** with the verified tag and
 successful Build run ID; select `create_draft` to request approval, or leave it
 off to verify only. If `main` moved, stop and inspect the commits; do not move
 a tag to a newer one.

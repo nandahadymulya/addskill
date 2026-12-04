@@ -41,7 +41,7 @@ export function verifyReleasePR({ tag, sha, repo, pulls }) {
 async function verifyMain(api, sha) {
   const main = await api("git/ref/heads/main");
   if (main.object?.sha !== sha) {
-    throw new Error("main moved. Do not tag or dispatch a build for a different commit.");
+    throw new Error("main moved. Do not tag a different commit.");
   }
 }
 
@@ -60,20 +60,6 @@ export async function tagRelease(api, { tag, sha }) {
   }
   if (await resolveTag(api, tag) !== sha) throw new Error("Could not verify the release tag.");
   return !existing;
-}
-
-export async function dispatchBuild(api, { tag, sha }) {
-  await verifyMain(api, sha);
-  if (await resolveTag(api, tag) !== sha) throw new Error("Build must match the verified tag.");
-  const runs = await api(`actions/workflows/build.yml/runs?branch=main&event=workflow_dispatch&head_sha=${sha}`);
-  const existing = runs.workflow_runs?.find((run) => (
-    run.path === ".github/workflows/build.yml" && run.head_branch === "main"
-    && run.event === "workflow_dispatch" && run.head_sha === sha && run.display_title === `Build release ${tag}`
-  ));
-  if (existing) return existing.html_url ?? "verified Build already exists";
-  await verifyMain(api, sha);
-  await api("actions/workflows/build.yml/dispatches", { method: "POST", body: { ref: "main", inputs: { expected_sha: sha, release_tag: tag } } });
-  return null;
 }
 
 function workspaceVersion(sha) {
@@ -127,15 +113,9 @@ async function main() {
     return;
   }
   if (!tag?.startsWith("v") || !VERSION.test(tag.slice(1))) throw new Error("Missing stable release tag.");
-  if (mode === "tag") {
-    const created = await tagRelease(api, { tag, sha });
-    console.log(created ? `Created ${tag} at ${sha}.` : `${tag} already points to ${sha}.`);
-  } else if (mode === "build") {
-    const existing = await dispatchBuild(api, { tag, sha });
-    console.log(existing ? `Build already started: ${existing}` : `Started Build for ${tag}.`);
-  } else {
-    throw new Error("Expected plan, tag, or build.");
-  }
+  if (mode !== "tag") throw new Error("Expected plan or tag.");
+  const created = await tagRelease(api, { tag, sha });
+  console.log(created ? `Created ${tag} at ${sha}.` : `${tag} already points to ${sha}.`);
 }
 
 if (import.meta.main) {
