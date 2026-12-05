@@ -1,7 +1,7 @@
 {
   "$schema": "../../schemas/v1/plugin.schema.json",
   "name": "addskill-knowledge",
-  "version": "0.4.3",
+  "version": "0.5.0",
   "description": "Capture authorized evidence and draft source-backed wiki updates.",
   "author": {
     "name": "Nanda Hady Mulya",
