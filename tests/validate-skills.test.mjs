@@ -134,6 +134,25 @@ fixture("fenced examples and external links", {
   body: "~~~~text\nUse $1 from .claude/\n~~~\n[missing](references/no.md)\n~~~~\n[ok](https://example.com/references/no.md)",
 });
 
+fixture("unclosed code fence", {
+  body: "```text\nExample.", exit: 1, expected: "unclosed code fence",
+});
+fixture("lines after an unclosed fence are still checked", {
+  body: "```text\nRead `.claude/config`.", exit: 1, expected: "hardcoded client path",
+});
+fixture("links after an unclosed fence are still checked", {
+  body: "~~~\n[Outside](../outside.md)", escape: true, exit: 1, expected: "escapes the skill directory",
+});
+fixture("unclosed HTML comment", {
+  body: "<!--\nRead `.claude/config`.", exit: 1, expected: "unclosed HTML comment",
+});
+fixture("lines after an unclosed comment are still checked", {
+  body: "<!--\nRead `.claude/config`.", exit: 1, expected: "hardcoded client path",
+});
+fixture("unclosed fence in a reference", {
+  referenceBody: "# Guide\n\n```text\nExample.\n", exit: 1, expected: "references/guide.md: unclosed code fence",
+});
+fixture("inline backticks at the start of a line do not open a fence", { body: "``` `code` ``` stays inline." });
 fixture("argument token boundary", { body: "Read `$ARGUMENTS_EXTRA` when available." });
 fixture("reference link can navigate within the package", {
   referenceBody: "# Guide\n\nRead the [asset](../assets/example.svg).\n",

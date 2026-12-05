@@ -3,7 +3,8 @@ name: skill-authoring
 description: >-
   Authors and evaluates portable Agent Skills packages. Use to draft or revise
   a SKILL.md, refine its triggers, or review test evidence for automatic
-  activation and output quality.
+  activation and output quality. Do not use when the task is only to install a
+  skill package.
 metadata:
   author: nandahadymulya
   icon: file
