@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { cargoPackage, versionParts } from "../cli/distribution/release-version.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const cargoPath = "cli/Cargo.toml";
@@ -18,16 +19,9 @@ function getVersion(text, pattern, path) {
 
 function syncOrCheck(sync) {
   const { version } = JSON.parse(read("package.json"));
-  if (typeof version !== "string" ||
-      !/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z.-]+)?$/.test(version)) {
-    throw new Error("Invalid AddSkill collection version in package.json.");
-  }
+  versionParts(version);
 
-  const cargo = read(cargoPath);
-  const packageSections = cargo.split(/(?=^\[)/m);
-  const index = packageSections.findIndex((section) => /^\[package\]\r?\n/.test(section));
-  const cargoPattern = /^(version = ")([^"\r\n]+)(" *)$/m;
-  const crateVersion = getVersion(packageSections[index] ?? "", cargoPattern, cargoPath);
+  const cargo = cargoPackage(read(cargoPath));
   const lockPattern = /^(name = "addskill"\r?\nversion = ")([^"\r\n]+)(")$/m;
   const lockVersion = getVersion(read(lockPath), lockPattern, lockPath);
   const docs = read(docsPath);
@@ -36,10 +30,7 @@ function syncOrCheck(sync) {
   const replaceVersion = (_match, before, _oldVersion, after) => `${before}${version}${after}`;
 
   if (sync) {
-    if (crateVersion !== version) {
-      packageSections[index] = packageSections[index].replace(cargoPattern, replaceVersion);
-      write(cargoPath, packageSections.join(""));
-    }
+    if (cargo.version !== version) write(cargoPath, cargo.withVersion(version));
     if (lockVersion !== version) {
       const update = spawnSync(
         "cargo",
@@ -54,7 +45,7 @@ function syncOrCheck(sync) {
     return syncOrCheck(false);
   }
 
-  for (const [path, found] of [[cargoPath, crateVersion], [lockPath, lockVersion], [docsPath, docsVersion]]) {
+  for (const [path, found] of [[cargoPath, cargo.version], [lockPath, lockVersion], [docsPath, docsVersion]]) {
     if (found !== version) {
       throw new Error(`${path}: expected CLI version ${version}, got ${found}. Run bun run sync:cli-version.`);
     }

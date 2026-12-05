@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { readReleaseVersion } from "./release-version.mjs";
 
 const targets = [
   ["Darwin:arm64|Darwin:x86_64", "darwin-universal", "on_macos"],
@@ -13,12 +14,7 @@ const indent = (code, spaces) => code.split("\n").map((line) => " ".repeat(space
 function stage() {
   const [input, output, extra] = process.argv.slice(2);
   if (!input || !output || extra) throw new Error("Usage: bun cli/distribution/stage.mjs <binaries> <new-output-dir>");
-  const { version } = JSON.parse(readFileSync(new URL("../../package.json", import.meta.url)));
-  if (!/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(version)) {
-    throw new Error("Distribution requires an x.y.z version.");
-  }
-  const cargo = readFileSync(new URL("../Cargo.toml", import.meta.url), "utf8");
-  if (cargo.match(/^version = "([^"]+)"$/m)?.[1] !== version) throw new Error("Cargo version differs from AddSkill.");
+  const version = readReleaseVersion();
   const template = readFileSync(new URL("launcher.sh.in", import.meta.url), "utf8");
   const assets = targets.map(([pattern, platform, os, arch]) => {
     const name = `addskill-${platform}`;

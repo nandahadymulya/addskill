@@ -24,6 +24,7 @@ on:
       - '!cli/**/*.md'
       - 'package.json'
       - 'bun.lock'
+      - 'LICENSE'
       - 'scripts/cli-version.mjs'
       - 'tests/distribution.sh'
       - 'tests/distribution-windows.ps1'
