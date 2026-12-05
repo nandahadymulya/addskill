@@ -62,8 +62,10 @@ local manifest path. For testing a different local Git checkout of the
 AddSkill catalog, pass `--source <path>`.
 
 The binary fetches the published AddSkill tag named by the manifest and
-creates only the selected skill directories. It does not need a Bun
-installation, an AddSkill checkout, or a native client marketplace.
+creates only the selected skill directories. Each one gets the repository's
+license under `licenses/addskill/` and an `.addskill.json` install record. The
+command does not need a Bun installation, an AddSkill checkout, or a native
+client marketplace.
 Git is required; GitHub URL input also requires authenticated `gh`.
 It does not run bundled scripts or overwrite existing skills. Claude Code
 recognizes the installed `SKILL.md`, not the AddSkill manifest.
@@ -73,3 +75,25 @@ permalinks and simple branch or tag names. Dependencies must currently
 target the AddSkill marketplace. To use this command again with changed
 selections, move the old imported skills aside first; existing folders are
 never removed automatically.
+
+## Update a synced skill
+
+Use `update` with the installed directory name, which is the alias if
+`expose` assigned one. Preview first, then repeat with `--apply`:
+
+```sh
+addskill update team-brain --client claude --tag vX.Y.Z
+addskill update team-brain --client claude --tag vX.Y.Z --apply
+```
+
+The install record keeps the upstream name and the Claude Code
+`user-invocable` setting, so the update preserves the alias and that setting.
+If you synced from a local repository, pass the same `--source` again.
+
+`update` changes the installed skill, not your manifest. After updating, set the dependency's `version` in
+`plugin.json` so that a later `sync` selects the same release. To change a
+selector, alias, or `expose` value, move the skill aside and sync again.
+
+Skills synced by AddSkill v0.3.0 or earlier have no install record and cannot
+be updated, even with `--from-tag`. Move them out of the skills directory and
+sync again.

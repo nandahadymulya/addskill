@@ -30,7 +30,8 @@ addskill install domain engineering --client claude --tag v0.1.0
 ```
 
 The CLI resolves the tag to a commit and writes it to `.addskill.json` inside
-each installed skill. Branch names and prerelease tags are not accepted.
+each installed skill. It also copies the repository's license to
+`licenses/addskill/` in each skill. Branch names and prerelease tags are not accepted.
 Use `--rev <full-commit-sha>` instead for an exact commit, or if you have the
 v0.1.0 binary, which does not have `--tag` or `update`.
 
@@ -54,11 +55,18 @@ addskill update second-brain --client codex --tag vX.Y.Z --apply
 The preview shows the old and new commits and which files change. Updates
 are never automatic and refuse to replace local edits, extra files, missing
 files, or symlinks. To update a domain's skills, update each skill separately.
-For a managed local install, pass the original `--source` again.
+For a managed local install, pass the original `--source` again. For skills
+installed from a team manifest, see
+[Update a synced skill](team-skills.md#update-a-synced-skill).
+
+An install made by AddSkill v0.3.0 or earlier gains the license files on its
+next update to a newer commit. Those older binaries cannot update a skill that a
+newer binary installed or updated; they report an unsupported pin version.
 
 For an older install without a saved pin, add `--from-tag v0.1.0` if that
 tag matches the version you installed. AddSkill checks the existing files
-before adopting them. If you do not know the previous tag, move the old
+before adopting them. This does not work for a skill that contains
+`licenses/addskill/` without a pin, such as one synced by an older binary. If you do not know the previous tag, move the old
 skill outside the client's skill directory before reinstalling, and keep
 your original files.
 
