@@ -2,8 +2,10 @@
 name: job-application
 description: >-
   Prepares reviewable job applications for specific postings. Use for a
-  tailored cover letter, a screening-answer draft, or an application
-  checklist. Do not use for a broad job search or to submit an application
+  tailored cover letter, a screening-answer draft, an application
+  checklist, or any request to check, submit, or resend a job application,
+  including one with a blank required answer or an unclear earlier
+  submission. Do not use for a broad job search or to submit an application
   automatically.
 metadata:
   author: nandahadymulya
@@ -18,6 +20,8 @@ Prepare a reviewable application packet from the posting and verified experience
 ## When to Use
 
 - Draft a cover letter, screening answers, or a checklist for a specific role.
+- Check a prepared application, submit it, or resend one whose outcome is
+  unclear.
 - Use a job-search workflow when the user is still looking for openings.
 
 ## Core Process
