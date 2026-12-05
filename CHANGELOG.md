@@ -1,5 +1,29 @@
 # addskill
 
+## 0.4.2
+
+### Patch Changes
+
+- cf8a0e0: More skills now report what is proven and what is still open.
+  `sound-engineering` gives a Pass, Fail, or Inconclusive verdict.
+  `second-brain` keeps changed evidence apart when a source has no revision.
+  `testing`, `cloud-engineering`, `code-engineering`,
+  `git-workflow-and-versioning`, `github-workflow`, `version-audit`,
+  `technical-writing`, and `design-engineering` state which checks ran and which
+  claims remain unverified. `repo-scaffolding` can create a regular `CLAUDE.md`
+  import for checkouts without symlinks; the symlink stays the default.
+- d11e2ed: `design-engineering` no longer marks a design ready from a prototype alone. It
+  records the status the evidence supports and lists the missing states and
+  checks.
+- d5fc7bb: The career skills now say what is ready and what is unproven.
+  `job-application` marks required items ready or blocked and treats an unclear
+  submission result as unconfirmed. `job-search` lists unconfirmed openings
+  separately. `resume` keeps unsupported claims out of ready-to-use text and
+  reports which export checks ran.
+- 515cce4: `job-application` now also triggers on requests to check, submit, or resend a job
+  application, including one with a blank required answer or an unclear earlier
+  submission.
+
 ## 0.4.1
 
 ### Patch Changes
