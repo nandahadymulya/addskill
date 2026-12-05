@@ -381,3 +381,69 @@ pub(crate) fn require_absent(path: &Path) -> Result<()> {
         Err(e) => Err(format!("Cannot check {}: {e}", path.display())),
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{create_skills, NewSkill, Record};
+    use crate::catalog::Files;
+    use std::fs;
+    use std::path::{Path, PathBuf};
+
+    fn files(paths: &[&str]) -> Files {
+        paths
+            .iter()
+            .map(|path| (PathBuf::from(path), (b"fixture\n".to_vec(), false)))
+            .collect()
+    }
+
+    fn new_skill<'a>(root: &Path, name: &str, files: &'a Files) -> NewSkill<'a> {
+        NewSkill {
+            dest: root.join(name),
+            files,
+            record: Record {
+                commit: "a".repeat(40),
+                local: true,
+                notices: true,
+                upstream: name.into(),
+                user_invocable: None,
+            },
+        }
+    }
+
+    #[test]
+    fn a_write_that_fails_partway_removes_every_directory_it_created() {
+        let root = tempfile::tempdir().unwrap();
+        fs::create_dir(root.path().join("existing")).unwrap();
+        let good = files(&["SKILL.md"]);
+        // `a` is written as a file, so `a/b` cannot be created after it.
+        let broken = files(&["SKILL.md", "a", "a/b"]);
+        let planned = [
+            new_skill(root.path(), "one", &good),
+            new_skill(root.path(), "two", &broken),
+        ];
+        assert!(create_skills(&planned).is_err());
+        assert!(!root.path().join("one").exists());
+        assert!(!root.path().join("two").exists());
+        assert!(root.path().join("existing").is_dir());
+    }
+
+    #[test]
+    fn a_destination_that_appears_before_writing_is_left_alone() {
+        let root = tempfile::tempdir().unwrap();
+        let taken = root.path().join("two");
+        fs::create_dir(&taken).unwrap();
+        fs::write(taken.join("SKILL.md"), "Keep me").unwrap();
+        let good = files(&["SKILL.md"]);
+        let planned = [
+            new_skill(root.path(), "one", &good),
+            new_skill(root.path(), "two", &good),
+        ];
+        let error = create_skills(&planned).unwrap_err();
+        assert!(error.starts_with("Cannot create"), "{error}");
+        assert!(!root.path().join("one").exists());
+        assert_eq!(
+            fs::read_to_string(taken.join("SKILL.md")).unwrap(),
+            "Keep me"
+        );
+    }
+}

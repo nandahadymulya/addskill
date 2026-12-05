@@ -9,6 +9,7 @@ use std::collections::BTreeSet;
 use std::fs;
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
+use tempfile::TempDir;
 
 fn checked_directory(path: &Path) -> Result<()> {
     if fs::symlink_metadata(path).is_ok_and(|m| is_real_dir(&m)) {
@@ -152,6 +153,33 @@ impl Drop for UpdateLock {
     }
 }
 
+/// Moves `stage/replacement` to `dest`. `check` inspects the previous skill once it
+/// is moved aside. On failure the previous skill returns to `dest`, or is kept in
+/// the stage when something else now occupies `dest`.
+fn swap(dest: &Path, stage: TempDir, check: impl FnOnce(&Path) -> Result<()>) -> Result<()> {
+    let prepared = stage.path().join("replacement");
+    let backup = stage.path().join("original");
+    fs::rename(dest, &backup).map_err(|e| format!("Cannot move the installed skill: {e}"))?;
+    let replace = check(&backup).and_then(|()| {
+        if fs::symlink_metadata(dest).is_ok() {
+            return Err("Another process recreated the destination during update.".into());
+        }
+        fs::rename(&prepared, dest).map_err(|e| format!("Cannot install the staged update: {e}"))
+    });
+    if let Err(error) = replace {
+        if matches!(fs::symlink_metadata(dest), Err(e) if e.kind() == ErrorKind::NotFound)
+            && fs::rename(&backup, dest).is_ok()
+        {
+            return Err(error);
+        }
+        return Err(format!(
+            "{error} Previous skill saved at {}/original.",
+            stage.keep().display()
+        ));
+    }
+    Ok(())
+}
+
 pub fn run(project: &Path, args: &UpdateArgs) -> Result<()> {
     if !valid_slug(&args.skill, 64) {
         return Err("Choose a lowercase skill name.".into());
@@ -236,28 +264,80 @@ pub fn run(project: &Path, args: &UpdateArgs) -> Result<()> {
         .tempdir_in(&client)
         .map_err(|e| format!("Cannot stage update: {e}"))?;
     let prepared = stage.path().join("replacement");
-    let backup = stage.path().join("original");
     fs::create_dir(&prepared).map_err(|e| e.to_string())?;
     write_skill(&prepared, &replacement, &record)?;
     verify_installed(&dest, &original, pin.as_ref(), skill, local)?;
-    fs::rename(&dest, &backup).map_err(|e| format!("Cannot move the installed skill: {e}"))?;
-    let replace = verify_installed(&backup, &original, pin.as_ref(), skill, local).and_then(|()| {
-        if fs::symlink_metadata(&dest).is_ok() {
-            return Err("Another process recreated the destination during update.".into());
-        }
-        fs::rename(&prepared, &dest).map_err(|e| format!("Cannot install the staged update: {e}"))
-    });
-    if let Err(error) = replace {
-        if matches!(fs::symlink_metadata(&dest), Err(e) if e.kind() == ErrorKind::NotFound)
-            && fs::rename(&backup, &dest).is_ok()
-        {
-            return Err(error);
-        }
-        return Err(format!(
-            "{error} Previous skill saved at {}/original.",
-            stage.keep().display()
-        ));
-    }
+    swap(&dest, stage, |previous| {
+        verify_installed(previous, &original, pin.as_ref(), skill, local)
+    })?;
     println!("Updated {}", args.skill);
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::swap;
+    use std::fs;
+    use std::path::{Path, PathBuf};
+    use tempfile::TempDir;
+
+    /// A project holding an installed skill and a staged replacement for it.
+    fn staged(replacement: bool) -> (TempDir, PathBuf, TempDir) {
+        let root = tempfile::tempdir().unwrap();
+        let dest = root.path().join("one");
+        let stage = tempfile::tempdir_in(root.path()).unwrap();
+        write(&dest, "previous");
+        if replacement {
+            write(&stage.path().join("replacement"), "new");
+        }
+        (root, dest, stage)
+    }
+
+    fn write(skill: &Path, text: &str) {
+        fs::create_dir(skill).unwrap();
+        fs::write(skill.join("SKILL.md"), text).unwrap();
+    }
+
+    fn read(skill: &Path) -> String {
+        fs::read_to_string(skill.join("SKILL.md")).unwrap()
+    }
+
+    #[test]
+    fn a_failed_check_restores_the_previous_skill() {
+        let (root, dest, stage) = staged(true);
+        let result = swap(&dest, stage, |previous| {
+            assert_eq!(read(previous), "previous");
+            Err("Local changes.".into())
+        });
+        assert_eq!(result.unwrap_err(), "Local changes.");
+        assert_eq!(read(&dest), "previous");
+        assert_eq!(fs::read_dir(root.path()).unwrap().count(), 1);
+    }
+
+    #[test]
+    fn a_replacement_that_cannot_move_restores_the_previous_skill() {
+        let (root, dest, stage) = staged(false);
+        let error = swap(&dest, stage, |_| Ok(())).unwrap_err();
+        assert!(
+            error.starts_with("Cannot install the staged update"),
+            "{error}"
+        );
+        assert_eq!(read(&dest), "previous");
+        assert_eq!(fs::read_dir(root.path()).unwrap().count(), 1);
+    }
+
+    #[test]
+    fn a_reoccupied_destination_is_left_alone_and_the_previous_skill_is_kept() {
+        let (_root, dest, stage) = staged(true);
+        let kept = stage.path().join("original");
+        let error = swap(&dest, stage, |_| {
+            write(&dest, "someone else's");
+            Ok(())
+        })
+        .unwrap_err();
+        assert!(error.contains("Another process recreated"), "{error}");
+        assert!(error.contains("Previous skill saved at"), "{error}");
+        assert_eq!(read(&dest), "someone else's");
+        assert_eq!(read(&kept), "previous");
+    }
 }

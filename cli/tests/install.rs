@@ -686,6 +686,50 @@ fn updates_a_synced_skill_under_its_upstream_name() {
 }
 
 #[test]
+fn updates_each_skill_synced_from_a_domain_and_keeps_its_visibility() {
+    let (repo, project, _) = fixture();
+    tag_licensed_releases(repo.path());
+    write_manifest(
+        project.path(),
+        serde_json::json!([{
+            "marketplace": "addskill", "version": "0.1.0", "domain": "knowledge",
+            "expose": {"one": "team-one"},
+        }]),
+    );
+    ok(sync_fixture(project.path(), repo.path(), "claude", true));
+    let skills = project.path().join(".claude/skills");
+    let read = |path: &str| fs::read_to_string(skills.join(path)).unwrap();
+    let apply = |skill: &str| {
+        ok(update(
+            project.path(),
+            repo.path(),
+            skill,
+            "claude",
+            &["--apply"],
+        ))
+    };
+    let untouched = [read("two/SKILL.md"), read("two/.addskill.json")];
+
+    assert!(apply("team-one").contains("Updated team-one"));
+    assert_eq!(
+        read("team-one/SKILL.md"),
+        "---\nname: team-one\ndescription: Fixture.\nuser-invocable: true\n---\n\n# Updated\n"
+    );
+    assert_eq!(read(&format!("team-one/{MIT}")), "Terms 2\n");
+    assert_eq!(
+        [read("two/SKILL.md"), read("two/.addskill.json")],
+        untouched
+    );
+    assert_eq!(read(&format!("two/{MIT}")), "Terms 1\n");
+
+    assert!(apply("two").contains("Updated two"));
+    assert_eq!(read("two/SKILL.md"), untouched[0]);
+    assert!(read("two/SKILL.md").contains("user-invocable: false\n"));
+    assert_eq!(read(&format!("two/{MIT}")), "Terms 2\n");
+    assert!(apply("two").contains("already points to"));
+}
+
+#[test]
 fn updates_an_aliased_claude_skill_and_keeps_refusing_local_edits() {
     let (repo, project, _) = fixture();
     tag_licensed_releases(repo.path());
