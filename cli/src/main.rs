@@ -2,6 +2,7 @@ mod args;
 mod catalog;
 mod install;
 mod sync;
+mod team_manifest;
 mod update;
 mod ux;
 

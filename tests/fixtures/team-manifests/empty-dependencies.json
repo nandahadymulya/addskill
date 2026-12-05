@@ -1,0 +1,11 @@
+{
+  "$schema": "../../schemas/v1/plugin.schema.json",
+  "name": "team-brain",
+  "version": "0.1.0",
+  "description": "Synthetic example",
+  "author": {
+    "name": "Example"
+  },
+  "license": "MIT",
+  "dependencies": []
+}

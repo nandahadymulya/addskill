@@ -1,0 +1,11 @@
+{
+  "$schema": "../../schemas/v1/plugin.schema.json",
+  "name": "team-brain",
+  "dependencies": [
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "second-brain"
+    }
+  ]
+}

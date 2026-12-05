@@ -1,0 +1,29 @@
+{
+  "$schema": "../../schemas/v1/plugin.schema.json",
+  "name": "team-brain",
+  "version": "0.1.0",
+  "description": "Synthetic example",
+  "author": {
+    "name": "Example"
+  },
+  "license": "MIT",
+  "dependencies": [
+    {
+      "marketplace": "other",
+      "version": "0.1.0",
+      "skill": "second-brain"
+    },
+    {
+      "marketplace": "addskill",
+      "version": "1",
+      "skill": "testing"
+    },
+    "testing",
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "testing",
+      "expose": "yes"
+    }
+  ]
+}

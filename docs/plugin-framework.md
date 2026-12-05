@@ -40,7 +40,8 @@ are not part of the portable AddSkill manifest.
 - [Marketplace v1](../schemas/v1/marketplace.schema.json) validates
   `marketplace.json`: identity and the list of installable domain directories.
 - [Domain plugin v1](../schemas/v1/plugin.schema.json) validates
-  `plugins/<domain>/plugin.json`: name, version, description, author, and license.
+  `plugins/<domain>/plugin.json`: name, version, description, author, license,
+  and the shape of optional `dependencies`.
 
 Both schemas use [JSON Schema Draft 2020-12](https://json-schema.org/draft/2020-12/)
 and have their own canonical `$id`. Each manifest still points at a local
@@ -58,12 +59,13 @@ For external references, use the canonical v1 schema URLs:
 The GitHub repository is `nandahadymulya/addskills`; the CLI command and
 marketplace ID remain `addskill`.
 
-## Reuse skills in another marketplace
+## Reuse AddSkill skills elsewhere
 
-A domain's `plugin.json` can select another marketplace's skill or domain
-through `dependencies`. See [Install from a team manifest](team-skills.md)
-for exact versions and command names. The canonical manifest is not a
-native client marketplace manifest.
+A `plugin.json` in your own repository can select AddSkill skills or domains
+through `dependencies`. AddSkill is the only marketplace they can name. See
+[Install from a team manifest](team-skills.md) for exact versions, rules, and
+command names. The canonical manifest is not a native client marketplace
+manifest.
 
 ## Add a skill or domain
 

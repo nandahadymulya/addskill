@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { checkMarketplace } from "../scripts/marketplace.mjs";
+import { fileURLToPath } from "node:url";
+import { checkMarketplace, readPluginManifest } from "../scripts/marketplace.mjs";
 
 function fixture(t) {
   const root = mkdtempSync(join(tmpdir(), "addskill-marketplace-"));
@@ -130,5 +131,20 @@ test("v1 schemas declare Draft 2020-12 and distinct canonical IDs", () => {
     assert.equal(schema.$schema, "https://json-schema.org/draft/2020-12/schema");
     assert.equal(schema.$id, base + file);
     assert.ok(schema.$defs);
+  }
+});
+
+test("the plugin schema matches the shared team manifest examples", () => {
+  const directory = fileURLToPath(new URL("fixtures/team-manifests/", import.meta.url));
+  const index = JSON.parse(readFileSync(join(directory, "index.json"), "utf8"));
+  assert.deepEqual(
+    index.map(({ file }) => file).sort(),
+    readdirSync(directory).filter((file) => file !== "index.json").sort(),
+  );
+  for (const { file, schema, sync, reason } of index) {
+    assert.equal(Boolean(reason), schema !== sync, `${file}: give a reason exactly when the answers differ`);
+    const read = () => readPluginManifest(join(directory, file));
+    if (schema) assert.doesNotThrow(read, file);
+    else assert.throws(read, file);
   }
 });
