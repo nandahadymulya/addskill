@@ -14,7 +14,7 @@ Pick one domain or one skill:
 | `career` | Job application, job search, resume |
 | `design` | Design engineering, visual design |
 | `documentation` | Technical writing |
-| `engineering` | CI/CD and automation, cloud engineering, code engineering, Git workflow and versioning, GitHub workflow, testing, version audit |
+| `engineering` | Agent engineering, CI/CD and automation, cloud engineering, code engineering, Git workflow and versioning, GitHub workflow, testing, version audit |
 | `knowledge` | Second Brain |
 | `tooling` | Repository scaffolding, skill authoring |
 

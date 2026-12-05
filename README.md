@@ -23,8 +23,10 @@
 
 # AddSkill
 
-Install portable Agent Skills across AI coding clients. AddSkill is a Rust
-CLI for installing one skill or an entire domain in your project.
+Install portable Agent Skills across AI coding clients. The collection covers
+software engineering, agentic systems, design, documentation, and other work.
+AddSkill is a Rust CLI for installing one skill or an entire domain in your
+project.
 
 ## Quickstart
 

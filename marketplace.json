@@ -6,7 +6,7 @@
     "name": "Nanda Hady Mulya",
     "url": "https://addskills.nandahadymulya.com"
   },
-  "description": "Portable skills for coding agents to implement and test code, design product flows, write docs, verify audio changes, prepare job applications, maintain wikis, and author skills.",
+  "description": "Portable skills for coding agents to implement and test code, engineer agentic systems, design product flows, write docs, verify audio changes, prepare job applications, maintain wikis, and author skills.",
   "plugins": [
     {
       "name": "addskill-audio",
