@@ -1,7 +1,7 @@
 {
   "$schema": "../../schemas/v1/plugin.schema.json",
   "name": "addskill-documentation",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "description": "Write and revise READMEs, contributor guides, and setup or deployment docs using verified project files.",
   "author": {
     "name": "Nanda Hady Mulya",
