@@ -2,13 +2,21 @@
 
 ## 1. Model vs. Harness vs. Orchestrator
 
-When an agent fails in production, novices blame the model; experts inspect the **harness** first.
+An agent failure can come from the model, runtime, orchestration, or input
+data. Inspect traces and system state before assigning a cause.
 
 - **Model:** Probabilistic reasoning engine (weights, attention, decoding, tool selection).
 - **Agent Harness:** Deterministic runtime scaffolding wrapping the model—governing the single-agent loop, context lifecycle, sandbox/filesystem substrate, cross-session state continuity, verification backpressure, and eval execution.
 - **Orchestrator:** Multi-actor control plane coordinating multiple harnessed agents, handoff protocols, and durable workflow transitions.
 
-A strong model inside a weak harness fails via context rot, premature victory, and unverified mutations. Conversely, over-engineered scaffolding around a strong model wastes tokens and fights the model's native planning.
+The model, runtime, and orchestration can each contribute to context loss,
+premature completion, or unverified changes. Extra scaffolding can also add
+maintenance and token costs; measure whether each component helps.
+
+The labels **context rot**, **context anxiety**, **Agent-Computer Interface
+(ACI)**, and **initializer/worker** below are practitioner terms or patterns,
+not standardized subsystems. Treat them as hypotheses to test against the
+system's traces and task evaluations.
 
 ## 2. Six Core Harness Subsystems
 
@@ -34,26 +42,30 @@ A strong model inside a weak harness fails via context rot, premature victory, a
 
 ## 3. The Bitter Lesson Design Discipline
 
-Rich Sutton's Bitter Lesson applies directly to agent harnesses: general compute and stronger models consistently overtake brittle hand-coded heuristics.
+Rich Sutton's essay argues that methods that scale with computation have
+often outperformed hand-built domain rules in AI research. Applying this idea
+to harness design is a useful hypothesis, not a guarantee that any particular
+prompt or runtime component should be removed.
 
 | Classify Every Harness Component | Action | Examples |
 | --- | --- | --- |
 | **Permanent Engineering Invariant** | **Keep & harden.** Stronger models do not remove the need for trust boundaries or mechanical truth. | Sandboxing, least-privilege tool gateways, deterministic tests/typecheckers, idempotency, budget caps, human approval gates, audit logs. |
 | **Model-Compensating Scaffolding** | **Keep modular & test for deletion.** Strip away as soon as newer models outperform without it. | Micro-managed chain-of-thought templates, rigid multi-step prompt hints, brittle regex output parsers, forced intermediate summaries on small tasks. |
 
-**Rule of Thumb:** Every time the underlying frontier model upgrades, run your eval suite with *minimal* scaffolding vs. *current* scaffolding. Delete any harness complexity that no longer yields statistically significant lift.
+Compare minimal and current scaffolding on the same evaluation suite after a
+material model change. Remove a component only when measured results and
+operational requirements support doing so.
 
 ## 4. Long-Horizon Debugging Playbook
 
 | Symptom | Likely Root Cause | Concrete Fix |
 | --- | --- | --- |
 | Agent declares victory with half-broken features | Context anxiety; missing external ledger; generator self-grading | Add Initializer feature ledger (`passes` boolean only flip-able after tests) + independent verifier pass |
-| Fresh session wastes 10+ turns re-orienting | Missing `init` script, noisy repo layout, no progress artifact | Add reproducible bootstrap script, clean git commit hygiene, and concise structured progress file |
+| Fresh session repeatedly spends too long re-orienting | Missing bootstrap steps, noisy repo layout, or no progress artifact | Try a reproducible bootstrap script and concise structured progress record |
 | Quality collapses mid-run after big tool read | Context rot from unpruned raw logs/dumps | Truncate tool returns at gateway, write large outputs to temp files, search with targeted line ranges |
 | Agent repeats same broken fix 5 times | Missing doom-loop detector or uninformative tool error | Add edit/error fingerprinting circuit breaker + actionable ACI error hints |
 | Errors can compound over many dependent steps | Under the simplifying assumption of independent 95% success per step, $0.95^{40} \approx 0.13$ | Measure task-level reliability and use checkpoints plus deterministic verification where applicable |
 
 ## References
 
-- [METR task-completion time horizons](https://metr.org/time-horizons/)
-- [The Bitter Lesson](http://www.incompleteideas.net/IncIdeas/BitterLesson.html)
+- [The Bitter Lesson](https://bitterlesson.org/)

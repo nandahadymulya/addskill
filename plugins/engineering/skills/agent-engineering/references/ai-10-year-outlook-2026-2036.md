@@ -17,37 +17,37 @@ Long-term AI analysis is routinely distorted by naive exponential extrapolation 
 
 ## 2. Baseline Claims to Verify (Through 2026)
 
-1. **Dual Scaling Engine:** Progress shifted from pre-training scale alone to **pre-training + verifiable outcome RL + inference-time compute** (trading extra test-time reasoning tokens for higher reliability on hard problems).
-2. **Expanding Autonomous Task Horizons:** Benchmarks measuring human-equivalent task length completed autonomously (e.g., METR time-horizon evaluations) show steady expansion when models are paired with execution harnesses and tools.
-3. **Unit Inference Cost Compression:** Cost per fixed capability tier drops sharply via sparse MoE, quantization, distillation, and custom silicon—making multi-agent verification, parallel sampling, and continuous background monitoring economically viable.
-4. **Control-Plane & Protocol Convergence:** Industry converged on interoperable boundaries—**MCP** (tools/data), **A2A** (cross-runtime agent delegation), open `SKILL.md` procedures, and explicit **agent harnesses**—shifting engineering leverage from prompt tricks to runtime reliability.
+1. **Possible change in model development:** One hypothesis is that pretraining, outcome-based training, and additional inference-time computation will continue to contribute to capability. Verify current evidence and task-specific effects before treating this as a trend.
+2. **Task-completion horizons:** METR publishes estimates of task durations at which tested agents meet a specified reliability level. Results depend on its task set, evaluation setup, and date; do not treat them as universal autonomy measures.
+3. **Inference costs:** Costs may fall for some capability levels as hardware and inference methods improve, but economics vary by model, workload, utilization, and quality target.
+4. **Protocols and runtime design:** MCP and A2A provide protocol specifications for different interaction needs. Their adoption and effect on engineering practice remain questions to verify, not evidence that one architecture is converging.
 
 ## 3. Structural Bottlenecks Governing 2026-2036
 
 | Bottleneck Category | Core Constraint | Strategic Impact |
 | --- | --- | --- |
-| **Physical & Economic** | Power generation/grid buildout, HBM memory bandwidth, fab/packaging capacity, AI capex-to-cashflow payback | Forces ruthless efficiency (smaller specialized models, caching, local/edge inference) and slows pure brute-force cluster scaling |
-| **Algorithmic** | Continual/online learning without catastrophic forgetting; causal physical world models; $p^n$ long-horizon reliability decay | Limits drop-in autonomy on novel long-lived organizational roles without external memory & deterministic harnesses |
+| **Physical & Economic** | Power generation/grid buildout, HBM memory bandwidth, fab/packaging capacity, AI capex-to-cashflow payback | Could favor efficiency-oriented methods or slow some scaling paths; pace depends on supply and economics |
+| **Algorithmic** | Continual/online learning without catastrophic forgetting; causal physical world models; long-horizon reliability | Could constrain autonomy in unfamiliar, long-running tasks; evaluate with task-specific evidence |
 | **Verification Asymmetry** | Cheap, exact verifiers exist in code/math/simulations; verification in strategy, medicine, law, and unstructured physical work is slow, noisy, or expensive | Progress accelerates dramatically in verifiable domains while non-verifiable domains hit trust and evaluation ceilings |
-| **Data & Socio-Technical** | Public high-quality human text saturation; synthetic self-consumption risk; liability/insurance ambiguity; autonomous cyber offense vs. defense | Shifts competitive moat from public training data to proprietary operational feedback loops, simulators, and verified governance |
+| **Data & Socio-Technical** | Public data availability, synthetic-data quality, liability, insurance, and security risks | Could increase the value of operational feedback, simulators, and governance; assess for the domain and market |
 
 ## 4. Three-Horizon Outlook (2026-2036)
 
-### Horizon 1 (2026-2029): Industrialized Agentic Workflows & Harness Commoditization
+### Horizon 1 (2026-2029): Agentic Workflows and Runtime Components
 
 **Forecast, conditional on continued capability gains, reliable verification, and viable operating costs.**
 
-- **What Changes:** Verifiable digital work (software delivery, QA, data engineering, security triage, structured operations) transitions from synchronous copilot chat to asynchronous harnessed agent teams running against test suites, sandboxes, and approval gates.
-- **What Dies:** Fragile, model-specific prompt engineering and bloated "agent framework wrappers" that reinvent basic tool loops. Managed runtimes and stronger native tool/reasoning models absorb temporary scaffolding.
-- **Human Role:** Shifts from typing boilerplate to problem framing, specification rigor, architecture, trust-boundary design, and final accountability.
+- **Possible shift:** Some verifiable digital tasks may move from synchronous assistance to asynchronous workflows with tests, sandboxes, and approval gates if reliability and cost meet their requirements.
+- **Possible trade-off:** Managed runtimes may absorb some custom orchestration code; teams may retain custom components where control, latency, or audit needs justify the maintenance.
+- **Human responsibilities:** Task framing, verification criteria, trust boundaries, and accountability may remain central in higher-impact workflows.
 
-### Horizon 2 (2030-2032): Continual Memory, Multimodal World Models & Cross-Org Agent Networks
+### Horizon 2 (2030-2032): Memory, Multimodal Systems, and Cross-Organization Agents
 
 **Forecast, conditional on technical progress, safe deployment, and workable governance.**
 
-- **What Changes:** Improved episodic memory architectures, safer post-deployment adaptation, and multimodal world models push reliability into complex operations, automated scientific/R&D loops, and structured physical/industrial robotics.
-- **Economic & Protocol Shift:** Cross-enterprise agent-to-agent commerce and delegation (authenticated A2A-class protocols with scoped capability tokens and audit trails) mature.
-- **Where Value Accrues:** Raw foundation model inference commoditizes further; durable moats sit in **proprietary verification environments, domain simulators, canonical provenance-tracked knowledge, and liability-backed trust infrastructure**.
+- **Forecast assumption:** Continued progress in episodic memory and multimodal systems could expand their use in complex operations, research, and structured robotics. Adoption depends on reliability, cost, and safety.
+- **Forecast assumption:** Cross-organization delegation could grow if identity, authorization, interoperability, and audit requirements are met.
+- **Possible business effect:** Verification environments, simulators, provenance, and governance may differentiate deployments. Validate this against each market rather than assuming it will.
 
 ### Horizon 3 (2033-2036): Three Divergent Structural Scenarios
 
@@ -59,13 +59,13 @@ Long-term AI analysis is routinely distorted by naive exponential extrapolation 
 | **B. Asymmetric Verifiable Plateau** | Superhuman autonomy in code/math/digital workflows, while open-ended social, legal, and unstructured physical environments hit persistent reliability and cost walls | Human-in-the-loop hybrid systems endure permanently; deterministic harnesses, verification tooling, and domain-specific UX capture the bulk of economic value |
 | **C. Sovereign & Regulated Fragmentation** | Geopolitical compute/export controls, strict AI liability laws, energy caps, or major autonomous security incidents trigger walled enclaves | Model portability, local/on-prem inference, air-gapped harnesses, cryptographic provenance, and fail-closed compliance become non-negotiable |
 
-## 5. No-Regret Architectural Bets & Falsification Signals
+## 5. Candidate Strategies and Falsification Signals
 
-### Candidate Robust Bets (assumption: useful across the listed scenarios)
+### Candidate strategies (hypotheses to assess against local requirements)
 
 1. **Invest in Verification & Evaluation:** Deterministic test suites, domain simulators, and behavioral regression suites may remain useful across model generations; measure their value against maintenance cost.
 2. **Keep Control Planes Model-Agnostic:** Decouple orchestrator state, tool gateways (MCP), skills (`SKILL.md`), and security policies from any single model vendor.
-3. **Build Canonical Provenance-Tracked Knowledge:** Clean, structured, access-controlled institutional data outperforms uncurated vector dumps under every retrieval architecture.
+3. **Track knowledge provenance:** Structured, access-controlled, provenance-tracked sources may improve freshness and auditability; compare them with simpler retrieval approaches on the target corpus.
 4. **Enforce Least Privilege & Revision-Bound Approvals:** These controls address authorization and audit risks; validate their design against the actual runtime and threat model.
 
 ### Falsification Signals to Track
@@ -77,5 +77,5 @@ Long-term AI analysis is routinely distorted by naive exponential extrapolation 
 ## References
 
 - [METR task-completion time horizons](https://metr.org/time-horizons/)
-- [Model Context Protocol specification](https://modelcontextprotocol.io/specification/2025-11-25)
-- [Agent2Agent protocol announcement](https://developers.googleblog.com/a2a-a-new-era-of-agent-interoperability/)
+- [Model Context Protocol specification, 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28)
+- [A2A protocol specification](https://a2a-protocol.org/latest/specification/)

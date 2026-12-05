@@ -2,7 +2,9 @@
 
 ## 1. Primitive Taxonomy & Three Architectural Planes
 
-Conflating primitives produces context bloat, brittle prompts, and missing security boundaries. Assign every component to exactly one primitive and plane:
+This taxonomy is a design aid, not a required standard. A system may combine
+these responsibilities or omit components it does not need. Map each component
+to its primary responsibility to make ownership and boundaries reviewable.
 
 | Primitive | Core Question | Plane | Invocation / Lifecycle | Must NOT Own |
 | --- | --- | --- | --- | --- |
@@ -16,33 +18,39 @@ Conflating primitives produces context bloat, brittle prompts, and missing secur
 ### The Three Planes
 
 1. **Control Plane:** Owns intent classification, routing topology, durable workflow state machine, budgets/timeouts, concurrency limits, and human approval gates.
-2. **Execution Plane:** Active agents/subagents operating in isolated context windows, constrained by always-on rules and guided on-demand by triggered skills.
-3. **Capability Plane:** Tools and MCP servers exposing read-only, reversible, and irreversible operations behind a deterministic **Tool Gateway** that enforces schemas, allowlists, containment, and redaction.
+2. **Execution Plane:** Agents operating in scoped contexts, constrained by rules and guided by task procedures.
+3. **Capability Plane:** Tools and MCP servers exposing operations. Enforce schemas, authorization, containment, and redaction in the host runtime or gateway; MCP standardizes protocol exchange and does not replace those controls.
 
 ## 2. Internal Anatomy of the Orchestration Layer
 
-Production orchestrators implement six distinct control-plane subsystems:
+One useful control-plane decomposition has six responsibilities. They may be
+implemented together or separately, depending on the system:
 
-1. **Router & Scheduler:** Classifies intent, selects execution topology (single-agent, sequential, parallel, loop, coordinator, or handoff), and schedules stages.
+1. **Router & Scheduler:** Classifies intent, selects an execution topology, and schedules stages. Use deterministic routing for fixed policy; use model classification only where ambiguity requires it, with a validated fallback.
 2. **State & Checkpoint Engine:** Owns durable IDs (`workspace_id`, `workflow_id`, `execution_id`, `attempt_id`), explicit state progression (`created -> planned -> executing -> evaluating -> approved/rejected/failed`), artifact revision IDs, and checkpoints for deterministic resume. **Never infer state transitions from natural-language prose alone.**
 3. **Context & Memory Broker:** Assembles least-necessary scoped context per actor, separates raw transcript history from structured run artifacts, and enforces compaction boundaries.
-4. **Handoff & Protocol Bus:** Enforces typed inter-step contracts across three distinct boundaries:
+4. **Handoff & Protocol Bus:** Defines typed inter-step contracts for the relevant boundaries:
    - *Local Subagent (In-process):* Typed objective, scoped artifact pointers, narrow tool allowlist, schema-validated output.
    - *Remote Peer Agent (A2A):* Agent cards, asynchronous task lifecycle, opaque artifacts across trust boundaries—authenticate callers and treat remote payloads as untrusted data.
-   - *External Capability (MCP / Tool Gateway):* Structured tool arguments and bounded results—MCP is an interoperability protocol, **never** a security boundary.
+   - *External Capability (MCP / Tool Gateway):* Structured tool arguments and bounded results. The host still owns authorization and enforcement.
 5. **Policy, Guardrail & Approval Interceptor:** Enforces input/output guardrails, pre-tool allowlists, sandboxing, and revision-bound human-in-the-loop gates before irreversible actions.
 6. **Observability & Replay:** Emits correlated traces (`run_id`, `attempt_id`, `step_id`), token/latency accounting, failure tags, and deterministic event logs for offline replay.
 
-## 3. Multi-Agent Topologies & Cross-Lab Terminology
+## 3. Multi-Agent Topologies and Framework Examples
+
+The framework entries are examples, not one-to-one equivalents. Anthropic's
+guide notes that its tooling examples have changed; use it here for workflow
+concepts, not current API instructions. Check each framework's current docs
+before applying an API or product label.
 
 | Topology / Pattern | Mechanism | OpenAI (Agents SDK) | Anthropic | Google (Cloud / ADK) | Use When | Avoid When |
 | --- | --- | --- | --- | --- | --- | --- |
-| **Centralized** | Single manager invokes specialists & synthesizes | Manager (`Agent.as_tool`) | Orchestrator-workers | Coordinator / `AgentTool` | Unified UX, central guardrails, fan-out + synthesis | Latency-sensitive linear flows; manager window becomes bottleneck |
-| **Decentralized** | Peers transfer active control directly | Decentralized (`handoffs`) | Routing / scoped delegation | Collaborative `transfer_to_agent` / A2A | Distinct operational phases or triage branches | Need global state audit or unified cross-turn accountability |
-| **Deterministic Pipeline** | Fixed code/graph sequence | Code-driven workflow | Prompt chaining | `SequentialAgent` | Known steps, strict ordering, repeatable transforms | Open-ended tasks requiring dynamic path discovery |
-| **Concurrent Fan-Out** | Independent parallel branches + aggregate | Async parallel calls | Parallelization (sectioning / voting) | `ParallelAgent` | Independent search/review slices or majority voting | Tight sequential data dependencies |
-| **Bounded Critique Loop** | Generator produces; critic verifies until criteria/cap | Guardrail / critic retry | Evaluator-optimizer | `LoopAgent` | Clear acceptance criteria + objective critic | Subjective tasks with no crisp exit condition |
-| **Combined / Hybrid** | Deterministic runtime + coordinator + sub-patterns | Triage handoffs + Manager sub-teams | Lead orchestrator + parallel workers + evaluator | Coordinator + Sequential/Parallel/Loop | Production scale with mixed predictability & ambiguity | Trivial single-domain tasks |
+| **Centralized** | Single manager invokes specialists and synthesizes | Manager (`Agent.as_tool`) | Orchestrator-workers | `AgentTool` or a graph workflow | One agent owns the user-facing answer | Latency-sensitive linear flows; manager window becomes bottleneck |
+| **Decentralized / handoff** | A specialist takes over the active interaction | Handoffs | Specialist routing (not necessarily peer-to-peer) | Agent routing or A2A for cross-runtime peers | Routing should change who owns the next stage | Need one manager to synthesize all results |
+| **Deterministic Pipeline** | Fixed code/graph sequence | Code-driven workflow | Prompt chaining | Graph workflow | Known steps, strict ordering, repeatable transforms | Open-ended tasks requiring dynamic path discovery |
+| **Concurrent Fan-Out** | Independent parallel branches + aggregate | Async parallel calls | Parallelization (sectioning / voting) | Graph workflow with parallel branches | Independent search/review slices | Tight sequential data dependencies |
+| **Bounded Critique Loop** | Generator produces; evaluator checks criteria until pass or cap | Custom code loop | Evaluator-optimizer | Graph or dynamic workflow with an explicit exit condition | Clear acceptance criteria and a bounded retry budget | Subjective work with no usable exit condition |
+| **Combined / Hybrid** | Deterministic runtime combined with model-driven stages | Custom code plus agents or handoffs | Combined patterns | Combined agents or graph workflows | Known steps plus bounded ambiguous decisions | Small tasks where coordination adds no measured value |
 
 ## 4. Reliability, Concurrency & Failure Contracts
 
@@ -56,10 +64,13 @@ Production orchestrators implement six distinct control-plane subsystems:
 
 - **Premature Multi-Agent Sprawl:** Spawning multiple specialists with duplicated contexts for a task one well-tooled agent can handle adds coordination paths and may raise token cost. Measure the overhead on the target workload; do not assume a universal multiplier.
 - **Free-Form Prose Handoffs:** Passing unvalidated chat transcripts between agents causes telephone-game drift. Mandate typed JSON/artifact handoff schemas.
-- **Recursive Subagent Anarchy:** Allowing worker subagents to spawn unbounded nested subagents breaks budget control and trace observability. Restrict orchestration authority to the control plane.
+- **Unbounded Nested Delegation:** Allowing workers to spawn unlimited nested workers makes budgets and traces harder to control. Set explicit delegation limits in the runtime.
 - **Shared Mutable Context Dumping:** Letting every worker append raw tool logs to a single shared conversation triggers context rot across all downstream steps.
 
 ## References
 
-- [Agent2Agent protocol announcement](https://developers.googleblog.com/a2a-a-new-era-of-agent-interoperability/)
-- [Model Context Protocol specification](https://modelcontextprotocol.io/specification/2025-11-25)
+- [OpenAI Agents SDK: Agent orchestration](https://openai.github.io/openai-agents-python/beta/multi_agent/)
+- [Anthropic: Building effective agents](https://www.anthropic.com/research/building-effective-agents)
+- [Google ADK: Multi-agent workflows](https://adk.dev/agents/multi-agents/)
+- [A2A protocol specification](https://a2a-protocol.org/latest/specification/)
+- [MCP specification, 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28)
