@@ -1,0 +1,174 @@
+[
+  {
+    "file": "skill-with-alias.json",
+    "schema": true,
+    "sync": true
+  },
+  {
+    "file": "domain-and-skill.json",
+    "schema": true,
+    "sync": true
+  },
+  {
+    "file": "most-dependencies.json",
+    "schema": true,
+    "sync": true
+  },
+  {
+    "file": "without-publishing-fields.json",
+    "schema": false,
+    "sync": true,
+    "reason": "sync reads only $schema, name, and dependencies; the schema also describes AddSkill's domain manifests."
+  },
+  {
+    "file": "unknown-top-level-field.json",
+    "schema": false,
+    "sync": true,
+    "reason": "sync ignores top-level fields it does not use."
+  },
+  {
+    "file": "without-dependencies.json",
+    "schema": true,
+    "sync": false,
+    "errors": [
+      "Declare 1\u201364 dependencies"
+    ],
+    "reason": "A domain manifest needs no dependencies; a team manifest does."
+  },
+  {
+    "file": "empty-dependencies.json",
+    "schema": false,
+    "sync": false,
+    "errors": [
+      "Declare 1\u201364 dependencies"
+    ]
+  },
+  {
+    "file": "too-many-dependencies.json",
+    "schema": false,
+    "sync": false,
+    "errors": [
+      "Declare 1\u201364 dependencies"
+    ]
+  },
+  {
+    "file": "other-marketplace.json",
+    "schema": false,
+    "sync": false,
+    "errors": [
+      "dependencies[0]: marketplace must be addskill"
+    ]
+  },
+  {
+    "file": "long-domain.json",
+    "schema": false,
+    "sync": false,
+    "errors": [
+      "dependencies[0]: domain is not a valid name"
+    ]
+  },
+  {
+    "file": "two-selectors.json",
+    "schema": false,
+    "sync": false,
+    "errors": [
+      "dependencies[0]: select exactly one skill or domain"
+    ]
+  },
+  {
+    "file": "no-selector.json",
+    "schema": false,
+    "sync": false,
+    "errors": [
+      "dependencies[0]: select exactly one skill or domain"
+    ]
+  },
+  {
+    "file": "unknown-dependency-field.json",
+    "schema": false,
+    "sync": false,
+    "errors": [
+      "dependencies[0]: unknown field ref"
+    ]
+  },
+  {
+    "file": "version-range.json",
+    "schema": false,
+    "sync": false,
+    "errors": [
+      "dependencies[0]: version must be an exact stable version"
+    ]
+  },
+  {
+    "file": "empty-expose-map.json",
+    "schema": false,
+    "sync": false,
+    "errors": [
+      "dependencies[0]: expose must be"
+    ]
+  },
+  {
+    "file": "invalid-alias.json",
+    "schema": false,
+    "sync": false,
+    "errors": [
+      "dependencies[0]: alias for second-brain is not a valid name"
+    ]
+  },
+  {
+    "file": "reserved-alias.json",
+    "schema": true,
+    "sync": false,
+    "errors": [
+      "dependencies[0]: alias for second-brain is not a valid name"
+    ],
+    "reason": "The schema does not express Windows device names."
+  },
+  {
+    "file": "reserved-name.json",
+    "schema": true,
+    "sync": false,
+    "errors": [
+      "name is not a valid name"
+    ],
+    "reason": "The schema does not express Windows device names."
+  },
+  {
+    "file": "oversized-version.json",
+    "schema": true,
+    "sync": false,
+    "errors": [
+      "dependencies[0]: version must be an exact stable version"
+    ],
+    "reason": "The schema does not limit the size of a version number."
+  },
+  {
+    "file": "alias-outside-selection.json",
+    "schema": true,
+    "sync": false,
+    "errors": [
+      "dependencies[0]: expose names other-skill, which this dependency does not select"
+    ],
+    "reason": "The schema cannot compare an alias map with the selector."
+  },
+  {
+    "file": "clashing-names.json",
+    "schema": true,
+    "sync": false,
+    "errors": [
+      "dependencies[1]: conflicting skill name team-brain"
+    ],
+    "reason": "The schema cannot compare dependencies."
+  },
+  {
+    "file": "several-mistakes.json",
+    "schema": false,
+    "sync": false,
+    "errors": [
+      "dependencies[0]: marketplace must be addskill",
+      "dependencies[1]: version must be an exact stable version",
+      "dependencies[2]: expected an object",
+      "dependencies[3]: expose must be"
+    ]
+  }
+]

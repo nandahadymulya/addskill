@@ -28,6 +28,29 @@ user-invocable in Claude Code. With `false` or omitted, Claude Code hides
 those imported skills from the user menu. Other clients do not get that
 Claude-specific flag.
 
+## Manifest rules
+
+`sync` checks the whole manifest before it fetches anything and lists every
+problem it can find there:
+
+- `$schema` is `../../schemas/v1/plugin.schema.json`, and `name` is a valid name.
+- The file is at most 64 KiB and declares 1 to 64 dependencies.
+- Each dependency names the `addskill` marketplace, an exact `version`, and
+  exactly one `skill` or `domain`. Domain names have at most 55 characters.
+- Skill names and aliases are lowercase slugs that are not Windows device names.
+- An alias for a `skill` dependency names that skill, and no two dependencies
+  claim the same name.
+
+Aliases for a domain's skills, other name clashes involving a domain, and the
+total size are checked after fetching.
+
+`sync` ignores `version`, `description`, `author`, `license`, and other
+top-level fields. The [plugin schema](../schemas/v1/plugin.schema.json) requires
+the first four and rejects unknown fields, because it also describes AddSkill's
+own domains. It also cannot express some of the rules above. The
+[shared examples](../tests/fixtures/team-manifests/index.json) list where the
+two differ.
+
 ## Install interactively
 
 From the project that will use the skills, give AddSkill a link to the

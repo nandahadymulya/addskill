@@ -1,0 +1,17 @@
+{
+  "$schema": "../../schemas/v1/plugin.schema.json",
+  "name": "aux",
+  "version": "0.1.0",
+  "description": "Synthetic example",
+  "author": {
+    "name": "Example"
+  },
+  "license": "MIT",
+  "dependencies": [
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "second-brain"
+    }
+  ]
+}

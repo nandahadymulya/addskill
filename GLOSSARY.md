@@ -16,6 +16,14 @@ _Avoid_: Category, bundle
 A self-contained package of agent instructions that belongs to exactly one domain.
 _Avoid_: Prompt, command
 
+**Team manifest**:
+A domain manifest kept outside the catalog that declares which catalog skills a project should receive.
+_Avoid_: Plugin file, team plugin
+
+**Dependency**:
+One entry in a team manifest that selects a single skill or a whole domain at an exact version.
+_Avoid_: Import, reference
+
 **Installable catalog**:
 A catalog in which every skill and every listed domain can be installed, including under an alias or for any supported client. Conflicts with files already in a user's project do not count against it.
 _Avoid_: Valid catalog

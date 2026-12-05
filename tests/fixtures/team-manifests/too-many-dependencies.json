@@ -1,0 +1,337 @@
+{
+  "$schema": "../../schemas/v1/plugin.schema.json",
+  "name": "team-brain",
+  "version": "0.1.0",
+  "description": "Synthetic example",
+  "author": {
+    "name": "Example"
+  },
+  "license": "MIT",
+  "dependencies": [
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "skill-0"
+    },
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "skill-1"
+    },
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "skill-2"
+    },
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "skill-3"
+    },
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "skill-4"
+    },
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "skill-5"
+    },
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "skill-6"
+    },
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "skill-7"
+    },
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "skill-8"
+    },
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "skill-9"
+    },
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "skill-10"
+    },
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "skill-11"
+    },
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "skill-12"
+    },
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "skill-13"
+    },
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "skill-14"
+    },
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "skill-15"
+    },
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "skill-16"
+    },
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "skill-17"
+    },
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "skill-18"
+    },
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "skill-19"
+    },
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "skill-20"
+    },
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "skill-21"
+    },
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "skill-22"
+    },
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "skill-23"
+    },
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "skill-24"
+    },
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "skill-25"
+    },
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "skill-26"
+    },
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "skill-27"
+    },
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "skill-28"
+    },
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "skill-29"
+    },
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "skill-30"
+    },
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "skill-31"
+    },
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "skill-32"
+    },
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "skill-33"
+    },
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "skill-34"
+    },
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "skill-35"
+    },
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "skill-36"
+    },
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "skill-37"
+    },
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "skill-38"
+    },
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "skill-39"
+    },
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "skill-40"
+    },
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "skill-41"
+    },
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "skill-42"
+    },
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "skill-43"
+    },
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "skill-44"
+    },
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "skill-45"
+    },
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "skill-46"
+    },
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "skill-47"
+    },
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "skill-48"
+    },
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "skill-49"
+    },
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "skill-50"
+    },
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "skill-51"
+    },
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "skill-52"
+    },
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "skill-53"
+    },
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "skill-54"
+    },
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "skill-55"
+    },
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "skill-56"
+    },
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "skill-57"
+    },
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "skill-58"
+    },
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "skill-59"
+    },
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "skill-60"
+    },
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "skill-61"
+    },
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "skill-62"
+    },
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "skill-63"
+    },
+    {
+      "marketplace": "addskill",
+      "version": "0.1.0",
+      "skill": "skill-64"
+    }
+  ]
+}

@@ -1,27 +1,24 @@
 use crate::args::{Client, SyncArgs};
-use crate::catalog::{portable_component, valid_slug, Files, MAX_INSTALL};
+use crate::catalog::{Files, MAX_INSTALL};
 use crate::install::{
     create_skills, ensure_dir, fetch_snapshot, is_real_dir, require_absent, NewSkill, Record,
-    Reference, Target,
+    Reference,
 };
+use crate::team_manifest;
 use crate::Result;
-use serde_json::{Map, Value};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::io::{ErrorKind, Read};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
-const MAX_MANIFEST: u64 = 64 * 1024;
-const MAX_DEPENDENCIES: usize = 64;
-
 fn read_bounded(reader: impl Read) -> Result<Vec<u8>> {
     let mut bytes = Vec::new();
     reader
-        .take(MAX_MANIFEST + 1)
+        .take(team_manifest::MAX_BYTES + 1)
         .read_to_end(&mut bytes)
         .map_err(|e| format!("Cannot read manifest: {e}"))?;
-    if bytes.len() as u64 > MAX_MANIFEST {
+    if bytes.len() as u64 > team_manifest::MAX_BYTES {
         return Err("Manifest exceeds 64 KiB.".into());
     }
     Ok(bytes)
@@ -105,21 +102,6 @@ fn read_manifest(input: &str, root: &Path) -> Result<Vec<u8>> {
     read_bounded(fs::File::open(&path).map_err(|e| format!("Cannot open {}: {e}", path.display()))?)
 }
 
-fn dependency_value<'a>(entry: &'a Map<String, Value>, key: &str) -> Result<Option<&'a str>> {
-    entry
-        .get(key)
-        .map(|value| {
-            value
-                .as_str()
-                .ok_or_else(|| format!("{key} must be a string."))
-        })
-        .transpose()
-}
-
-fn named(value: &str, max: usize) -> bool {
-    valid_slug(value, max) && portable_component(value)
-}
-
 /// Applies the alias and, when `user_invocable` is set, the Claude Code flag.
 pub(crate) fn adjust(
     files: &mut Files,
@@ -196,71 +178,24 @@ fn select(
     input: &str,
     local_source: Option<&Path>,
 ) -> Result<BTreeMap<String, Selected>> {
-    let manifest: Value = serde_json::from_slice(&read_manifest(input, root)?)
-        .map_err(|e| format!("Invalid team manifest: {e}"))?;
-    if manifest["$schema"] != "../../schemas/v1/plugin.schema.json"
-        || !manifest["name"]
-            .as_str()
-            .is_some_and(|name| named(name, 64))
-    {
-        return Err("Expected an AddSkill v1 plugin manifest with a valid name.".into());
-    }
-    let entries = manifest["dependencies"]
-        .as_array()
-        .filter(|items| !items.is_empty() && items.len() <= MAX_DEPENDENCIES)
-        .ok_or("Declare 1–64 dependencies in the plugin manifest.")?;
+    let dependencies = team_manifest::read(&read_manifest(input, root)?)
+        .map_err(|problems| format!("Invalid team manifest:\n  {}", problems.join("\n  ")))?;
     let mut selected = BTreeMap::new();
     let mut bytes = 0;
-    for value in entries {
-        let entry = value
-            .as_object()
-            .ok_or("Expected an object in dependencies.")?;
-        if entry
+    for dependency in dependencies {
+        let reference = Reference::tag(&dependency.tag)?;
+        let source = fetch_snapshot(root, local_source, &reference, &dependency.target(), true)?;
+        if let Some(name) = dependency
+            .aliases
             .keys()
-            .any(|k| !["marketplace", "version", "skill", "domain", "expose"].contains(&k.as_str()))
+            .find(|name| !source.skills.contains_key(*name))
         {
-            return Err("Unknown dependency field.".into());
-        }
-        if entry.get("marketplace").and_then(Value::as_str) != Some("addskill") {
-            return Err(
-                "This sync command only resolves dependencies from the addskill marketplace."
-                    .into(),
-            );
-        }
-        let version =
-            dependency_value(entry, "version")?.ok_or("Dependency is missing version.")?;
-        let tag = format!("v{version}");
-        let reference = Reference::tag(&tag)?;
-        let target = match (
-            dependency_value(entry, "skill")?,
-            dependency_value(entry, "domain")?,
-        ) {
-            (Some(name), None) if named(name, 64) => Target::Skill(name),
-            (None, Some(name)) if named(name, 55) => Target::Domain(name),
-            _ => return Err("A dependency must select exactly one valid skill or domain.".into()),
-        };
-        let expose = entry.get("expose");
-        if expose.is_some_and(|v| !v.is_boolean() && !v.as_object().is_some_and(|o| !o.is_empty()))
-        {
-            return Err("expose must be true, false, or a nonempty alias map.".into());
-        }
-        let aliases = expose.and_then(Value::as_object);
-        let source = fetch_snapshot(root, local_source, &reference, &target, true)?;
-        if let Some(aliases) = aliases {
-            for (name, alias) in aliases {
-                if !source.skills.contains_key(name)
-                    || !alias.as_str().is_some_and(|a| named(a, 64))
-                {
-                    return Err(format!("Invalid alias or unselected skill: {name}."));
-                }
-            }
+            return Err(format!("Invalid alias or unselected skill: {name}."));
         }
         for (upstream, files) in source.skills {
-            let alias = aliases
-                .and_then(|m| m.get(&upstream))
-                .and_then(Value::as_str);
-            let exposed = expose == Some(&Value::Bool(true)) || alias.is_some();
-            let alias = alias.unwrap_or(&upstream).to_owned();
+            let alias = dependency.aliases.get(&upstream);
+            let exposed = dependency.expose_all || alias.is_some();
+            let alias = alias.unwrap_or(&upstream).clone();
             if selected.contains_key(&alias) {
                 return Err(format!("Conflicting skill name: {alias}."));
             }
@@ -272,7 +207,7 @@ fn select(
                 alias,
                 Selected {
                     upstream,
-                    version: version.into(),
+                    version: dependency.version.clone(),
                     commit: source.commit.clone(),
                     exposed,
                     files,
