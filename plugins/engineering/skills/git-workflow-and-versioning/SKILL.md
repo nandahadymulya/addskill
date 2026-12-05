@@ -2,9 +2,10 @@
 name: git-workflow-and-versioning
 description: >-
   Organizes work in Git using safe branch changes, focused commits, and
-  deliberate synchronization. Use when preparing a branch, splitting staged
-  changes, reconciling with upstream, or recording release intent.
-  Do not use to draft issues or PRs, configure CI, or publish a release.
+  deliberate synchronization. Use when moving a commit, preparing a branch,
+  splitting staged changes, reconciling with upstream, reporting whether a
+  branch is in sync, or recording release intent. Do not use to draft issues
+  or PRs, configure CI, or publish a release.
 compatibility: Requires Git and access to the target checkout.
 metadata:
   author: nandahadymulya
@@ -19,6 +20,7 @@ Put a focused change on the agreed branch and verify exactly what Git recorded.
 ## When to Use
 
 - Prepare a branch, organize commits, reconcile with upstream, or record release intent.
+- Move a commit to another branch, or report whether a branch is in sync with upstream.
 - Use the appropriate handoff, CI, or release workflow for issues, pull requests, pipelines, or publication.
 
 ## Core Process
