@@ -111,9 +111,9 @@ fixture("missing logo", { overrides: { metadata: { logo: "assets/missing.svg" } 
 fixture("client sidecar", { sidecar: true, exit: 1, expected: "belongs in a client adapter" });
 fixture("argument substitution", { body: "Use `$ARGUMENTS` or `$1`.", exit: 1, expected: "client-specific argument substitution" });
 fixture("inline shell", { body: "Run !`echo example`.", exit: 1, expected: "client-specific inline shell execution" });
-const cliArguments = readFileSync(new URL("../cli/src/args.rs", import.meta.url), "utf8");
+const cliClients = readFileSync(new URL("../cli/src/client.rs", import.meta.url), "utf8");
 const installDirectories = new Set(
-  [...cliArguments.matchAll(/=> "(\.[a-z]+)",/g)].map((match) => match[1]),
+  [...cliClients.matchAll(/=> "(\.[a-z]+)",/g)].map((match) => match[1]),
 );
 test("reads every install directory from the CLI", () => {
   assert.deepEqual([...installDirectories].sort(), [".agents", ".claude", ".grok"]);

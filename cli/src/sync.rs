@@ -1,5 +1,6 @@
-use crate::args::{Client, SyncArgs};
+use crate::args::SyncArgs;
 use crate::catalog::{Files, MAX_INSTALL};
+use crate::client::Client;
 use crate::install::{
     create_skills, ensure_dir, fetch_snapshot, is_real_dir, require_absent, NewSkill, Record,
     Reference,
@@ -220,7 +221,7 @@ fn select(
 
 struct Destination {
     directory: &'static str,
-    claude: bool,
+    user_invocable: bool,
     skills: BTreeMap<String, Selected>,
 }
 
@@ -248,7 +249,7 @@ impl Plan {
             if !directories.insert(directory) {
                 continue;
             }
-            let claude = matches!(client, Client::Claude);
+            let user_invocable = client.writes_user_invocable();
             let mut skills = BTreeMap::new();
             for (alias, item) in &selected {
                 let mut files = item.files.clone();
@@ -256,7 +257,7 @@ impl Plan {
                     &mut files,
                     &item.upstream,
                     alias,
-                    claude.then_some(item.exposed),
+                    user_invocable.then_some(item.exposed),
                 )?;
                 skills.insert(
                     alias.clone(),
@@ -271,7 +272,7 @@ impl Plan {
             }
             destinations.push(Destination {
                 directory,
-                claude,
+                user_invocable,
                 skills,
             });
         }
@@ -313,7 +314,7 @@ impl Plan {
                     local: self.local,
                     notices: true,
                     upstream: item.upstream.clone(),
-                    user_invocable: dest.claude.then_some(item.exposed),
+                    user_invocable: dest.user_invocable.then_some(item.exposed),
                 },
             }));
         }

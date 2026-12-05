@@ -1,4 +1,5 @@
-use clap::{Args, Parser, Subcommand, ValueEnum};
+use crate::client::Client;
+use clap::{Args, Parser, Subcommand};
 use clap_complete::Shell;
 use std::path::PathBuf;
 
@@ -140,44 +141,4 @@ pub enum InstallTarget {
         /// Lowercase domain name from marketplace.json
         name: String,
     },
-}
-
-#[derive(Clone, Copy, ValueEnum)]
-pub enum Client {
-    Claude,
-    Codex,
-    Gemini,
-    Cursor,
-    Grok,
-    Antigravity,
-}
-
-impl Client {
-    pub const ALL: [Self; 6] = [
-        Self::Claude,
-        Self::Codex,
-        Self::Gemini,
-        Self::Cursor,
-        Self::Grok,
-        Self::Antigravity,
-    ];
-
-    pub fn label(self) -> &'static str {
-        match self {
-            Self::Claude => "Claude Code",
-            Self::Codex => "Codex",
-            Self::Gemini => "Gemini CLI",
-            Self::Cursor => "Cursor / Grok Build Agents Window",
-            Self::Grok => "Grok Build Terminal UI",
-            Self::Antigravity => "Antigravity",
-        }
-    }
-
-    pub fn directory(self) -> &'static str {
-        match self {
-            Self::Claude => ".claude",
-            Self::Codex | Self::Gemini | Self::Cursor | Self::Antigravity => ".agents",
-            Self::Grok => ".grok",
-        }
-    }
 }

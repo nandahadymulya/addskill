@@ -1,5 +1,6 @@
 mod args;
 mod catalog;
+mod client;
 mod install;
 mod sync;
 mod team_manifest;
