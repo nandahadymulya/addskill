@@ -1,7 +1,7 @@
 {
   "$schema": "../../schemas/v1/plugin.schema.json",
   "name": "addskill-audio",
-  "version": "0.4.3",
+  "version": "0.5.0",
   "description": "Verify audio changes with repeatable signal and listening checks.",
   "author": {
     "name": "Nanda Hady Mulya",

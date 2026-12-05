@@ -1,7 +1,7 @@
 {
   "$schema": "../../schemas/v1/plugin.schema.json",
   "name": "addskill-tooling",
-  "version": "0.4.3",
+  "version": "0.5.0",
   "description": "Scaffold Git repositories and create, validate, and evaluate portable agent skills.",
   "author": {
     "name": "Nanda Hady Mulya",

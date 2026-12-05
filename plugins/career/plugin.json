@@ -1,7 +1,7 @@
 {
   "$schema": "../../schemas/v1/plugin.schema.json",
   "name": "addskill-career",
-  "version": "0.4.3",
+  "version": "0.5.0",
   "description": "Find open roles, tailor resumes, and prepare applications for specific job postings.",
   "author": {
     "name": "Nanda Hady Mulya",

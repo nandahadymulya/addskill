@@ -1,5 +1,15 @@
 # addskill
 
+## 0.5.0
+
+### Minor Changes
+
+- ce5531b: Add an agent engineering skill for agentic system architecture, evaluation, and security.
+
+### Patch Changes
+
+- 043a8f0: Correct the agent engineering reference links and qualify a long-range forecast.
+
 ## 0.4.3
 
 ### Patch Changes
