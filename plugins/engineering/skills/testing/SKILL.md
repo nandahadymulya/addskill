@@ -29,6 +29,13 @@ Map acceptance criteria to observed results and expose gaps in release or review
 3. Distinguish failed product assertions, broken fixtures, environment
    blockers, and checks that were never run. Retry a flaky check only if
    the original failure remains visible in the report.
+4. Set the overall result from the per-criterion evidence. Keep every
+   observed requirement failure visible. A required scenario that is blocked,
+   unrun, or invalid prevents a complete pass, so name the smallest check
+   that would close the gap. Ask when a missing criterion would change the
+   verdict, and set no verdict on proposed criteria. For example: "Create flow
+   passed. Duplicate detection is blocked by a missing fixture. Verification
+   is incomplete."
 
 ## Common Rationalizations
 
@@ -43,4 +50,5 @@ Map acceptance criteria to observed results and expose gaps in release or review
 ## Verification
 
 - [ ] Report the revision, environment, scenario, command or action, observed result, and any gap for each criterion.
-- [ ] State what evidence would close a blocked criterion.
+- [ ] The overall result matches the per-criterion evidence, with no complete pass while a required scenario is blocked, unrun, or invalid.
+- [ ] Name the smallest check that would close each gap.

@@ -1,10 +1,11 @@
 #!/bin/sh
 set -eu
 
-if [ "$#" -ne 2 ] || [ "$1" != claude ] || [ -z "$2" ]; then
-  printf 'Usage: %s claude <repository-root>\n' "$0" >&2
+if [ "$#" -ne 2 ] || [ -z "$2" ] || { [ "$1" != claude ] && [ "$1" != claude-import ]; }; then
+  printf 'Usage: %s claude|claude-import <repository-root>\n' "$0" >&2
   exit 2
 fi
+mode=$1
 
 if ! CDPATH= cd -- "$2"; then
   exit 1
@@ -19,7 +20,20 @@ is_expected_link() {
   [ -L CLAUDE.md ] && [ "$(readlink CLAUDE.md)" = AGENTS.md ]
 }
 
-if is_expected_link; then
+is_expected_import() {
+  [ -f CLAUDE.md ] && [ ! -L CLAUDE.md ] || return 1
+  first=
+  IFS= read -r first <CLAUDE.md || :
+  [ "$first" = @AGENTS.md ]
+}
+
+# A valid import works with or without symlinks, so either mode keeps it.
+if is_expected_import; then
+  printf 'CLAUDE.md already imports AGENTS.md.\n'
+  exit 0
+fi
+
+if [ "$mode" = claude ] && is_expected_link; then
   printf 'CLAUDE.md already points to AGENTS.md.\n'
   exit 0
 fi
@@ -27,6 +41,16 @@ fi
 if [ -e CLAUDE.md ] || [ -L CLAUDE.md ]; then
   printf 'Preserving the existing CLAUDE.md; no changes made.\n' >&2
   exit 1
+fi
+
+if [ "$mode" = claude-import ]; then
+  printf '@AGENTS.md\n' >CLAUDE.md
+  if ! is_expected_import; then
+    printf 'Could not verify CLAUDE.md as an import of AGENTS.md.\n' >&2
+    exit 1
+  fi
+  printf 'Created CLAUDE.md importing AGENTS.md.\n'
+  exit 0
 fi
 
 ln -s AGENTS.md CLAUDE.md

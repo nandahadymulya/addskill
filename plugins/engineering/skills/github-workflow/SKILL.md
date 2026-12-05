@@ -1,10 +1,10 @@
 ---
 name: github-workflow
 description: >-
-  Drafts or updates a GitHub issue, issue form, or pull request using the
-  target repository's conventions. Use when preparing a reviewable handoff
-  or linking work to existing issues. Do not use for pipeline configuration
-  or a request to merge without preparing a handoff.
+  Drafts and updates GitHub issues, issue forms, and pull requests. Use when
+  preparing a reviewable handoff in the target repository's conventions or
+  linking work to existing issues. Do not use for pipeline configuration or a
+  request to merge without preparing a handoff.
 metadata:
   author: nandahadymulya
 ---
@@ -25,12 +25,20 @@ Prepare a reviewable GitHub handoff grounded in the repository and its conventio
 - **Issue:** search for existing open and closed reports when available.
   Separate observed behavior, expected behavior, and reproduction. For a
   feature, capture the user outcome and independently checkable criteria.
-  Verify labels against the target repository rather than guessing.
+  Verify labels against the target repository rather than guessing. Record
+  what the duplicate search and label check found, or that they could not run.
 - **Pull request:** confirm the base and head, read the actual diff, and
   explain the intent and risk. List checks that ran and call out ones that
   did not. Describe rollout only when the repository or maintainer confirms it.
 - **Issue form:** start from the current templates and preserve existing
-  routing. Check that the YAML parses and every field has a clear purpose.
+  routing. Check that the YAML parses, inspect validation and required
+  fields, and confirm that every field has a clear purpose. Check that routed
+  labels and destinations still exist, and flag any you cannot confirm.
+
+In the handoff, name the target repository and artifact, separate verified
+facts from unknowns, and record any external action still awaiting
+authorization. For example: "The issue form YAML parses. The label and triage
+destination need repository confirmation."
 
 A draft is not permission to create, comment, close, merge, or push. Follow
 the user's authorization and the target repository's review rules.
@@ -48,4 +56,6 @@ the user's authorization and the target repository's review rules.
 ## Verification
 
 - [ ] Issues have a reproducible observation or independently checkable feature criteria.
-- [ ] Pull requests match the actual refs and diff and report checks accurately. Issue forms parse and preserve routing.
+- [ ] Pull requests match the actual refs and diff and report checks accurately.
+- [ ] Issue forms parse, preserve routing, and report the status of required fields and routed destinations.
+- [ ] The target, unknowns, and pending authorization are named.

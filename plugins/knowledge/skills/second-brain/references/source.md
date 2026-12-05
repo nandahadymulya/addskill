@@ -1,6 +1,6 @@
 # Source record template
 
-Use one Markdown record per origin and version. Store it in the source
+Use one Markdown record per distinct capture. Store it in the source
 directory designated by the consuming project, using
 `YYYY-MM-DD-short-title.md` if no local naming rule exists. Use the capture
 date. Add a short revision suffix to disambiguate captures.
@@ -9,7 +9,8 @@ date. Add a short revision suffix to disambiguate captures.
   **Origin**. Use a stable reference the owner can verify. Do not invent a URL
   for a private source.
 - Record the version, commit, document date, or `unknown` as **Source
-  revision**. **Captured** is the actual capture date in `YYYY-MM-DD`.
+  revision**. Two records with the same origin and `unknown` can hold
+  different evidence. **Captured** is the actual capture date in `YYYY-MM-DD`.
 - In **Evidence**, keep the exact authorized excerpt in a plain-text fence, or
   use a stable locator when the material should stay in its original system. If
   the evidence contains fences, use a longer enclosing fence. Put conclusions in
