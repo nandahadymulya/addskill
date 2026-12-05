@@ -1,5 +1,6 @@
-use crate::args::{Client, InstallArgs, InstallTarget};
+use crate::args::{InstallArgs, InstallTarget};
 use crate::catalog::{self, git, valid_slug, CommitTree, Files, SkillFiles};
+use crate::client::Client;
 use crate::Result;
 use serde_json::Value;
 use std::fs::{self, OpenOptions};

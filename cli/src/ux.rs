@@ -1,6 +1,7 @@
-use crate::args::Client;
+use crate::client::Client;
 use crate::sync::Plan;
 use crate::Result;
+use clap::ValueEnum;
 use crossterm::{
     cursor::{Hide, MoveTo, MoveToColumn, Show},
     event::{self, Event, KeyCode, KeyEventKind, KeyModifiers},
@@ -63,7 +64,8 @@ fn choose_clients() -> io::Result<Option<Vec<Client>>> {
     let _screen = Screen::open(true)?;
     let mut out = io::stderr().lock();
     let mut cursor = 0;
-    let mut checked = [false; Client::ALL.len()];
+    let clients = Client::value_variants();
+    let mut checked = vec![false; clients.len()];
     loop {
         queue!(
             out,
@@ -71,7 +73,7 @@ fn choose_clients() -> io::Result<Option<Vec<Client>>> {
             Clear(ClearType::All),
             Print("Select clients\r\n\r\n")
         )?;
-        for (index, client) in Client::ALL.iter().enumerate() {
+        for (index, client) in clients.iter().enumerate() {
             let pointer = if index == cursor { ">" } else { " " };
             let mark = if checked[index] { "x" } else { " " };
             queue!(
@@ -85,15 +87,15 @@ fn choose_clients() -> io::Result<Option<Vec<Client>>> {
         )?;
         out.flush()?;
         match next_key()? {
-            KeyCode::Up => cursor = (cursor + Client::ALL.len() - 1) % Client::ALL.len(),
-            KeyCode::Down => cursor = (cursor + 1) % Client::ALL.len(),
+            KeyCode::Up => cursor = (cursor + clients.len() - 1) % clients.len(),
+            KeyCode::Down => cursor = (cursor + 1) % clients.len(),
             KeyCode::Char(' ') => checked[cursor] = !checked[cursor],
             KeyCode::Enter if checked.contains(&true) => {
                 return Ok(Some(
-                    Client::ALL
-                        .into_iter()
+                    clients
+                        .iter()
                         .zip(checked)
-                        .filter_map(|(client, selected)| selected.then_some(client))
+                        .filter_map(|(client, selected)| selected.then_some(*client))
                         .collect(),
                 ));
             }

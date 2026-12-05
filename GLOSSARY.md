@@ -16,6 +16,10 @@ _Avoid_: Category, bundle
 A self-contained package of agent instructions that belongs to exactly one domain.
 _Avoid_: Prompt, command
 
+**Client**:
+A coding tool that reads skills from a project directory. Several clients may share one directory.
+_Avoid_: Agent, IDE, target
+
 **Team manifest**:
 A domain manifest kept outside the catalog that declares which catalog skills a project should receive.
 _Avoid_: Plugin file, team plugin
