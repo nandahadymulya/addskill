@@ -28,11 +28,11 @@ system's traces and task evaluations.
    - Applies progressive compaction: truncate/externalize bulky older tool outputs to files, preserve exact failing stack traces and file paths, and summarize completed milestones cleanly rather than keeping raw noisy logs.
 3. **Environment & Sandbox Substrate:**
    - Provides isolated execution (containers, VMs, ephemeral sandboxes, or Git worktrees), deterministic bootstrap scripts (`init.sh` / healthchecks), and **filesystem-as-external-memory** so large artifacts live on disk and are inspected via targeted slices.
-   - Enforces **Agent-Computer Interface (ACI)** ergonomics: consolidated high-value tools, unambiguous enum/parameter schemas, paginated/bounded tool responses, and corrective error messages explaining *why* a call failed and valid alternatives.
+   - Enforces **Agent-Computer Interface (ACI)** ergonomics: consolidated high-value tools, unambiguous enum/parameter schemas, paginated/bounded tool responses, and corrective error messages explaining _why_ a call failed and valid alternatives.
 4. **Multi-Session Shift-Work Continuity (Initializer + Worker):**
    - Complex tasks exceed one context window. Treat every fresh session like a new engineer starting a shift with zero memory:
-   - *Initializer Pass (run once):* Converts the high-level spec into an immutable-structure **feature/task ledger** (e.g., JSON list of atomic requirements with `passes: false`), sets up reproducible environment scripts, and writes initial repo/progress state.
-   - *Worker Passes (iterated per fresh session):* Each session runs a fixed cold-start ritual: inspect working directory + git log + progress notes + feature ledger -> pick **one** bounded task -> implement -> verify end-to-end -> leave repo clean -> commit with descriptive message -> update progress notes.
+   - _Initializer Pass (run once):_ Converts the high-level spec into an immutable-structure **feature/task ledger** (e.g., JSON list of atomic requirements with `passes: false`), sets up reproducible environment scripts, and writes initial repo/progress state.
+   - _Worker Passes (iterated per fresh session):_ Each session runs a fixed cold-start ritual: inspect working directory + git log + progress notes + feature ledger -> pick **one** bounded task -> implement -> verify end-to-end -> leave repo clean -> commit with descriptive message -> update progress notes.
 5. **Deterministic Verification & Backpressure:**
    - **Never trust self-reported prose ("everything works").**
    - Wire mechanical truth sources directly into the loop: compilers, static types, linters, unit/integration tests, schema validators, and real runtime/headless browser checks.
@@ -47,10 +47,10 @@ often outperformed hand-built domain rules in AI research. Applying this idea
 to harness design is a useful hypothesis, not a guarantee that any particular
 prompt or runtime component should be removed.
 
-| Classify Every Harness Component | Action | Examples |
-| --- | --- | --- |
-| **Permanent Engineering Invariant** | **Keep & harden.** Stronger models do not remove the need for trust boundaries or mechanical truth. | Sandboxing, least-privilege tool gateways, deterministic tests/typecheckers, idempotency, budget caps, human approval gates, audit logs. |
-| **Model-Compensating Scaffolding** | **Keep modular & test for deletion.** Strip away as soon as newer models outperform without it. | Micro-managed chain-of-thought templates, rigid multi-step prompt hints, brittle regex output parsers, forced intermediate summaries on small tasks. |
+| Classify Every Harness Component    | Action                                                                                              | Examples                                                                                                                                             |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Permanent Engineering Invariant** | **Keep & harden.** Stronger models do not remove the need for trust boundaries or mechanical truth. | Sandboxing, least-privilege tool gateways, deterministic tests/typecheckers, idempotency, budget caps, human approval gates, audit logs.             |
+| **Model-Compensating Scaffolding**  | **Keep modular & test for deletion.** Strip away as soon as newer models outperform without it.     | Micro-managed chain-of-thought templates, rigid multi-step prompt hints, brittle regex output parsers, forced intermediate summaries on small tasks. |
 
 Compare minimal and current scaffolding on the same evaluation suite after a
 material model change. Remove a component only when measured results and
@@ -58,14 +58,14 @@ operational requirements support doing so.
 
 ## 4. Long-Horizon Debugging Playbook
 
-| Symptom | Likely Root Cause | Concrete Fix |
-| --- | --- | --- |
-| Agent declares victory with half-broken features | Context anxiety; missing external ledger; generator self-grading | Add Initializer feature ledger (`passes` boolean only flip-able after tests) + independent verifier pass |
-| Fresh session repeatedly spends too long re-orienting | Missing bootstrap steps, noisy repo layout, or no progress artifact | Try a reproducible bootstrap script and concise structured progress record |
-| Quality collapses mid-run after big tool read | Context rot from unpruned raw logs/dumps | Truncate tool returns at gateway, write large outputs to temp files, search with targeted line ranges |
-| Agent repeats same broken fix 5 times | Missing doom-loop detector or uninformative tool error | Add edit/error fingerprinting circuit breaker + actionable ACI error hints |
-| Errors can compound over many dependent steps | Under the simplifying assumption of independent 95% success per step, $0.95^{40} \approx 0.13$ | Measure task-level reliability and use checkpoints plus deterministic verification where applicable |
+| Symptom                                               | Likely Root Cause                                                                              | Concrete Fix                                                                                             |
+| ----------------------------------------------------- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Agent declares victory with half-broken features      | Context anxiety; missing external ledger; generator self-grading                               | Add Initializer feature ledger (`passes` boolean only flip-able after tests) + independent verifier pass |
+| Fresh session repeatedly spends too long re-orienting | Missing bootstrap steps, noisy repo layout, or no progress artifact                            | Try a reproducible bootstrap script and concise structured progress record                               |
+| Quality collapses mid-run after big tool read         | Context rot from unpruned raw logs/dumps                                                       | Truncate tool returns at gateway, write large outputs to temp files, search with targeted line ranges    |
+| Agent repeats same broken fix 5 times                 | Missing doom-loop detector or uninformative tool error                                         | Add edit/error fingerprinting circuit breaker + actionable ACI error hints                               |
+| Errors can compound over many dependent steps         | Under the simplifying assumption of independent 95% success per step, $0.95^{40} \approx 0.13$ | Measure task-level reliability and use checkpoints plus deterministic verification where applicable      |
 
 ## References
 
-- [The Bitter Lesson](https://bitterlesson.org/)
+- [The Bitter Lesson (Rich Sutton)](http://www.incompleteideas.net/IncIdeas/BitterLesson.html)
