@@ -1,5 +1,15 @@
 # addskill
 
+## 0.4.1
+
+### Patch Changes
+
+- 096d7b0: The Homebrew formula can install again. Its install step called `OS.macos?`,
+  which Homebrew does not define.
+- c8836f5: The `visual-design` and `skill-authoring` descriptions now say when not to use
+  them. Skill validation now reports an unclosed code fence or HTML comment in a
+  skill or its references, and keeps checking the lines after it.
+
 ## 0.4.0
 
 ### Minor Changes
