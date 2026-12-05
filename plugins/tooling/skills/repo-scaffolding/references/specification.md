@@ -45,9 +45,11 @@ File references: [README](readme.md), [Agents](agents.md),
 Only open references for files in the resulting plan. A product repo needs
 only docs that describe a real project surface.
 
-Add [CLAUDE.md](claude.md) when Claude Code support is requested. It is a
-symlink to the root `AGENTS.md`, which must exist first. Keep this rule even
-when the source project's version uses a text import.
+Add [CLAUDE.md](claude.md) when Claude Code support is requested. The root
+`AGENTS.md` must exist first and holds the shared rules. `CLAUDE.md` is a
+relative symlink to it by default, including when symlink support is unknown.
+Use a regular `@AGENTS.md` import only when the owner requires a checkout
+without symlinks.
 
 ## Apply the audience
 
@@ -96,4 +98,5 @@ Replace all placeholders; delete inapplicable sections and links. Check local
 links from generated files, that every optional badge matches a real feature,
 and that public output contains no private details. Check each listed gate
 against the actual repo; label planned gates as non-blocking. Verify the
-symlink when selected and do not report a hosted setting before checking it.
+selected `CLAUDE.md` form and do not report a hosted setting before checking
+it.

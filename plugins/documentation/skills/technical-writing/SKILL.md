@@ -1,8 +1,8 @@
 ---
 name: technical-writing
 description: >-
-  Writes or revises repository and product documentation from verified project
-  files. Use for an existing README, contributor guide, setup or deployment
+  Writes and revises repository and product documentation using verified
+  project sources. Use for an existing README, contributor guide, setup or deployment
   page, or documentation navigation. Do not use to scaffold a new repository
   or write a standalone personal knowledge note.
 metadata:
@@ -25,12 +25,20 @@ Give the reader a verifiable next action using the project's current behavior an
 1. Read the current page and find its intended reader and next action.
    Decide whether the change replaces a section, links to a canonical
    source, or adds a page. Preserve existing constraints and warnings.
-2. Verify commands against scripts or workflows and interfaces against
-   implementation or types. For deployment, distinguish supported paths
+2. Trace commands, configuration, examples, and linked destinations to their
+   current source: scripts, workflows, implementation, or types. For deployment, distinguish supported paths
    from examples. Omit unverified URLs and state any instruction you
    could not confirm.
 3. Keep the entry page short when a maintained destination has the detail.
-   When moving content, update inbound links and navigation in the same diff.
+   When moving content, check the moved page and update inbound links and
+   navigation in the same diff.
+4. Verify with documented safe checks or disposable fixtures where possible.
+   Follow project rules for any command with external side effects, and ask
+   before running one that would deploy or change shared infrastructure
+   outside the task. Report what **ran**, what was **checked against source
+   only**, and what **could not be verified**. For example: "The setup command
+   matches the package script. Deployment was inspected in the workflow and
+   not executed."
 
 ## Common Rationalizations
 
@@ -45,4 +53,4 @@ Give the reader a verifiable next action using the project's current behavior an
 ## Verification
 
 - [ ] Check local links and copyable commands, and run the docs build when available.
-- [ ] Report instructions or checks that could not be verified.
+- [ ] Separate executed, source-checked, and unverified instructions.

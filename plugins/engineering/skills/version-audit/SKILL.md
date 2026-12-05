@@ -1,9 +1,9 @@
 ---
 name: version-audit
 description: >-
-  Checks candidate versions of runtimes, dependencies, command-line tools, and
-  CI actions against official sources and the target repository. Use before
-  adding, upgrading, or reviewing a version pin. Do not use to apply upgrades
+  Checks version pins and candidates against official sources and project
+  constraints. Use before adding, upgrading, or reviewing a pin for a runtime,
+  dependency, command-line tool, or CI action. Do not use to apply upgrades
   outside the requested scope or to publish a release.
 metadata:
   author: nandahadymulya
@@ -39,6 +39,10 @@ Choose or review a version pin using upstream evidence and the repository's actu
    Run a frozen install and the checks that exercise the changed behavior.
    Test release tooling with a disposable fixture; do not publish, move a
    production tag, loosen approvals, or add permissions just to test it.
+5. **Recommend.** State one outcome: adopt the candidate, keep the current
+   pin, or leave the decision pending. Name any required official source or
+   compatibility check that was unavailable. Do not recommend adoption while
+   one is missing.
 
 ## Common Rationalizations
 
@@ -52,4 +56,5 @@ Choose or review a version pin using upstream evidence and the repository's actu
 
 ## Verification
 
-- [ ] Record current and candidate pins, why to upgrade or stay, compatibility requirements, exact upstream sources, checks, and remaining gaps.
+- [ ] Record current and candidate pins, compatibility requirements, exact upstream sources, checks, and remaining gaps.
+- [ ] Recommend adopt, keep, or pending, and give the evidence for it.

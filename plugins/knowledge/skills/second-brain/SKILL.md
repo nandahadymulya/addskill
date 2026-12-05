@@ -46,6 +46,7 @@ Capture a source or prepare a reviewable update to a wiki from its registered ev
 | Rationalization | Reality |
 | --- | --- |
 | Permission to ingest a source covers compiling it into the wiki. | Confirm the requested mode and its write boundary. |
+| Same URL and an unknown revision, so it is already captured. | Compare the evidence. Changed material needs its own capture. |
 
 ## Red Flags
 
@@ -54,4 +55,5 @@ Capture a source or prepare a reviewable update to a wiki from its registered ev
 ## Verification
 
 - [ ] Confirm the destination and stable source reference for a capture, or the cited evidence and reviewable diff for a compile.
+- [ ] Report what is known about the revision, including any unresolved match with an earlier capture.
 - [ ] Check that writes stayed within the authorized mode.

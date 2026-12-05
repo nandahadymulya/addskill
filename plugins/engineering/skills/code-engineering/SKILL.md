@@ -1,9 +1,10 @@
 ---
 name: code-engineering
 description: >-
-  Implements a bounded change in an existing repository from an agreed brief
-  or acceptance criteria. Use for feature slices and bug fixes with a clear
-  scope. Do not use for architecture exploration or test-only verification.
+  Implements bounded changes in existing repositories. Use for feature
+  slices and bug fixes with a clear scope from an agreed brief or acceptance
+  criteria. Do not use for architecture exploration or test-only
+  verification.
 metadata:
   author: nandahadymulya
 ---
@@ -30,12 +31,18 @@ Implement one agreed behavior change and show how the diff and checks meet its a
 3. Change the owning boundary and its tests. If the fix crosses repos or
    requires a public contract change outside the brief, surface that decision
    before widening the patch. Do not weaken a constraint to pass a check.
+4. At handoff, give the exact check and observed result for each acceptance
+   criterion, including any that failed, was blocked, or did not run. Report
+   scope growth and unrelated baseline failures. For example: "Empty input
+   returns a validation error: focused test passed. Legacy import: pending,
+   fixture missing."
 
 ## Common Rationalizations
 
 | Rationalization | Reality |
 | --- | --- |
 | Relax the check because the implementation is close enough. | Preserve the constraint and fix the owning code or report the blocker. |
+| Another test passed, so the criterion is covered. | Each criterion needs its own observed result or a named gap. |
 
 ## Red Flags
 
@@ -43,4 +50,5 @@ Implement one agreed behavior change and show how the diff and checks meet its a
 
 ## Verification
 
-- [ ] Map the diff and tests to the agreed behavior and report the exact checks, outcomes, and evidence gaps.
+- [ ] Each acceptance criterion has its exact check and observed result, or is named as failed, blocked, or unrun.
+- [ ] The diff stays within the brief, and scope growth and baseline failures are reported.

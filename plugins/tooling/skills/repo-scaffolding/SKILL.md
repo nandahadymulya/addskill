@@ -6,9 +6,10 @@ description: >-
   or an explicit repository-wide baseline setup. Not for routine edits
   to existing docs or citations, wiki updates, or visibility changes.
 compatibility: >-
-  Requires a writable workspace and Git. The optional symlink helper
-  requires a POSIX shell and symlink support. Hosted creation requires
-  authenticated access to the selected host and owner namespace.
+  Requires a writable workspace and Git. The optional entry-file helper requires
+  a POSIX shell, and its default form requires symlink support. Hosted
+  creation requires authenticated access to the selected host and owner
+  namespace.
 metadata:
   author: nandahadymulya
   icon: folder
@@ -46,9 +47,12 @@ Create a repository baseline that fits its profile, audience, and publishing sco
    approved input if a required field cannot be completed; continue independent
    work locally. Never guess a destination or publish a placeholder.
 4. Keep project rules in `AGENTS.md` and enforceable requirements in
-   `CONSTRAINTS.md`. If Claude Code support was requested, create and verify the
-   symlink using the [Claude reference](references/claude.md). Load
-   [NOTICE guidance](references/notice.md) when governing terms require notices.
+   `CONSTRAINTS.md`. If Claude Code support was requested, create and verify
+   `CLAUDE.md` using the [Claude reference](references/claude.md): a relative
+   symlink by default, or a regular import file when the owner requires a
+   symlink-free checkout. Keep an existing entry unless the owner authorizes a
+   migration. Load [NOTICE guidance](references/notice.md) when governing
+   terms require notices.
 5. Run the scaffold checks below before an authorized public push, inspect
    staged content for private material, and publish only the intended scaffold.
    Do not change collaborators, integrations, secrets, or branch rules unless
@@ -66,5 +70,5 @@ Create a repository baseline that fits its profile, audience, and publishing sco
 
 ## Verification
 
-- [ ] Check required files, unresolved placeholders, links, symlinks, and gate claims.
+- [ ] Check required files, unresolved placeholders, links, the selected `CLAUDE.md` form, and gate claims.
 - [ ] For hosted work, confirm owner, name, visibility, and default branch. Report omitted files or checks.

@@ -27,8 +27,11 @@ Put a focused change on the agreed branch and verify exactly what Git recorded.
    staged, unstaged, and untracked changes. Read the repository's Git
    conventions. Separate the requested changes from work already in progress.
 2. **Choose the branch.** Use the project's agreed base and workflow. Fetch
-   before comparing with a remote branch when access is available. Inspect
-   divergence before deciding whether to fast-forward, merge, or rebase.
+   before comparing with a remote branch when access is available, and say
+   whether the remote ref was refreshed. If the fetch fails, describe
+   divergence against the last fetched tracking ref only and report current
+   remote alignment as unverified. Inspect divergence before deciding whether
+   to fast-forward, merge, or rebase.
    Do not switch, overwrite, or stash unrelated work without agreement.
 3. **Prepare one change per commit.** Stage only the intended paths or hunks.
    Inspect `git diff --cached` for unrelated changes, secrets, and generated
@@ -46,6 +49,7 @@ the Git workflow does not require Changesets.
 | Rationalization | Reality |
 | --- | --- |
 | Stage everything because this is the current task. | Inspect the index and working tree for unrelated work before staging. |
+| The fetch failed, but the branch looked current, so call it synced. | A stale tracking ref cannot show the remote's current state. |
 
 ## Red Flags
 
@@ -54,3 +58,4 @@ the Git workflow does not require Changesets.
 ## Verification
 
 - [ ] Report the resulting branch and commit, files changed, uncommitted work, and any checks that did not run.
+- [ ] Any sync claim names the upstream and whether it was refreshed.

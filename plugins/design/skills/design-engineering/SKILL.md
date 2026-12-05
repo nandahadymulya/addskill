@@ -1,8 +1,8 @@
 ---
 name: design-engineering
 description: >-
-  Designs a usable product flow and hands it off with interaction states and
-  acceptance criteria. Use for a prototype, wireframe, or design-system
+  Designs product flows and specifies interaction states for handoff. Use
+  for a prototype, wireframe, or design-system
   behavior. Do not use for standalone banners, icons, logos, or a production
   implementation with a completed design.
 metadata:
@@ -30,9 +30,15 @@ Hand off a product flow with the states, interactions, and checks needed to buil
 3. Annotate focus entry and return, input errors, keyboard operation, and
    what changes on a narrow screen. Write user-facing labels at the point
    where the action occurs.
-4. Hand off the flow, states, copy, unresolved decisions, and observable
-   acceptance checks. Label prototype-only behavior so it is not mistaken
-   for a shipping implementation.
+4. Write each acceptance check for the main path and relevant edge states as
+   a user action or system event paired with an observable outcome. Cover
+   input retention, focus, safe repeats, and narrow screens where they affect
+   the behavior. For example: "Given a failed save, retry keeps the edited
+   values, and focus returns to the error summary."
+5. Hand off the flow, states, copy, and checks. List unresolved product
+   decisions separately, and ask when one would change input handling or the
+   flow's outcome. Label prototype-only behavior and name the checks that
+   remain for implementation.
 
 ## Common Rationalizations
 
@@ -46,5 +52,6 @@ Hand off a product flow with the states, interactions, and checks needed to buil
 
 ## Verification
 
-- [ ] The handoff traces entry, success, and escape, with copy and observable checks for each relevant state.
-- [ ] Record unresolved decisions and conditions specific to the prototype.
+- [ ] The handoff traces entry, success, and escape, with copy for each relevant state.
+- [ ] Each check pairs an action or event with an observable outcome.
+- [ ] Unresolved decisions, prototype-only behavior, and checks left for implementation are listed.
