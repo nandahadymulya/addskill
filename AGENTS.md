@@ -41,8 +41,9 @@ For help installing AddSkill in another project, use the
 - Put each skill in `plugins/<domain>/skills/<skill-name>/SKILL.md`.
 - Start the description with what the skill does, in third person. Follow it
   with when to use it. Add an exclusion when two tasks are easy to confuse.
-- Write for execution: give concrete steps, decision points, and observable
-  exit criteria. Use the suggested headings in Skill Anatomy when they fit.
+- Use the six exact level-2 headings in [Skill Anatomy](docs/skill-anatomy.md#required-section-structure),
+  once each and in order. `bun run check:skills` fails when a skill breaks that structure.
+- Give concrete steps, decision points, and observable exit criteria.
 - Check the catalog before adding a skill. Extend an existing skill rather than
   adding another with the same trigger and outcome. Keep its core workflow
   independent of other skills.

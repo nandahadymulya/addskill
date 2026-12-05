@@ -9,6 +9,7 @@ const limits = policy.frontmatter_limits;
 const namePattern = new RegExp(policy.frontmatter_patterns.name);
 const argumentPatterns = policy.portability.forbidden_syntax_patterns.map((pattern) => new RegExp(pattern));
 const bodyLineLimit = policy.warnings.skill_md_max_lines;
+const requiredHeadings = policy.sections.required_in_order;
 const { heading: referencesHeading, min_links_if_present: minimumReferences } = policy.references;
 if (policy.portability.forbid_root_escape !== true) throw new Error("The portable profile must forbid skill root escape.");
 if (![limits.name, limits.description, limits.compatibility, bodyLineLimit, minimumReferences]
@@ -42,10 +43,15 @@ function bundledPath(directory, base, path, directoryAllowed) {
 
 function* proseLines(lines, start = 0) {
   let fence = null;
+  let comment = false;
   for (let i = start; i < lines.length; i++) {
     const line = lines[i];
     if (fence) {
       if (new RegExp(`^ {0,3}${fence[0]}{${fence.length},}[ \\t]*$`).test(line)) fence = null;
+      continue;
+    }
+    if (comment || /^ {0,3}<!--/.test(line)) {
+      comment = !line.includes("-->");
       continue;
     }
     fence = line.match(/^ {0,3}(\x60{3,}|~{3,})/)?.[1];
@@ -171,12 +177,27 @@ function validateFile(file, report) {
     }
   }
 
+  const headings = new Set();
   for (const [line, number] of proseLines(lines, closing + 1)) {
+    const heading = line.match(/^ {0,3}##(?=[ \t]|$)(.*)$/);
+    if (heading) {
+      const name = heading[1].replace(/[ \t]+#+[ \t]*$/, "").trim();
+      if (!requiredHeadings.includes(name)) error(`unexpected heading ## ${name || "(empty)"}`, number);
+      else if (headings.has(name)) error(`duplicate heading ## ${name}`, number);
+      else headings.add(name);
+    }
     if (argumentPatterns.some((pattern) => pattern.test(line))) error("client-specific argument substitution", number);
     if (/(?<!\\)!\x60[^\x60\n]+\x60/.test(line)) error("client-specific inline shell execution", number);
     if (clientPath.test(line)) error("hardcoded client path", number);
     if (command.test(line)) warn("client-specific invocation; describe the action without / or $ syntax", number);
     checkLinks(withoutInlineCode(line), number, directory);
+  }
+  for (const heading of requiredHeadings) {
+    if (!headings.has(heading)) error(`missing heading ## ${heading}`);
+  }
+  const actualOrder = [...headings];
+  if (actualOrder.length === requiredHeadings.length && actualOrder.some((name, i) => name !== requiredHeadings[i])) {
+    error(`headings must appear in this order: ${requiredHeadings.join(", ")}`);
   }
 
   const references = join(directory, "references");

@@ -18,6 +18,17 @@ metadata:
 
 # Repo Scaffolding
 
+## Overview
+
+Create a repository baseline that fits its profile, audience, and publishing scope.
+
+## When to Use
+
+- Initialize a local or hosted repository or establish a repository-wide baseline by request.
+- Route routine docs and citation edits, wiki updates, and visibility changes to their own workflows.
+
+## Core Process
+
 1. Resolve the project name, purpose, destination, and audience. For hosted
    creation, confirm authorization, host, owner, and explicit public/private
    visibility. Prepare locally if publication is not authorized or visibility
@@ -38,9 +49,22 @@ metadata:
    `CONSTRAINTS.md`. If Claude Code support was requested, create and verify the
    symlink using the [Claude reference](references/claude.md). Load
    [NOTICE guidance](references/notice.md) when governing terms require notices.
-5. Check required files, unresolved placeholders, links, symlinks, and gate
-   claims. Before an authorized public push, inspect staged content for private
-   material and publish only the intended scaffold. For hosted work, verify
-   owner, name, visibility, and default branch, then report any omitted files or
-   checks. Do not change collaborators, integrations, secrets, or branch rules
-   unless requested.
+5. Run the scaffold checks below before an authorized public push, inspect
+   staged content for private material, and publish only the intended scaffold.
+   Do not change collaborators, integrations, secrets, or branch rules unless
+   requested.
+
+## Common Rationalizations
+
+| Rationalization | Reality |
+| --- | --- |
+| Public visibility tells us which license and profile to use. | Select the profile by purpose and the license by governing terms. |
+
+## Red Flags
+
+- A required value is invented, an existing file is overwritten, or a public link reveals private material.
+
+## Verification
+
+- [ ] Check required files, unresolved placeholders, links, symlinks, and gate claims.
+- [ ] For hosted work, confirm owner, name, visibility, and default branch. Report omitted files or checks.

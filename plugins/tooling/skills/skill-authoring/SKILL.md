@@ -13,7 +13,16 @@ metadata:
 
 # Skill Authoring
 
-## Workflow
+## Overview
+
+Draft portable skill packages and verify how clients select and execute them.
+
+## When to Use
+
+- Draft or revise a skill, refine activation triggers, or evaluate its test evidence.
+- Use the target project's installation workflow when the task is only to install a package.
+
+## Core Process
 
 1. Determine the task, expected output, and closest request that should not
    use this skill. Read the consuming repository's authoring rules.
@@ -27,11 +36,21 @@ metadata:
    authorized checks.
 4. Revise weak triggers or instructions and rerun the affected cases.
 
+## Common Rationalizations
+
+| Rationalization | Reality |
+| --- | --- |
+| Manual invocation proves automatic selection works. | Record it as a procedure check and test selection with an unlabelled prompt. |
+
+## Red Flags
+
+- Required references fail when the package is copied, or a behavior verdict has no observed client evidence.
+
 ## Verification
 
-- Package validation records the checks of YAML, name, dependencies, and
+- [ ] Package validation records the checks of YAML, name, required sections, dependencies, and
   relative paths in the isolated copy.
-- Automatic selection records the client and the observed result for each test
+- [ ] Automatic selection records the client and the observed result for each test
   prompt. Mark selection unverified when the client supplies no activation signal.
-- Output quality records the criteria met against the baseline. Report a manual
+- [ ] Output quality records the criteria met against the baseline. Report a manual
   invocation as a procedure check and name any comparison that could not run.

@@ -1,7 +1,7 @@
 ---
 name: version-audit
 description: >-
-  Check candidate versions of runtimes, dependencies, command-line tools, and
+  Checks candidate versions of runtimes, dependencies, command-line tools, and
   CI actions against official sources and the target repository. Use before
   adding, upgrading, or reviewing a version pin. Do not use to apply upgrades
   outside the requested scope or to publish a release.
@@ -10,6 +10,17 @@ metadata:
 ---
 
 # Version Audit
+
+## Overview
+
+Choose or review a version pin using upstream evidence and the repository's actual execution path.
+
+## When to Use
+
+- Verify a new or existing pin for a dependency, runtime, CLI, or CI action.
+- Apply upgrades only within the maintainer's requested scope and follow the separate release workflow for publication.
+
+## Core Process
 
 1. **Inventory the pins.** Read the manifest, lockfile, runtime constraints,
    CI setup, and release scripts. Distinguish which version the repository
@@ -28,6 +39,17 @@ metadata:
    Run a frozen install and the checks that exercise the changed behavior.
    Test release tooling with a disposable fixture; do not publish, move a
    production tag, loosen approvals, or add permissions just to test it.
-5. **Report a short decision.** Record current → candidate, reason to upgrade
-   or stay, compatibility conditions, what ran, and what remains unverified.
-   Apply only the upgrade the maintainer requested.
+
+## Common Rationalizations
+
+| Rationalization | Reality |
+| --- | --- |
+| The latest release is the safest pin. | Check the supported versions, compatibility constraints, and affected callers first. |
+
+## Red Flags
+
+- The reported version comes from a manifest alone, or a release test requires moving a production tag.
+
+## Verification
+
+- [ ] Record current and candidate pins, why to upgrade or stay, compatibility requirements, exact upstream sources, checks, and remaining gaps.

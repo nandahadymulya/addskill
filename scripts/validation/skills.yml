@@ -19,6 +19,15 @@ frontmatter_limits:
 frontmatter_patterns:
   name: '^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$'
 
+sections:
+  required_in_order:
+    - Overview
+    - When to Use
+    - Core Process
+    - Common Rationalizations
+    - Red Flags
+    - Verification
+
 references:
   heading: References
   min_links_if_present: 1
