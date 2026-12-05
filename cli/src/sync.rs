@@ -1,7 +1,8 @@
 use crate::args::{Client, SyncArgs};
 use crate::catalog::{portable_component, valid_slug, Files, MAX_INSTALL};
 use crate::install::{
-    ensure_dir, fetch_snapshot, is_real_dir, require_absent, write_files, Reference, Target,
+    create_skills, ensure_dir, fetch_snapshot, is_real_dir, require_absent, NewSkill, Record,
+    Reference, Target,
 };
 use crate::Result;
 use serde_json::{Map, Value};
@@ -119,13 +120,14 @@ fn named(value: &str, max: usize) -> bool {
     valid_slug(value, max) && portable_component(value)
 }
 
+/// Applies the alias and, when `user_invocable` is set, the Claude Code flag.
 pub(crate) fn adjust(
     files: &mut Files,
     original: &str,
     alias: &str,
-    claude: bool,
-    exposed: bool,
+    user_invocable: Option<bool>,
 ) -> Result<()> {
+    let claude = user_invocable.is_some();
     if original == alias && !claude {
         return Ok(());
     }
@@ -163,7 +165,7 @@ pub(crate) fn adjust(
             "{original} has no simple top-level name in SKILL.md."
         ));
     }
-    if claude {
+    if let Some(exposed) = user_invocable {
         out.push_str(&format!("user-invocable: {exposed}\n"));
     }
     out.push_str("---\n");
@@ -253,7 +255,7 @@ fn select(
                 }
             }
         }
-        for (upstream, mut files) in source.skills {
+        for (upstream, files) in source.skills {
             let alias = aliases
                 .and_then(|m| m.get(&upstream))
                 .and_then(Value::as_str);
@@ -261,14 +263,6 @@ fn select(
             let alias = alias.unwrap_or(&upstream).to_owned();
             if selected.contains_key(&alias) {
                 return Err(format!("Conflicting skill name: {alias}."));
-            }
-            for (path, notice) in &source.notices {
-                if files.insert(path.clone(), notice.clone()).is_some() {
-                    return Err(format!(
-                        "Skill contains a reserved notice path: {}.",
-                        path.display()
-                    ));
-                }
             }
             bytes += files.values().map(|(data, _)| data.len()).sum::<usize>();
             if bytes > MAX_INSTALL {
@@ -291,11 +285,13 @@ fn select(
 
 struct Destination {
     directory: &'static str,
+    claude: bool,
     skills: BTreeMap<String, Selected>,
 }
 
 pub(crate) struct Plan {
     root: PathBuf,
+    local: bool,
     destinations: Vec<Destination>,
 }
 
@@ -317,6 +313,7 @@ impl Plan {
             if !directories.insert(directory) {
                 continue;
             }
+            let claude = matches!(client, Client::Claude);
             let mut skills = BTreeMap::new();
             for (alias, item) in &selected {
                 let mut files = item.files.clone();
@@ -324,8 +321,7 @@ impl Plan {
                     &mut files,
                     &item.upstream,
                     alias,
-                    matches!(client, Client::Claude),
-                    item.exposed,
+                    claude.then_some(item.exposed),
                 )?;
                 skills.insert(
                     alias.clone(),
@@ -338,10 +334,15 @@ impl Plan {
                     },
                 );
             }
-            destinations.push(Destination { directory, skills });
+            destinations.push(Destination {
+                directory,
+                claude,
+                skills,
+            });
         }
         let plan = Self {
             root: root.to_owned(),
+            local: local_source.is_some(),
             destinations,
         };
         plan.check()?;
@@ -363,35 +364,25 @@ impl Plan {
 
     pub(crate) fn apply(&self) -> Result<()> {
         self.check()?;
-        let mut created = Vec::new();
-        let result = (|| {
-            for dest in &self.destinations {
-                let client = self.root.join(dest.directory);
-                let skills = client.join("skills");
-                ensure_dir(&client)?;
-                ensure_dir(&skills)?;
-                for (name, item) in &dest.skills {
-                    let path = skills.join(name);
-                    fs::create_dir(&path)
-                        .map_err(|e| format!("Cannot create {}: {e}", path.display()))?;
-                    created.push(path.clone());
-                    write_files(&path, &item.files)?;
-                }
-            }
-            Ok(())
-        })();
-        if let Err(error) = result {
-            let failed: Vec<_> = created
-                .iter()
-                .filter(|dir| fs::remove_dir_all(dir).is_err())
-                .collect();
-            return if failed.is_empty() {
-                Err(error)
-            } else {
-                Err(format!("{error} Could not clean up {failed:?}."))
-            };
+        let mut planned = Vec::new();
+        for dest in &self.destinations {
+            let client = self.root.join(dest.directory);
+            let skills = client.join("skills");
+            ensure_dir(&client)?;
+            ensure_dir(&skills)?;
+            planned.extend(dest.skills.iter().map(|(alias, item)| NewSkill {
+                dest: skills.join(alias),
+                files: &item.files,
+                record: Record {
+                    commit: item.commit.clone(),
+                    local: self.local,
+                    notices: true,
+                    upstream: item.upstream.clone(),
+                    user_invocable: dest.claude.then_some(item.exposed),
+                },
+            }));
         }
-        Ok(())
+        create_skills(&planned)
     }
 
     pub(crate) fn print(&self, verb: &str) {

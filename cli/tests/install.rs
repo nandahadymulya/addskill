@@ -613,3 +613,190 @@ fn manifest_sync_selects_a_domain_and_rejects_invalid_dependencies_before_writin
         .unwrap()
         .contains("user-invocable"));
 }
+
+const MIT: &str = "licenses/addskill/LICENSE";
+
+fn commit_all(repo: &Path, message: &str) {
+    git(repo, &["add", "."]);
+    git(
+        repo,
+        &[
+            "-c",
+            "user.name=Fixture",
+            "-c",
+            "user.email=fixture@example.invalid",
+            "-c",
+            "commit.gpgsign=false",
+            "commit",
+            "-qm",
+            message,
+        ],
+    );
+}
+
+/// Tags v0.1.0 and v0.2.0 of a licensed catalog whose `one` skill keeps valid frontmatter.
+fn tag_licensed_releases(repo: &Path) {
+    fs::write(repo.join("LICENSE"), "Terms 1\n").unwrap();
+    commit_all(repo, "License");
+    git(repo, &["tag", "v0.1.0"]);
+    let skill = repo.join("plugins/knowledge/skills/one");
+    fs::write(
+        skill.join("SKILL.md"),
+        "---\nname: one\ndescription: Fixture.\n---\n\n# Updated\n",
+    )
+    .unwrap();
+    fs::write(repo.join("LICENSE"), "Terms 2\n").unwrap();
+    commit_all(repo, "Release");
+    git(repo, &["tag", "v0.2.0"]);
+}
+
+fn update(project: &Path, source: &Path, skill: &str, client: &str, extra: &[&str]) -> Output {
+    let mut args = vec!["update", skill, "--client", client, "--tag", "v0.2.0"];
+    args.extend(extra);
+    cli(project, source, &args)
+}
+
+#[test]
+fn updates_a_synced_skill_under_its_upstream_name() {
+    for (client, root, flag) in [
+        ("codex", ".agents", None),
+        ("claude", ".claude", Some("user-invocable: false\n")),
+    ] {
+        let (repo, project, _) = fixture();
+        tag_licensed_releases(repo.path());
+        write_manifest(
+            project.path(),
+            serde_json::json!([{"marketplace": "addskill", "version": "0.1.0", "skill": "one"}]),
+        );
+        ok(sync_fixture(project.path(), repo.path(), client, true));
+        let skill = project.path().join(root).join("skills/one");
+        ok(update(
+            project.path(),
+            repo.path(),
+            "one",
+            client,
+            &["--apply"],
+        ));
+        let text = fs::read_to_string(skill.join("SKILL.md")).unwrap();
+        assert!(text.contains("# Updated"), "{text}");
+        assert_eq!(text.contains("user-invocable"), flag.is_some(), "{text}");
+        assert!(text.contains(flag.unwrap_or("name: one\n")), "{text}");
+        assert_eq!(fs::read_to_string(skill.join(MIT)).unwrap(), "Terms 2\n");
+    }
+}
+
+#[test]
+fn updates_an_aliased_claude_skill_and_keeps_refusing_local_edits() {
+    let (repo, project, _) = fixture();
+    tag_licensed_releases(repo.path());
+    write_manifest(
+        project.path(),
+        serde_json::json!([{
+            "marketplace": "addskill", "version": "0.1.0", "skill": "one",
+            "expose": {"one": "team-brain"},
+        }]),
+    );
+    ok(sync_fixture(project.path(), repo.path(), "claude", true));
+    let skill = project.path().join(".claude/skills/team-brain");
+    let installed = fs::read_to_string(skill.join("SKILL.md")).unwrap();
+    let apply = |project: &Path| update(project, repo.path(), "team-brain", "claude", &["--apply"]);
+
+    fs::write(skill.join("SKILL.md"), "Keep this").unwrap();
+    let result = apply(project.path());
+    assert!(!result.status.success());
+    assert!(String::from_utf8_lossy(&result.stderr).contains("Local changes at SKILL.md"));
+    fs::write(skill.join("SKILL.md"), &installed).unwrap();
+
+    let preview = ok(update(
+        project.path(),
+        repo.path(),
+        "team-brain",
+        "claude",
+        &[],
+    ));
+    assert!(preview.contains("Change: SKILL.md"), "{preview}");
+    assert_eq!(
+        fs::read_to_string(skill.join("SKILL.md")).unwrap(),
+        installed
+    );
+    assert!(ok(apply(project.path())).contains("Updated team-brain"));
+    assert_eq!(
+        fs::read_to_string(skill.join("SKILL.md")).unwrap(),
+        "---\nname: team-brain\ndescription: Fixture.\nuser-invocable: true\n---\n\n# Updated\n"
+    );
+    assert!(ok(apply(project.path())).contains("already points to"));
+}
+
+#[test]
+fn install_ships_the_license_and_upgrades_records_that_predate_it() {
+    let (repo, project, _) = fixture();
+    tag_licensed_releases(repo.path());
+    let prior = git(repo.path(), &["rev-parse", "v0.1.0"]);
+    let skill = project.path().join(".agents/skills/one");
+    let install_args = ["install", "one", "--client", "codex", "--tag", "v0.1.0"];
+    ok(cli(project.path(), repo.path(), &install_args));
+    assert_eq!(fs::read_to_string(skill.join(MIT)).unwrap(), "Terms 1\n");
+
+    // Rebuild what earlier releases wrote: no notices, with or without a version 1 pin.
+    for (pin, extra) in [
+        (
+            Some(serde_json::json!({"version": 1, "commit": prior, "local": true})),
+            vec!["--apply"],
+        ),
+        (None, vec!["--from-tag", "v0.1.0", "--apply"]),
+    ] {
+        fs::remove_dir_all(&skill).unwrap();
+        ok(cli(project.path(), repo.path(), &install_args));
+        fs::remove_dir_all(skill.join("licenses")).unwrap();
+        match pin {
+            Some(pin) => fs::write(skill.join(".addskill.json"), pin.to_string()).unwrap(),
+            None => fs::remove_file(skill.join(".addskill.json")).unwrap(),
+        }
+        let output = ok(update(project.path(), repo.path(), "one", "codex", &extra));
+        assert!(output.contains("Add: "), "{output}");
+        assert_eq!(fs::read_to_string(skill.join(MIT)).unwrap(), "Terms 2\n");
+    }
+}
+
+#[test]
+fn explains_how_to_recover_a_skill_synced_without_a_record() {
+    let (repo, project, _) = fixture();
+    tag_licensed_releases(repo.path());
+    write_manifest(
+        project.path(),
+        serde_json::json!([{
+            "marketplace": "addskill", "version": "0.1.0", "skill": "one",
+            "expose": {"one": "team-brain"},
+        }]),
+    );
+    ok(sync_fixture(project.path(), repo.path(), "codex", true));
+    let skill = project.path().join(".agents/skills/team-brain");
+    fs::remove_file(skill.join(".addskill.json")).unwrap();
+    for extra in [&["--apply"][..], &["--from-tag", "v0.1.0", "--apply"]] {
+        let result = update(project.path(), repo.path(), "team-brain", "codex", extra);
+        assert!(!result.status.success());
+        let message = String::from_utf8_lossy(&result.stderr);
+        assert!(message.contains("addskill sync"), "{message}");
+        assert!(!message.contains("Local changes"), "{message}");
+        assert!(skill.join(MIT).is_file());
+    }
+}
+
+#[test]
+fn refuses_a_skill_that_claims_the_reserved_notice_path() {
+    let (repo, project, _) = fixture();
+    let notices = repo
+        .path()
+        .join("plugins/knowledge/skills/one/licenses/addskill");
+    fs::create_dir_all(&notices).unwrap();
+    fs::write(notices.join("LICENSE"), "Mine\n").unwrap();
+    tag_licensed_releases(repo.path());
+    let result = cli(
+        project.path(),
+        repo.path(),
+        &["install", "one", "--client", "codex", "--tag", "v0.1.0"],
+    );
+    assert!(!result.status.success());
+    assert!(String::from_utf8_lossy(&result.stderr).contains("reserved notice path"));
+    assert!(!project.path().join(".agents/skills/one").exists());
+}

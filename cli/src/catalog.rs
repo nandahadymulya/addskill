@@ -329,7 +329,7 @@ pub(crate) fn read_skills(target: &Target<'_>, tree: &dyn Tree) -> Result<SkillF
     Ok(matched)
 }
 
-/// The upstream license files that `sync` copies into each skill.
+/// The upstream license files that `install` and `sync` copy into each skill.
 pub(crate) fn read_notices(tree: &dyn Tree) -> Result<Files> {
     let mut notices = Files::new();
     for name in NOTICES {
@@ -386,7 +386,7 @@ fn collect(tree: &dyn Tree, problems: &mut Vec<String>) -> Result<usize> {
         }
         if total <= MAX_INSTALL && total + skills.len() * notice_size > MAX_INSTALL {
             keep(format!(
-                "{prefix} exceeds the total size limit once sync adds license notices."
+                "{prefix} exceeds the total size limit once license notices are added."
             ))?;
         }
         for (name, mut files) in skills {
@@ -403,13 +403,13 @@ fn collect(tree: &dyn Tree, problems: &mut Vec<String>) -> Result<usize> {
             }
             for notice in notices.keys().filter(|path| files.contains_key(*path)) {
                 keep(format!(
-                    "{prefix}/{name}/{} is reserved for the notice that sync adds.",
+                    "{prefix}/{name}/{} is reserved for the license notice added at install.",
                     notice.display()
                 ))?;
             }
             if files.contains_key(Path::new("SKILL.md")) {
                 // An alias for Claude exercises every rewrite that sync applies.
-                if let Err(error) = adjust(&mut files, &name, "alias-probe", true, true) {
+                if let Err(error) = adjust(&mut files, &name, "alias-probe", Some(true)) {
                     keep(format!("{prefix}/{name}/SKILL.md: {error}"))?;
                 }
             }

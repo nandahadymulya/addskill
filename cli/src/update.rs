@@ -1,10 +1,10 @@
 use crate::args::UpdateArgs;
 use crate::catalog::Files;
 use crate::install::{
-    is_real_dir, snapshot, valid_commit, write_skill, Reference, Target, PIN_FILE,
+    fetch_snapshot, is_real_dir, write_skill, Record, Reference, Target, PIN_FILE,
 };
+use crate::sync::adjust;
 use crate::{valid_slug, Result};
-use serde_json::Value;
 use std::collections::BTreeSet;
 use std::fs;
 use std::io::ErrorKind;
@@ -32,7 +32,7 @@ fn is_regular(meta: &fs::Metadata) -> bool {
     meta.is_file()
 }
 
-fn read_pin(root: &Path, local: bool) -> Result<Option<String>> {
+fn read_pin(root: &Path, skill: &str, local: bool) -> Result<Option<Record>> {
     let path = root.join(PIN_FILE);
     let meta = match fs::symlink_metadata(&path) {
         Ok(meta) => meta,
@@ -42,19 +42,26 @@ fn read_pin(root: &Path, local: bool) -> Result<Option<String>> {
     if !is_regular(&meta) || meta.len() > 4096 {
         return Err("Expected a regular AddSkill pin file.".into());
     }
-    let pin: Value = serde_json::from_slice(&fs::read(path).map_err(|e| e.to_string())?)
-        .map_err(|e| format!("Invalid installed pin: {e}"))?;
-    let commit = pin["commit"]
-        .as_str()
-        .filter(|c| valid_commit(c))
-        .ok_or("Invalid commit in the installed pin.")?;
-    if pin["version"].as_u64() != Some(1) {
-        return Err("Unsupported AddSkill pin version.".into());
-    }
-    if pin["local"].as_bool() != Some(local) {
-        return Err("Source type differs from the installed pin. Use the original --source for a local install only.".into());
-    }
-    Ok(Some(commit.into()))
+    let bytes = fs::read(path).map_err(|e| e.to_string())?;
+    Record::parse(&bytes, skill, local).map(Some)
+}
+
+/// Rebuilds the files that `record` describes, as installed under `skill`.
+fn rebuild(
+    project: &Path,
+    source: Option<&Path>,
+    reference: &Reference<'_>,
+    skill: &str,
+    record: &Record,
+) -> Result<(String, Files)> {
+    let target = Target::Skill(&record.upstream);
+    let mut snapshot = fetch_snapshot(project, source, reference, &target, record.notices)?;
+    let mut files = snapshot
+        .skills
+        .remove(&record.upstream)
+        .ok_or_else(|| format!("Missing skill snapshot for {}.", record.upstream))?;
+    adjust(&mut files, &record.upstream, skill, record.user_invocable)?;
+    Ok((snapshot.commit, files))
 }
 
 #[cfg(unix)]
@@ -68,9 +75,15 @@ fn same_mode(_: &fs::Metadata, _: bool) -> bool {
     true
 }
 
-fn verify_installed(root: &Path, files: &Files, pin: Option<&str>, local: bool) -> Result<()> {
+fn verify_installed(
+    root: &Path,
+    files: &Files,
+    pin: Option<&Record>,
+    skill: &str,
+    local: bool,
+) -> Result<()> {
     checked_directory(root)?;
-    if read_pin(root, local)?.as_deref() != pin {
+    if read_pin(root, skill, local)?.as_ref() != pin {
         return Err("The installed pin changed during the update. Retry without --apply.".into());
     }
     let directories: BTreeSet<_> = files
@@ -157,40 +170,49 @@ pub fn run(project: &Path, args: &UpdateArgs) -> Result<()> {
     };
     let source = args.source.as_deref();
     let local = source.is_some();
-    let pin = read_pin(&dest, local)?;
-    let previous = match (&pin, &args.from_tag) {
-        (Some(commit), None) => Reference::Commit(commit),
-        (None, Some(tag)) => Reference::tag(tag)?,
+    let skill = args.skill.as_str();
+    let pin = read_pin(&dest, skill, local)?;
+    let (previous, baseline) = match (&pin, &args.from_tag) {
+        (Some(record), None) => (Reference::Commit(&record.commit), record.clone()),
         (Some(_), Some(_)) => return Err("This skill already has a pin; omit --from-tag.".into()),
+        (None, _) if fs::symlink_metadata(dest.join("licenses").join("addskill")).is_ok() => {
+            return Err(format!(
+                "No install record, but {skill} contains licenses/addskill, so --from-tag cannot adopt it. If addskill sync created it, move it out of the skills directory and run addskill sync again; otherwise reinstall it the same way."
+            ))
+        }
+        (None, Some(tag)) => (
+            Reference::tag(tag)?,
+            // Installs without a record predate aliases and notices.
+            Record {
+                commit: String::new(),
+                local,
+                notices: false,
+                upstream: skill.into(),
+                user_invocable: None,
+            },
+        ),
         (None, None) => {
             return Err(
                 "No pin found. For a legacy install, pass --from-tag <installed version>.".into(),
             )
         }
     };
-    let target = Target::Skill(&args.skill);
-    let mut old = snapshot(project, source, &previous, &target)?;
-    let original = old
-        .skills
-        .remove(&args.skill)
-        .ok_or("Missing prior skill snapshot.")?;
-    verify_installed(&dest, &original, pin.as_deref(), local)?;
-    let mut new = snapshot(project, source, &requested, &target)?;
-    let replacement = new
-        .skills
-        .remove(&args.skill)
-        .ok_or("Missing new skill snapshot.")?;
-    if pin.is_some() && new.commit == old.commit {
-        println!(
-            "{} already points to {} ({})",
-            args.skill, args.tag, new.commit
-        );
+    let (old_commit, original) = rebuild(project, source, &previous, skill, &baseline)?;
+    verify_installed(&dest, &original, pin.as_ref(), skill, local)?;
+    let mut record = Record {
+        notices: true,
+        ..baseline
+    };
+    let (new_commit, replacement) = rebuild(project, source, &requested, skill, &record)?;
+    record.commit = new_commit;
+    if pin.is_some() && record.commit == old_commit {
+        println!("{skill} already points to {} ({})", args.tag, record.commit);
         return Ok(());
     }
     let paths: BTreeSet<_> = original.keys().chain(replacement.keys()).collect();
     let mut changed = false;
     println!("{} for {}", args.skill, args.client.label());
-    println!("  Commit: {} -> {} ({})", old.commit, new.commit, args.tag);
+    println!("  Commit: {old_commit} -> {} ({})", record.commit, args.tag);
     for path in paths {
         let status = match (original.get(path), replacement.get(path)) {
             (None, Some(_)) => "Add",
@@ -216,10 +238,10 @@ pub fn run(project: &Path, args: &UpdateArgs) -> Result<()> {
     let prepared = stage.path().join("replacement");
     let backup = stage.path().join("original");
     fs::create_dir(&prepared).map_err(|e| e.to_string())?;
-    write_skill(&prepared, &replacement, &new.commit, local)?;
-    verify_installed(&dest, &original, pin.as_deref(), local)?;
+    write_skill(&prepared, &replacement, &record)?;
+    verify_installed(&dest, &original, pin.as_ref(), skill, local)?;
     fs::rename(&dest, &backup).map_err(|e| format!("Cannot move the installed skill: {e}"))?;
-    let replace = verify_installed(&backup, &original, pin.as_deref(), local).and_then(|()| {
+    let replace = verify_installed(&backup, &original, pin.as_ref(), skill, local).and_then(|()| {
         if fs::symlink_metadata(&dest).is_ok() {
             return Err("Another process recreated the destination during update.".into());
         }

@@ -1,9 +1,10 @@
 use crate::args::{Client, InstallArgs, InstallTarget};
 use crate::catalog::{self, git, valid_slug, CommitTree, Files, SkillFiles};
 use crate::Result;
+use serde_json::Value;
 use std::fs::{self, OpenOptions};
 use std::io::{ErrorKind, Write};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 const UPSTREAM: &str = "https://github.com/nandahadymulya/addskills.git";
 pub(crate) const PIN_FILE: &str = ".addskill.json";
@@ -53,7 +54,70 @@ impl<'a> Reference<'a> {
 pub(crate) struct Snapshot {
     pub(crate) commit: String,
     pub(crate) skills: SkillFiles,
-    pub(crate) notices: Files,
+}
+
+/// What `update` needs to rebuild an installed skill from its upstream commit.
+#[derive(Clone, PartialEq)]
+pub(crate) struct Record {
+    pub(crate) commit: String,
+    pub(crate) local: bool,
+    /// False for version 1 records, which were written without upstream notices.
+    pub(crate) notices: bool,
+    /// Catalog name; differs from the directory name for a `sync` alias.
+    pub(crate) upstream: String,
+    /// Set when `SKILL.md` carries the Claude Code `user-invocable` flag.
+    pub(crate) user_invocable: Option<bool>,
+}
+
+impl Record {
+    fn json(&self) -> Value {
+        let mut record = serde_json::json!({
+            "version": 2,
+            "commit": self.commit,
+            "local": self.local,
+            "upstream": self.upstream,
+        });
+        if let Some(flag) = self.user_invocable {
+            record["userInvocable"] = flag.into();
+        }
+        record
+    }
+
+    pub(crate) fn parse(bytes: &[u8], name: &str, local: bool) -> Result<Self> {
+        let pin: Value =
+            serde_json::from_slice(bytes).map_err(|e| format!("Invalid installed pin: {e}"))?;
+        let commit = pin["commit"]
+            .as_str()
+            .filter(|c| valid_commit(c))
+            .ok_or("Invalid commit in the installed pin.")?;
+        let (notices, upstream, user_invocable) = match pin["version"].as_u64() {
+            Some(1) => (false, name, None),
+            Some(2) => (
+                true,
+                pin["upstream"]
+                    .as_str()
+                    .filter(|name| valid_slug(name, 64))
+                    .ok_or("Invalid upstream name in the installed pin.")?,
+                pin.get("userInvocable")
+                    .map(|flag| {
+                        flag.as_bool()
+                            .ok_or("Invalid userInvocable in the installed pin.")
+                    })
+                    .transpose()?,
+            ),
+            _ => return Err("Unsupported AddSkill pin version.".into()),
+        };
+        if pin["local"].as_bool() != Some(local) {
+            return Err("Source type differs from the installed pin. Use the original --source for a local install only.".into());
+        }
+        Ok(Self {
+            commit: commit.into(),
+            local,
+            notices,
+            upstream: upstream.into(),
+            user_invocable,
+        })
+    }
 }
 
 impl<'a> Install<'a> {
@@ -86,8 +150,8 @@ impl<'a> Install<'a> {
 
     pub fn run(&self, project: &Path) -> Result<()> {
         let client_dir = self.client.directory();
-        let Snapshot { commit, skills, .. } =
-            snapshot(project, self.source, &self.reference, &self.target)?;
+        let Snapshot { commit, skills } =
+            fetch_snapshot(project, self.source, &self.reference, &self.target, true)?;
         let client_path = project.join(client_dir);
         let skills_path = client_path.join("skills");
         ensure_dir(&client_path)?;
@@ -96,58 +160,38 @@ impl<'a> Install<'a> {
             require_absent(&skills_path.join(name))?;
         }
 
-        let mut created = Vec::new();
-        let result = (|| {
-            for (name, files) in skills {
-                let dest = skills_path.join(name);
-                fs::create_dir(&dest)
-                    .map_err(|e| format!("Cannot create {}: {e}", dest.display()))?;
-                created.push(dest.clone());
-                write_skill(&dest, &files, &commit, self.source.is_some())?;
-            }
-            Ok(())
-        })();
-        if let Err(error) = result {
-            let mut cleanup_failed = Vec::new();
-            for path in &created {
-                if let Err(e) = fs::remove_dir_all(path) {
-                    cleanup_failed.push(format!("{}: {e}", path.display()));
-                }
-            }
-            if cleanup_failed.is_empty() {
-                return Err(error);
-            }
-            return Err(format!(
-                "{error} Cleanup failed: {}",
-                cleanup_failed.join("; ")
-            ));
-        }
+        let planned: Vec<_> = skills
+            .iter()
+            .map(|(name, files)| NewSkill {
+                dest: skills_path.join(name),
+                files,
+                record: Record {
+                    commit: commit.clone(),
+                    local: self.source.is_some(),
+                    notices: true,
+                    upstream: name.clone(),
+                    user_invocable: None,
+                },
+            })
+            .collect();
+        create_skills(&planned)?;
         let client = self.client.label();
         match self.target {
             Target::Skill(name) => println!("Installed {name} for {client}"),
             Target::Domain(name) => println!(
                 "Installed {} skills from {name} for {client}",
-                created.len()
+                planned.len()
             ),
         }
-        for path in created {
+        for NewSkill { dest: path, .. } in &planned {
             println!(
                 "  Path: {}",
-                path.strip_prefix(project).unwrap_or(&path).display()
+                path.strip_prefix(project).unwrap_or(path).display()
             );
         }
         println!("  Commit: {commit}");
         Ok(())
     }
-}
-
-pub(crate) fn snapshot(
-    project: &Path,
-    source: Option<&Path>,
-    reference: &Reference<'_>,
-    target: &Target<'_>,
-) -> Result<Snapshot> {
-    fetch_snapshot(project, source, reference, target, false)
 }
 
 pub(crate) fn fetch_snapshot(
@@ -205,18 +249,27 @@ pub(crate) fn fetch_snapshot(
         repo: temp.path(),
         commit,
     };
+    let mut skills = catalog::read_skills(target, &tree)?;
+    if include_notices {
+        let notices = catalog::read_notices(&tree)?;
+        for files in skills.values_mut() {
+            for (path, notice) in &notices {
+                if files.insert(path.clone(), notice.clone()).is_some() {
+                    return Err(format!(
+                        "Skill contains a reserved notice path: {}.",
+                        path.display()
+                    ));
+                }
+            }
+        }
+    }
     Ok(Snapshot {
         commit: commit.into(),
-        skills: catalog::read_skills(target, &tree)?,
-        notices: if include_notices {
-            catalog::read_notices(&tree)?
-        } else {
-            Files::new()
-        },
+        skills,
     })
 }
 
-pub(crate) fn write_files(dest: &Path, files: &Files) -> Result<()> {
+fn write_files(dest: &Path, files: &Files) -> Result<()> {
     for (relative, (bytes, executable)) in files {
         let path = dest.join(relative);
         fs::create_dir_all(path.parent().expect("skill file always has a parent"))
@@ -234,15 +287,47 @@ pub(crate) fn write_files(dest: &Path, files: &Files) -> Result<()> {
     Ok(())
 }
 
-pub(crate) fn write_skill(dest: &Path, files: &Files, commit: &str, local: bool) -> Result<()> {
+pub(crate) fn write_skill(dest: &Path, files: &Files, record: &Record) -> Result<()> {
     write_files(dest, files)?;
-    let pin = serde_json::json!({"version": 1, "commit": commit, "local": local});
     let mut file = OpenOptions::new()
         .create_new(true)
         .write(true)
         .open(dest.join(PIN_FILE))
         .map_err(|e| format!("Cannot record installed pin: {e}"))?;
-    writeln!(file, "{pin}").map_err(|e| format!("Cannot record installed pin: {e}"))
+    writeln!(file, "{}", record.json()).map_err(|e| format!("Cannot record installed pin: {e}"))
+}
+
+pub(crate) struct NewSkill<'a> {
+    pub(crate) dest: PathBuf,
+    pub(crate) files: &'a Files,
+    pub(crate) record: Record,
+}
+
+/// Creates every skill directory or, on failure, removes the ones it created.
+pub(crate) fn create_skills(skills: &[NewSkill<'_>]) -> Result<()> {
+    let mut created = Vec::new();
+    let result = skills.iter().try_for_each(|skill| {
+        fs::create_dir(&skill.dest)
+            .map_err(|e| format!("Cannot create {}: {e}", skill.dest.display()))?;
+        created.push(&skill.dest);
+        write_skill(&skill.dest, skill.files, &skill.record)
+    });
+    let Err(error) = result else {
+        return Ok(());
+    };
+    let failed: Vec<_> = created
+        .into_iter()
+        .filter_map(|path| {
+            fs::remove_dir_all(path)
+                .err()
+                .map(|e| format!("{}: {e}", path.display()))
+        })
+        .collect();
+    if failed.is_empty() {
+        Err(error)
+    } else {
+        Err(format!("{error} Cleanup failed: {}", failed.join("; ")))
+    }
 }
 
 #[cfg(unix)]
