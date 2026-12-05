@@ -3,6 +3,7 @@ name: visual-design
 description: >-
   Designs and reviews standalone banners and icons. Use for README and product
   banners, app icons, navigation symbols, or motion previews of those assets.
+  Do not use for interface layouts, user flows, or production UI work.
 metadata:
   icon: palette
   author: nandahadymulya

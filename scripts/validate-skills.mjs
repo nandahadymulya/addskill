@@ -41,9 +41,11 @@ function bundledPath(directory, base, path, directoryAllowed) {
   }
 }
 
-function* proseLines(lines, start = 0) {
+// An unclosed fence or comment is reported, and the lines after its opener are still checked.
+function* proseLines(lines, unclosed, start = 0) {
   let fence = null;
   let comment = false;
+  let opener = 0;
   for (let i = start; i < lines.length; i++) {
     const line = lines[i];
     if (fence) {
@@ -51,12 +53,18 @@ function* proseLines(lines, start = 0) {
       continue;
     }
     if (comment || /^ {0,3}<!--/.test(line)) {
+      if (!comment) opener = i;
       comment = !line.includes("-->");
       continue;
     }
-    fence = line.match(/^ {0,3}(\x60{3,}|~{3,})/)?.[1];
-    if (!fence) yield [line, i + 1];
+    // A backtick later on the line makes it inline code, not a fence.
+    fence = line.match(/^ {0,3}(\x60{3,}(?!.*\x60)|~{3,})/)?.[1];
+    if (fence) opener = i;
+    else yield [line, i + 1];
   }
+  if (!fence && !comment) return;
+  unclosed(fence ? "code fence" : "HTML comment", opener + 1);
+  yield* proseLines(lines, unclosed, opener + 1);
 }
 
 function withoutInlineCode(line) {
@@ -178,7 +186,8 @@ function validateFile(file, report) {
   }
 
   const headings = new Set();
-  for (const [line, number] of proseLines(lines, closing + 1)) {
+  const unclosed = (kind, number) => error(`unclosed ${kind}`, number);
+  for (const [line, number] of proseLines(lines, unclosed, closing + 1)) {
     const heading = line.match(/^ {0,3}##(?=[ \t]|$)(.*)$/);
     if (heading) {
       const name = heading[1].replace(/[ \t]+#+[ \t]*$/, "").trim();
@@ -210,7 +219,8 @@ function validateFile(file, report) {
         error(`${label}: ## ${referencesHeading} must contain at least ${minimumReferences} source link(s)`, section.line);
       }
     }
-    for (const [line, number] of proseLines(readFileSync(doc, "utf8").split(/\r?\n/))) {
+    const unclosedHere = (kind, number) => error(`${label}: unclosed ${kind}`, number);
+    for (const [line, number] of proseLines(readFileSync(doc, "utf8").split(/\r?\n/), unclosedHere)) {
       const heading = line.match(/^ {0,3}(#{1,6})[ \t]+(.+?)[ \t]*#*[ \t]*$/);
       if (heading && heading[1].length <= 2) {
         checkSection();
