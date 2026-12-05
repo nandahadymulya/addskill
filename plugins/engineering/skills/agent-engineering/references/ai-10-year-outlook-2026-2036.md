@@ -24,12 +24,12 @@ Long-term AI analysis is routinely distorted by naive exponential extrapolation 
 
 ## 3. Structural Bottlenecks Governing 2026-2036
 
-| Bottleneck Category | Core Constraint | Strategic Impact |
-| --- | --- | --- |
-| **Physical & Economic** | Power generation/grid buildout, HBM memory bandwidth, fab/packaging capacity, AI capex-to-cashflow payback | Could favor efficiency-oriented methods or slow some scaling paths; pace depends on supply and economics |
-| **Algorithmic** | Continual/online learning without catastrophic forgetting; causal physical world models; long-horizon reliability | Could constrain autonomy in unfamiliar, long-running tasks; evaluate with task-specific evidence |
-| **Verification Asymmetry** | Cheap, exact verifiers exist in code/math/simulations; verification in strategy, medicine, law, and unstructured physical work is slow, noisy, or expensive | Progress accelerates dramatically in verifiable domains while non-verifiable domains hit trust and evaluation ceilings |
-| **Data & Socio-Technical** | Public data availability, synthetic-data quality, liability, insurance, and security risks | Could increase the value of operational feedback, simulators, and governance; assess for the domain and market |
+| Bottleneck Category        | Core Constraint                                                                                                                                             | Strategic Impact                                                                                                                                                                                                                                |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Physical & Economic**    | Power generation/grid buildout, HBM memory bandwidth, fab/packaging capacity, AI capex-to-cashflow payback                                                  | Could favor efficiency-oriented methods or slow some scaling paths; pace depends on supply and economics                                                                                                                                        |
+| **Algorithmic**            | Continual/online learning without catastrophic forgetting; causal physical world models; long-horizon reliability                                           | Could constrain autonomy in unfamiliar, long-running tasks; evaluate with task-specific evidence                                                                                                                                                |
+| **Verification Asymmetry** | Cheap, exact verifiers exist in code/math/simulations; verification in strategy, medicine, law, and unstructured physical work is slow, noisy, or expensive | Forecast: progress may be faster in verifiable domains, while non-verifiable domains may face trust and evaluation ceilings. This forecast would be weakened if progress rates converge across these domains despite the verification-cost gap. |
+| **Data & Socio-Technical** | Public data availability, synthetic-data quality, liability, insurance, and security risks                                                                  | Could increase the value of operational feedback, simulators, and governance; assess for the domain and market                                                                                                                                  |
 
 ## 4. Three-Horizon Outlook (2026-2036)
 
@@ -53,11 +53,11 @@ Long-term AI analysis is routinely distorted by naive exponential extrapolation 
 
 **Forecast scenarios, not probability estimates.** Treat years 7–10 as a scenario cone, not a single point forecast:
 
-| Scenario | Driving Conditions | Winner & Architectural Mandate |
-| --- | --- | --- |
-| **A. Broad Autonomous Infrastructure** | Breakthroughs in continual learning + sample-efficient world models + energy/compute expansion + cheap automated verifiers across messy domains | Organizations run as human-governed fleets of specialized autonomous systems; formal specification, capital allocation, and alignment governance dominate |
-| **B. Asymmetric Verifiable Plateau** | Superhuman autonomy in code/math/digital workflows, while open-ended social, legal, and unstructured physical environments hit persistent reliability and cost walls | Human-in-the-loop hybrid systems endure permanently; deterministic harnesses, verification tooling, and domain-specific UX capture the bulk of economic value |
-| **C. Sovereign & Regulated Fragmentation** | Geopolitical compute/export controls, strict AI liability laws, energy caps, or major autonomous security incidents trigger walled enclaves | Model portability, local/on-prem inference, air-gapped harnesses, cryptographic provenance, and fail-closed compliance become non-negotiable |
+| Scenario                                   | Driving Conditions                                                                                                                                                   | Winner & Architectural Mandate                                                                                                                                |
+| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **A. Broad Autonomous Infrastructure**     | Breakthroughs in continual learning + sample-efficient world models + energy/compute expansion + cheap automated verifiers across messy domains                      | Organizations run as human-governed fleets of specialized autonomous systems; formal specification, capital allocation, and alignment governance dominate     |
+| **B. Asymmetric Verifiable Plateau**       | Superhuman autonomy in code/math/digital workflows, while open-ended social, legal, and unstructured physical environments hit persistent reliability and cost walls | Human-in-the-loop hybrid systems endure permanently; deterministic harnesses, verification tooling, and domain-specific UX capture the bulk of economic value |
+| **C. Sovereign & Regulated Fragmentation** | Geopolitical compute/export controls, strict AI liability laws, energy caps, or major autonomous security incidents trigger walled enclaves                          | Model portability, local/on-prem inference, air-gapped harnesses, cryptographic provenance, and fail-closed compliance become non-negotiable                  |
 
 ## 5. Candidate Strategies and Falsification Signals
 
