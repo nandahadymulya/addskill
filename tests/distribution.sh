@@ -39,6 +39,71 @@ CURL
 chmod +x "$tmp/tools/curl"
 export PATH="$tmp/tools:$PATH" FIXTURE_BINARY="$tmp/binary"
 ruby -c "$tmp/dist/Formula/addskill.rb"
+# ruby -c does not resolve methods, so run install with only the platform checks Homebrew has.
+cat > "$tmp/formula-test.rb" <<'RUBY'
+module OS
+  class << self
+    attr_accessor :current
+    def mac?
+      current == :mac
+    end
+    def linux?
+      current == :linux
+    end
+  end
+end
+module Hardware
+  class CPU
+    class << self
+      attr_accessor :current
+      def arm?
+        current == :arm
+      end
+      def intel?
+        current == :intel
+      end
+    end
+  end
+end
+class Bin
+  attr_reader :installed
+  def initialize
+    @installed = []
+  end
+  def install(files)
+    @installed.concat(files.keys)
+  end
+  def /(_name)
+    self
+  end
+  def chmod(_mode)
+  end
+end
+class Formula
+  # The class body declares metadata that this test does not run.
+  def self.method_missing(*)
+  end
+  def self.test
+  end
+  def bin
+    @bin ||= Bin.new
+  end
+end
+load ARGV.fetch(0)
+{
+  [:mac, :arm] => "addskill-darwin-universal",
+  [:mac, :intel] => "addskill-darwin-universal",
+  [:linux, :arm] => "addskill-linux-arm64",
+  [:linux, :intel] => "addskill-linux-x64",
+}.each do |(os, cpu), asset|
+  OS.current = os
+  Hardware::CPU.current = cpu
+  formula = Addskill.new
+  formula.install
+  abort "#{os}/#{cpu} installs #{formula.bin.installed}" unless formula.bin.installed == [asset]
+end
+RUBY
+ruby "$tmp/formula-test.rb" "$tmp/dist/Formula/addskill.rb"
 dest="$tmp/install path"
 sh "$tmp/dist/release/install.sh" "$dest"
 test "$("$dest/addskill" --version)" = 'stub:--version'

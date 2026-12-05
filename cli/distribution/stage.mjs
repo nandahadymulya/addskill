@@ -9,6 +9,9 @@ const targets = [
   ["Linux:x86_64", "linux-x64", "on_linux", "on_intel"],
 ];
 
+// Homebrew names the predicates differently from the `on_*` blocks: macOS is `OS.mac?`.
+const predicates = { on_macos: "OS.mac?", on_linux: "OS.linux?" };
+
 const indent = (code, spaces) => code.split("\n").map((line) => " ".repeat(spaces) + line).join("\n");
 
 function stage() {
@@ -50,7 +53,7 @@ function stage() {
   }).join("\n\n");
   const install = assets.map(({ arch, os, name }) => {
     const cpu = arch ? ` && Hardware::CPU.${arch === "on_arm" ? "arm" : "intel"}?` : "";
-    return `    bin.install "${name}" => "addskill" if OS.${os.slice(3)}?${cpu}`;
+    return `    bin.install "${name}" => "addskill" if ${predicates[os]}${cpu}`;
   }).join("\n");
   writeFileSync(join(formula, "addskill.rb"), `class Addskill < Formula
   desc "Install and maintain AddSkill skills"
