@@ -1,5 +1,37 @@
 # addskill
 
+## 0.4.0
+
+### Minor Changes
+
+- 6bb205f: Rename the Engineering skill `ci-cd` to `cicd-and-automation`. Update
+  install commands and manifest selectors that use the old name when moving
+  to this release. Versions pinned to the old catalog are unchanged.
+- 786819a: Add a version-audit skill for checking dependency, runtime, CLI, and CI action
+  versions against upstream sources and repository constraints.
+- 4d0590f: Let `addskill update` update skills installed by `addskill sync`, keeping their alias and Claude Code `user-invocable` setting. `addskill install` now ships the repository license under `licenses/addskill/`, as `sync` does. Skills synced by earlier releases have no install record and must be synced again. Earlier releases cannot update skills installed or updated by this one.
+- c0a1fb0: Add the portable `git-workflow-and-versioning` skill for branches, focused commits, and
+  synchronization. Includes an optional Changesets guide for recording
+  release intent.
+
+### Patch Changes
+
+- 6553c1d: Clarify visual asset handoffs and make skill authoring easier to discover for test evidence reviews. Report package validation, automatic selection, and output comparisons separately.
+- afec8bf: Give all AddSkill packages the same six section headings. Skill validation
+  rejects missing, renamed, repeated, extra, or misordered level-2 headings,
+  and `addskill init skill` generates the required structure. The CI/CD and
+  Automation skill records expected and observed routing outcomes per event
+  and identifies the evidence needed to verify deployment approvals.
+- 55bb47d: Describe what users can do with AddSkill in the marketplace and in the career, design, documentation, engineering, and tooling domains.
+- d81996e: `addskill validate` now rejects catalogs that cannot be installed, using the
+  same rules as `install`, `update`, and `sync`, and lists every problem with its
+  path. It reads the working directory as Git would commit it, so it needs a Git
+  checkout. Skills can no longer be named `domain` or `help`.
+- c7b3250: `addskill sync` now checks the whole team manifest before fetching anything and
+  lists every problem with the position of the dependency. The plugin schema now
+  rejects what `sync` already rejected: empty or more than 64 `dependencies`,
+  domain names over 55 characters, and marketplaces other than `addskill`.
+
 ## 0.3.0
 
 ### Minor Changes

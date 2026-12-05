@@ -1,7 +1,7 @@
 {
   "$schema": "../../schemas/v1/plugin.schema.json",
   "name": "addskill-engineering",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Implement and test code, manage Git workflows, prepare GitHub issues and pull requests, and review CI/CD, infrastructure, and version pins.",
   "author": {
     "name": "Nanda Hady Mulya",
