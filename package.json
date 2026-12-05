@@ -14,7 +14,7 @@
     "test:marketplace": "bun test tests/marketplace.test.mjs",
     "check:skills": "bun scripts/validate-skills.mjs",
     "test:skills": "bun test tests/validate-skills.test.mjs",
-    "test:release": "bun test tests/verify-release.test.mjs tests/prepare-release.test.mjs"
+    "test:release": "bun test tests/verify-release.test.mjs tests/prepare-release.test.mjs tests/workflow-permissions.test.mjs"
   },
   "devDependencies": {
     "@changesets/cli": "3.0.3",

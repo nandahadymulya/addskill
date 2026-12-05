@@ -76,6 +76,7 @@ jobs:
     name: Prepare the verified release
     needs: [verify, build]
     permissions:
+      actions: read
       contents: write
     uses: ./.github/workflows/release.yml
     with:
