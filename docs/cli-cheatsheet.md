@@ -67,9 +67,9 @@ addskill init skill my-skill --domain knowledge
 addskill validate
 ```
 
-`validate` checks the marketplace, domain manifests, and portable skill
-files. It never rewrites them. See the [authoring guide](authoring-cli.md)
-for the full test commands.
+`validate` checks that every skill and listed domain can be installed, plus the
+marketplace, domain manifests, and portable skill files. It never rewrites them.
+See the [authoring guide](authoring-cli.md) for the full test commands.
 
 ## Shell completion
 

@@ -64,19 +64,18 @@ jobs:
       - name: Install maintainer dependencies
         if: steps.scope.outputs.docs_only != 'true'
         run: bun install --frozen-lockfile --ignore-scripts
-      - name: Check marketplace and CLI versions
+      - name: Check CLI versions
         if: steps.scope.outputs.docs_only != 'true'
-        run: |
-          bun run check:marketplace
-          bun run check:cli-version
+        run: bun run check:cli-version
       - name: Test marketplace and schemas
         if: steps.scope.outputs.docs_only != 'true'
         run: bun run test:marketplace
-      - name: Validate skills and test validator rules
+      - name: Validate the catalog and skills
         if: steps.scope.outputs.docs_only != 'true'
-        run: |
-          bun run check:skills
-          bun run test:skills
+        run: cargo +stable run --manifest-path cli/Cargo.toml --locked -- validate
+      - name: Test validator rules
+        if: steps.scope.outputs.docs_only != 'true'
+        run: bun run test:skills
       - name: Test release guardrails
         if: steps.scope.outputs.docs_only != 'true'
         run: bun run test:release

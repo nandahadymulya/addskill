@@ -80,7 +80,7 @@ native client marketplace manifest.
 
    ```sh
    bun install --frozen-lockfile --ignore-scripts
-   bun run check:marketplace
+   cargo run --manifest-path cli/Cargo.toml --locked -- validate
    bun run test:marketplace
    ```
 

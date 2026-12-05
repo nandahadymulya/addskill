@@ -1,6 +1,7 @@
 use crate::args::UpdateArgs;
+use crate::catalog::Files;
 use crate::install::{
-    is_real_dir, snapshot, valid_commit, write_skill, Files, Reference, Target, PIN_FILE,
+    is_real_dir, snapshot, valid_commit, write_skill, Reference, Target, PIN_FILE,
 };
 use crate::{valid_slug, Result};
 use serde_json::Value;

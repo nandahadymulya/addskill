@@ -23,6 +23,12 @@ impl Fixture {
         ));
         fs::create_dir(&root).unwrap();
         let fixture = Self(root);
+        assert!(Command::new("git")
+            .current_dir(&fixture.0)
+            .args(["init", "-q"])
+            .status()
+            .unwrap()
+            .success());
         fixture.write(
             "package.json",
             r#"{"name":"addskill","version":"0.0.0","private":true}"#,
