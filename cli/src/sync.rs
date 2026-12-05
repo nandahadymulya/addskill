@@ -1,9 +1,9 @@
 use crate::args::{Client, SyncArgs};
+use crate::catalog::{portable_component, valid_slug, Files, MAX_INSTALL};
 use crate::install::{
-    ensure_dir, fetch_snapshot, is_real_dir, portable_component, require_absent, write_files,
-    Files, Reference, Target, MAX_INSTALL,
+    ensure_dir, fetch_snapshot, is_real_dir, require_absent, write_files, Reference, Target,
 };
-use crate::{valid_slug, Result};
+use crate::Result;
 use serde_json::{Map, Value};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
@@ -119,7 +119,7 @@ fn named(value: &str, max: usize) -> bool {
     valid_slug(value, max) && portable_component(value)
 }
 
-fn adjust(
+pub(crate) fn adjust(
     files: &mut Files,
     original: &str,
     alias: &str,

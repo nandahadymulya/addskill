@@ -1,10 +1,12 @@
 mod args;
+mod catalog;
 mod install;
 mod sync;
 mod update;
 mod ux;
 
 use args::{Action, Cli, InitTarget};
+use catalog::{publishable_skill_name, valid_slug, WorkingTree};
 use clap::{CommandFactory, Parser};
 
 use std::env;
@@ -14,17 +16,6 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode};
 
 type Result<T> = std::result::Result<T, String>;
-
-fn valid_slug(value: &str, limit: usize) -> bool {
-    value.len() <= limit
-        && value.as_bytes().first().is_some_and(u8::is_ascii_lowercase)
-        && value.split('-').all(|part| {
-            !part.is_empty()
-                && part
-                    .bytes()
-                    .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit())
-        })
-}
 
 fn workspace(start: &Path) -> Result<PathBuf> {
     start
@@ -44,8 +35,8 @@ fn real_directory(path: &Path) -> bool {
 }
 
 fn init_skill(root: &Path, name: &str, domain: &str) -> Result<PathBuf> {
-    if !valid_slug(name, 64) {
-        return Err("Skill names must be lowercase ASCII slugs, at most 64 characters.".into());
+    if !publishable_skill_name(name) {
+        return Err("Skill names must be lowercase ASCII slugs, at most 64 characters, and not reserved (domain, help, or a Windows device name).".into());
     }
     if !valid_slug(domain, 55) {
         return Err("Domain names must be lowercase ASCII slugs, at most 55 characters.".into());
@@ -166,6 +157,32 @@ fn run_validation(root: &Path, label: &str, program: &str, args: &[&str]) -> Res
     }
 }
 
+fn validate(root: &Path) -> Result<()> {
+    let catalog = catalog::check(&WorkingTree { root });
+    let scripts = run_validation(
+        root,
+        "Marketplace",
+        "bun",
+        &["scripts/marketplace.mjs", "--check"],
+    )
+    .and_then(|()| run_validation(root, "Skill", "bun", &["scripts/validate-skills.mjs"]));
+    if catalog.problems.is_empty() {
+        scripts?;
+        println!("Installable catalog: {} skills", catalog.skills);
+        return Ok(());
+    }
+    for problem in &catalog.problems {
+        eprintln!("{problem}");
+    }
+    if let Err(error) = scripts {
+        eprintln!("{error}");
+    }
+    Err(format!(
+        "Installability validation failed ({} problems).",
+        catalog.problems.len()
+    ))
+}
+
 fn execute(action: Action) -> Result<()> {
     if let Action::Completion { shell } = action {
         clap_complete::generate(
@@ -197,15 +214,7 @@ fn execute(action: Action) -> Result<()> {
             );
             println!("  Next: edit the starter description and instructions, then run addskill validate.");
         }
-        Action::Validate => {
-            run_validation(
-                &root,
-                "Marketplace",
-                "bun",
-                &["scripts/marketplace.mjs", "--check"],
-            )?;
-            run_validation(&root, "Skill", "bun", &["scripts/validate-skills.mjs"])?;
-        }
+        Action::Validate => validate(&root)?,
         Action::Completion { .. }
         | Action::Install(_)
         | Action::Update(_)
