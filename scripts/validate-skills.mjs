@@ -16,7 +16,7 @@ if (![limits.name, limits.description, limits.compatibility, bodyLineLimit, mini
   .every((limit) => Number.isSafeInteger(limit) && limit > 0)) throw new Error("Skill validation limits must be positive integers.");
 const client = /\b(?:Claude(?: Code)?|Cursor|Codex|Antigravity|Gemini|Grok)\b/i;
 const negative = /\b(?:do not use|don't use|not for|not when|avoid using|bukan untuk|jangan gunakan)\b/i;
-const clientPath = /(?<![\w.])(?:\.claude|\.cursor|\.codex|\.agent|\.gemini)\//;
+const clientPath = /(?<![\w.])(?:\.claude|\.cursor|\.codex|\.agents?|\.gemini|\.grok)\//;
 const command = /\b(?:run|use|type|invoke|call|jalankan|pakai|panggil|ketik)\s+[\x60"']?[/\$][a-z][a-z0-9]*(?:-[a-z0-9]+)*(?![\w/-])/i;
 const link = /!?\[[^\]\n]*\]\(\s*(?:<([^>\n]+)>|([^\s)]+))/g;
 const reference = /^\s{0,3}\[[^\]\n]+\]:\s*(?:<([^>\n]+)>|(\S+))/;

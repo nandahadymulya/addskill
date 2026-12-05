@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -111,7 +111,18 @@ fixture("missing logo", { overrides: { metadata: { logo: "assets/missing.svg" } 
 fixture("client sidecar", { sidecar: true, exit: 1, expected: "belongs in a client adapter" });
 fixture("argument substitution", { body: "Use `$ARGUMENTS` or `$1`.", exit: 1, expected: "client-specific argument substitution" });
 fixture("inline shell", { body: "Run !`echo example`.", exit: 1, expected: "client-specific inline shell execution" });
-fixture("client paths", { body: "Read `~/.gemini/config`.", exit: 1, expected: "hardcoded client path" });
+const cliArguments = readFileSync(new URL("../cli/src/args.rs", import.meta.url), "utf8");
+const installDirectories = new Set(
+  [...cliArguments.matchAll(/=> "(\.[a-z]+)",/g)].map((match) => match[1]),
+);
+test("reads every install directory from the CLI", () => {
+  assert.deepEqual([...installDirectories].sort(), [".agents", ".claude", ".grok"]);
+});
+for (const directory of new Set([...installDirectories, ".agent", ".codex", ".cursor", ".gemini"])) {
+  fixture(`client path ${directory}`, {
+    body: `Read \`~/${directory}/config\`.`, exit: 1, expected: "hardcoded client path",
+  });
+}
 fixture("missing internal link", { missing: true, exit: 1, expected: "link is missing" });
 fixture("missing reference definition", { body: "[guide]: ./references/no.md", exit: 1, expected: "link is missing" });
 fixture("symlink escape", {
