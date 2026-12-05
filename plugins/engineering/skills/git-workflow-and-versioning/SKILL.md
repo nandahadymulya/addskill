@@ -12,6 +12,17 @@ metadata:
 
 # Git Workflow and Versioning
 
+## Overview
+
+Put a focused change on the agreed branch and verify exactly what Git recorded.
+
+## When to Use
+
+- Prepare a branch, organize commits, reconcile with upstream, or record release intent.
+- Use the appropriate handoff, CI, or release workflow for issues, pull requests, pipelines, or publication.
+
+## Core Process
+
 1. **Inspect the checkout.** Confirm the branch, upstream, worktree, and
    staged, unstaged, and untracked changes. Read the repository's Git
    conventions. Separate the requested changes from work already in progress.
@@ -23,11 +34,23 @@ metadata:
    Inspect `git diff --cached` for unrelated changes, secrets, and generated
    files. Run the checks relevant to that change. If the index already contains
    unrelated edits, leave it intact and resolve ownership before committing.
-4. **Verify the result.** Check the resulting branch and commit, the files
-   changed, and what remains uncommitted. Report checks that did not run.
-   A commit does not authorize pushing, merging, or rewriting shared history.
+4. Check the user's authorization before pushing, merging, or rewriting shared history.
 
 For more examples, read [Branch and commit checks](references/branch-and-commit.md).
 If the repo uses Changesets and the change affects users, see
 [Record release intent](references/changesets.md). That reference is optional;
 the Git workflow does not require Changesets.
+
+## Common Rationalizations
+
+| Rationalization | Reality |
+| --- | --- |
+| Stage everything because this is the current task. | Inspect the index and working tree for unrelated work before staging. |
+
+## Red Flags
+
+- A branch switch affects unrelated edits, or a sync is attempted before checking divergence.
+
+## Verification
+
+- [ ] Report the resulting branch and commit, files changed, uncommitted work, and any checks that did not run.

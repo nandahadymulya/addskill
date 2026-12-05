@@ -24,3 +24,12 @@ description: >-
 Review [client implementation guidance](https://agentskills.io/client-implementation/adding-skills-support)
 before making promises about discovery or invocation. A valid package does
 not mean that every client loads it in every workspace.
+
+## Section structure
+
+Follow the target project's required headings and section order. When the
+project uses the six-section anatomy, write `## Overview`, `## When to Use`,
+`## Core Process`, `## Common Rationalizations`, `## Red Flags`, and
+`## Verification` in that order. Put details under `###` subsections or link
+to bundled references from the step that needs them. Run the project's skill
+validator against a copy of the package.

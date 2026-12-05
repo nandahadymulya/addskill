@@ -35,7 +35,7 @@ impl Fixture {
         fixture.write("plugins/tooling/plugin.json", MANIFEST);
         fixture.write(
             "plugins/tooling/skills/demo/SKILL.md",
-            "---\nname: demo\ndescription: Use for a demo. Do not use for production.\n---\n\n# Demo\n",
+            "---\nname: demo\ndescription: Use for a demo. Do not use for production.\n---\n\n# Demo\n\n## Overview\n\n## When to Use\n\n## Core Process\n\n## Common Rationalizations\n\n## Red Flags\n\n## Verification\n",
         );
         let source = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
         fixture.write(
@@ -94,6 +94,14 @@ fn scaffolds_from_a_nested_directory_without_replacing_an_existing_skill() {
     let path = f.0.join("plugins/tooling/skills/new-skill/SKILL.md");
     let original = fs::read_to_string(&path).unwrap();
     assert!(original.contains("\nname: new-skill\n"));
+    let validator = Path::new(env!("CARGO_MANIFEST_DIR")).join("../scripts/validate-skills.mjs");
+    assert_ok(
+        Command::new("bun")
+            .arg(validator)
+            .arg(&path)
+            .output()
+            .unwrap(),
+    );
     assert!(!f.run("", &["init", "skill", "new-skill"]).status.success());
     assert_eq!(original, fs::read_to_string(path).unwrap());
     assert!(!f.run("", &["init", "skill", "../escape"]).status.success());

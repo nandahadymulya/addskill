@@ -12,7 +12,16 @@ metadata:
 
 # Visual Design
 
-## Workflow
+## Overview
+
+Produce or review a standalone visual asset for a specified destination.
+
+## When to Use
+
+- Design or review a banner, app icon, navigation symbol, or a motion preview of one of those assets.
+- Route interaction design and production interface work to the project's design workflow.
+
+## Core Process
 
 1. Identify the destination, display size, and approved artwork or brand rules.
    Confirm whether the request calls for feedback, a preview, or a replacement.
@@ -24,10 +33,20 @@ metadata:
    untouched for feedback and previews. Follow the project's rules for a
    requested replacement.
 
+## Common Rationalizations
+
+| Rationalization | Reality |
+| --- | --- |
+| A good preview is ready to replace the published asset. | Confirm the requested handoff and check the target surface before calling it a replacement. |
+
+## Red Flags
+
+- Motion lacks a static alternative, or a preview modifies the destination.
+
 ## Verification
 
-- Check the asset at the requested sizes and backgrounds. Verify links, format,
+- [ ] Check the asset at the requested sizes and backgrounds. Verify links, format,
   and size limits that apply. For motion, check the resting frame and loop.
-- If you replaced an asset, confirm that the destination uses the intended file.
-- Label the result as feedback, a preview, or a replacement. Report the checks
+- [ ] If you replaced an asset, confirm that the destination uses the intended file.
+- [ ] Label the result as feedback, a preview, or a replacement. Report the checks
   you ran and any checks you could not perform on the target surface.

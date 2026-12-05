@@ -82,7 +82,41 @@ fn init_skill(root: &Path, name: &str, domain: &str) -> Result<PathBuf> {
     fs::create_dir(&path).map_err(|e| format!("Cannot create {}: {e}", path.display()))?;
     let file = path.join("SKILL.md");
     let template = format!(
-        "---\nname: {name}\ndescription: >-\n  Describe the workflow and when it applies.\n---\n\n# {name}\n\nDescribe the required inputs, steps, and checks.\n"
+        "\
+---
+name: {name}
+description: >-
+  Describe what the skill does and when it applies.
+---
+
+# {name}
+
+## Overview
+
+Describe the outcome the skill produces.
+
+## When to Use
+
+- Name a matching task and a nearby task outside the scope.
+
+## Core Process
+
+1. List the inputs, steps, and decisions in execution order.
+
+## Common Rationalizations
+
+| Rationalization | Reality |
+| --- | --- |
+| Name a tempting shortcut. | Explain what evidence or outcome it would invalidate. |
+
+## Red Flags
+
+- Name an observable sign of an incorrect result.
+
+## Verification
+
+- [ ] State the evidence needed to confirm completion.
+"
     );
     let written = OpenOptions::new()
         .write(true)

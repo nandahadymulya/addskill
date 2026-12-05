@@ -51,7 +51,9 @@ From the repository root, run `bun run check:skills`. To validate one skill,
 pass its directory or `SKILL.md` path. If you change the validator or its
 [policy](scripts/validation/skills.yml), run `bun run test:skills` as well.
 
-Errors fail validation. Review warnings and verify that references support
+Missing, renamed, duplicate, extra, or out-of-order level-2 headings fail
+validation. Use the [required section structure](docs/skill-anatomy.md#required-section-structure).
+Review warnings and verify that references support
 their claims; the validator cannot check that for you.
 
 ## Local Git checks

@@ -1,7 +1,7 @@
 ---
 name: design-engineering
 description: >-
-  Design a usable product flow and hand it off with interaction states and
+  Designs a usable product flow and hands it off with interaction states and
   acceptance criteria. Use for a prototype, wireframe, or design-system
   behavior. Do not use for standalone banners, icons, logos, or a production
   implementation with a completed design.
@@ -11,7 +11,16 @@ metadata:
 
 # Design Engineering
 
-## Describe the behavior before polishing
+## Overview
+
+Hand off a product flow with the states, interactions, and checks needed to build it.
+
+## When to Use
+
+- Design a wireframe, prototype, or design-system interaction.
+- Route standalone assets and implementation of a completed design to their own workflows.
+
+## Core Process
 
 1. Name the user decision, entry point, success condition, and escape
    route. Read the product's existing components and interaction patterns.
@@ -24,3 +33,18 @@ metadata:
 4. Hand off the flow, states, copy, unresolved decisions, and observable
    acceptance checks. Label prototype-only behavior so it is not mistaken
    for a shipping implementation.
+
+## Common Rationalizations
+
+| Rationalization | Reality |
+| --- | --- |
+| A polished happy path explains the interaction. | Specify the applicable error, recovery, and permission states. |
+
+## Red Flags
+
+- Input can disappear after an error, or keyboard focus has no destination on return.
+
+## Verification
+
+- [ ] The handoff traces entry, success, and escape, with copy and observable checks for each relevant state.
+- [ ] Record unresolved decisions and conditions specific to the prototype.

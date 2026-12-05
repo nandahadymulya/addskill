@@ -36,11 +36,12 @@ skill. Write it for an activation decision, not a sales pitch:
 - Do not repeat the description verbatim in the body unless more context is
   needed.
 
-## Recommended Section Pattern
+## Required Section Structure
 
-This layout is a recommended pattern, not a rigid template. Equivalent
-headings are
-fine when they read more naturally.
+Use these six level-2 headings in every AddSkill `SKILL.md`, with the exact
+names and order below. Each heading appears once. Put optional subsections
+under them with `###`. The [validator policy](../scripts/validation/skills.yml)
+sets the order and `bun run check:skills` enforces it.
 
 ```markdown
 # Skill Title

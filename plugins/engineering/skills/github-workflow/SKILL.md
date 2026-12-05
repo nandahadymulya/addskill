@@ -1,7 +1,7 @@
 ---
 name: github-workflow
 description: >-
-  Draft or update a GitHub issue, issue form, or pull request using the
+  Drafts or updates a GitHub issue, issue form, or pull request using the
   target repository's conventions. Use when preparing a reviewable handoff
   or linking work to existing issues. Do not use for pipeline configuration
   or a request to merge without preparing a handoff.
@@ -11,7 +11,16 @@ metadata:
 
 # GitHub Workflow
 
-## Issue or pull request
+## Overview
+
+Prepare a reviewable GitHub handoff grounded in the repository and its conventions.
+
+## When to Use
+
+- Draft or update an issue, issue form, or pull request, or link work to an existing issue.
+- Route pipeline changes and merge-only requests to their own workflows.
+
+## Core Process
 
 - **Issue:** search for existing open and closed reports when available.
   Separate observed behavior, expected behavior, and reproduction. For a
@@ -25,3 +34,18 @@ metadata:
 
 A draft is not permission to create, comment, close, merge, or push. Follow
 the user's authorization and the target repository's review rules.
+
+## Common Rationalizations
+
+| Rationalization | Reality |
+| --- | --- |
+| Reuse the planned base and head in the PR. | Confirm the actual refs and diff before describing the change. |
+
+## Red Flags
+
+- The handoff assigns unverified labels, claims missing checks passed, or changes an issue form's routing.
+
+## Verification
+
+- [ ] Issues have a reproducible observation or independently checkable feature criteria.
+- [ ] Pull requests match the actual refs and diff and report checks accurately. Issue forms parse and preserve routing.

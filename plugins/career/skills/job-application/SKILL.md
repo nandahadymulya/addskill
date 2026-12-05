@@ -1,7 +1,7 @@
 ---
 name: job-application
 description: >-
-  Prepare one application against a specific posting. Use for a tailored
+  Prepares one application against a specific posting. Use for a tailored
   cover letter, a screening-answer draft, or an application checklist. Do
   not use for a broad job search or to submit an application automatically.
 metadata:
@@ -10,7 +10,16 @@ metadata:
 
 # Job Application
 
-## Prepare a reviewable packet
+## Overview
+
+Prepare a reviewable application packet from the posting and verified experience.
+
+## When to Use
+
+- Draft a cover letter, screening answers, or a checklist for a specific role.
+- Use a job-search workflow when the user is still looking for openings.
+
+## Core Process
 
 1. Read the actual posting and confirm the destination and role. Compare
    required evidence with the verified resume. Call out claims, dates, or
@@ -21,5 +30,18 @@ metadata:
 3. Show the destination, final text, selected attachments, and open
    questions before any authorized submission. Preparation alone does not
    authorize sending an email, uploading a resume, or submitting a form.
-4. Record the application as sent only after actual confirmation from the
-   destination.
+
+## Common Rationalizations
+
+| Rationalization | Reality |
+| --- | --- |
+| The user asked for an application, so the draft can be sent. | Confirm authorization for the destination and materials before submitting. |
+
+## Red Flags
+
+- A screening answer contains an inferred salary, date, or qualification.
+
+## Verification
+
+- [ ] The destination, reviewable text, attachments, and open questions are listed.
+- [ ] Record a sent status only after confirmation from the destination.

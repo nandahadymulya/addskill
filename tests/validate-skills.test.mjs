@@ -9,10 +9,30 @@ import { stringify } from "yaml";
 
 const validator = fileURLToPath(new URL("../scripts/validate-skills.mjs", import.meta.url));
 const base = { name: "my-skill", description: "Validates JSON. Do not use for YAML." };
+const anatomy = `# My Skill
+
+## Overview
+Validates JSON against a schema.
+
+## When to Use
+Use to check a JSON document.
+
+## Core Process
+1. Run the schema validator on the document.
+
+## Common Rationalizations
+A successful parse still leaves schema constraints unchecked.
+
+## Red Flags
+- The input was parsed without a schema.
+
+## Verification
+- Record the schema and validation result.`;
 
 function fixture(label, {
   overrides = {}, body = "Read the [guide](references/guide.md).", yaml,
   exit = 0, expected = "0 error(s), 0 warning(s)", missing = false, sidecar = false, escape = false, referenceBody = "# Guide\n",
+  structure = anatomy,
 } = {}) {
   test(label, (t) => {
     const workspace = mkdtempSync(join(tmpdir(), "addskill-validator-"));
@@ -32,7 +52,7 @@ function fixture(label, {
       mkdirSync(join(workspace, "external-dir"));
       symlinkSync(join(workspace, "external-dir"), join(skill, "references/external-dir"));
     }
-    writeFileSync(join(skill, "SKILL.md"), `---\n${yaml ?? stringify({ ...base, ...overrides })}---\n${body}\n`);
+    writeFileSync(join(skill, "SKILL.md"), `---\n${yaml ?? stringify({ ...base, ...overrides })}---\n${structure}\n\n${body}\n`);
     const result = spawnSync(process.execPath, [validator, skill], { encoding: "utf8" });
     const output = result.stdout + result.stderr;
     assert.equal(result.status, exit, output);
@@ -41,6 +61,28 @@ function fixture(label, {
 }
 
 fixture("portable fields", { overrides: { license: "MIT", metadata: { version: "1" } } });
+fixture("missing required heading", {
+  structure: anatomy.replace("## Verification", "### Verification"), exit: 1, expected: "missing heading ## Verification",
+});
+fixture("renamed heading", {
+  structure: anatomy.replace("## Core Process", "## Workflow"), exit: 1, expected: "unexpected heading ## Workflow",
+});
+fixture("heading order", {
+  structure: anatomy.replace("## Overview", "## When to Use").replace(/## When to Use(?=\nUse to)/, "## Overview"),
+  exit: 1, expected: "headings must appear in this order",
+});
+fixture("duplicate heading", {
+  body: "## Verification\nRecord the result again.", exit: 1, expected: "duplicate heading ## Verification",
+});
+fixture("headings only inside a fenced example", {
+  structure: `~~~~markdown\n${anatomy}\n~~~~`, exit: 1, expected: "missing heading ## Overview",
+});
+fixture("headings hidden in an HTML comment", {
+  structure: `<!--\n~~~\n${anatomy}\n-->`, exit: 1, expected: "missing heading ## Overview",
+});
+fixture("nested headings and examples are allowed", {
+  body: "### Evidence notes\n\n```markdown\n## Extra example\n```\n\n<!--\n## Hidden note\n-->",
+});
 fixture("required description", { yaml: "name: my-skill\n", exit: 1, expected: "missing required field description" });
 fixture("forbidden field", { overrides: { "allowed-tools": "Read" }, exit: 1, expected: "allowed-tools: forbidden" });
 fixture("unknown field", { overrides: { custom: "value" }, exit: 1, expected: "custom: unknown" });
