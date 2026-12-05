@@ -1,6 +1,7 @@
 use crate::args::UpdateArgs;
+use crate::catalog::Files;
 use crate::install::{
-    fetch_snapshot, is_real_dir, write_skill, Files, Record, Reference, Target, PIN_FILE,
+    fetch_snapshot, is_real_dir, write_skill, Record, Reference, Target, PIN_FILE,
 };
 use crate::sync::adjust;
 use crate::{valid_slug, Result};

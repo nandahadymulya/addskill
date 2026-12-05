@@ -70,5 +70,5 @@ If you already use custom hooks, keep that setup and run
 Docs-only changes such as README or user guides get a whitespace check
 without building the CLI. Changes to skill Markdown still run the full checks.
 
-The [authoring CLI](docs/authoring-cli.md) provides one command to validate
-manifests and skills in a trusted checkout.
+The [authoring CLI](docs/authoring-cli.md) provides one command, which CI also
+runs, to check installability, manifests, and skills in a trusted checkout.

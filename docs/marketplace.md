@@ -66,9 +66,9 @@ newer binary installed or updated; they report an unsupported pin version.
 For an older install without a saved pin, add `--from-tag v0.1.0` if that
 tag matches the version you installed. AddSkill checks the existing files
 before adopting them. This does not work for a skill that contains
-`licenses/addskill/` without a pin, such as one synced by an older binary. If you do not know the previous tag, move the old
-skill outside the client's skill directory before reinstalling, and keep
-your original files.
+`licenses/addskill/` without a pin, such as one synced by an older binary. If
+you do not know the previous tag, move the old skill outside the client's skill
+directory before reinstalling, and keep your original files.
 
 This updates the skill, not the binary. See [Install AddSkill](install.md)
 for the binary.

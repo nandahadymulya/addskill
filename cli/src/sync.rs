@@ -1,9 +1,10 @@
 use crate::args::{Client, SyncArgs};
+use crate::catalog::{portable_component, valid_slug, Files, MAX_INSTALL};
 use crate::install::{
-    create_skills, ensure_dir, fetch_snapshot, is_real_dir, portable_component, require_absent,
-    Files, NewSkill, Record, Reference, Target, MAX_INSTALL,
+    create_skills, ensure_dir, fetch_snapshot, is_real_dir, require_absent, NewSkill, Record,
+    Reference, Target,
 };
-use crate::{valid_slug, Result};
+use crate::Result;
 use serde_json::{Map, Value};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
