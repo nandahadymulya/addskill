@@ -3,9 +3,9 @@ import { spawnSync } from "node:child_process";
 import { appendFileSync, copyFileSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { isReleaseTag } from "./release-version.mjs";
 
 const binaries = ["addskill-darwin-universal", "addskill-linux-arm64", "addskill-linux-x64", "addskill-windows-x64.zip"];
-const tagPattern = /^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 const sha256 = (file) => createHash("sha256").update(readFileSync(file)).digest("hex");
 
 function command(bin, ...args) {
@@ -36,7 +36,7 @@ function verify(tmp) {
     GITHUB_REF: ref, GITHUB_SHA: sha, RELEASE_TAG: tag } = process.env;
   if (extra || (mode && mode !== "--npm")) throw new Error("Use no arguments or --npm.");
   if (!repository) throw new Error("GITHUB_REPOSITORY is required.");
-  if (!tagPattern.test(tag ?? "") || tag === "v0.0.0") throw new Error("Use an existing stable vX.Y.Z release tag, not v0.0.0.");
+  if (!isReleaseTag(tag)) throw new Error("Use an existing stable vX.Y.Z release tag, not v0.0.0.");
   const version = tag.slice(1);
   const commit = command("git", "rev-parse", `refs/tags/${tag}^{commit}`);
   command("git", "merge-base", "--is-ancestor", commit, "refs/remotes/origin/main");

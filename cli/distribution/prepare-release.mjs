@@ -1,15 +1,9 @@
 import { spawnSync } from "node:child_process";
 import { appendFileSync } from "node:fs";
+import { isReleaseTag, versionParts } from "./release-version.mjs";
 
 const SHA = /^[a-f0-9]{40}$(?![\s\S])/;
-const VERSION = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$(?![\s\S])/;
 const REPOSITORY = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
-
-function versionParts(version) {
-  const match = typeof version === "string" && VERSION.exec(version);
-  if (!match) throw new Error("Expected an exact stable release version X.Y.Z.");
-  return match.slice(1).map(BigInt);
-}
 
 export function nextTag(previous, current) {
   if (previous === current) return null;
@@ -23,7 +17,7 @@ export function nextTag(previous, current) {
 }
 
 export function verifyReleasePR({ tag, sha, repo, pulls }) {
-  if (!SHA.test(sha) || !REPOSITORY.test(repo) || !VERSION.test(tag.slice(1)) || !tag.startsWith("v")) {
+  if (!SHA.test(sha) || !REPOSITORY.test(repo) || !isReleaseTag(tag)) {
     throw new Error("Invalid release input.");
   }
   const approved = pulls.filter((pr) => (
@@ -112,7 +106,7 @@ async function main() {
     console.log(`Verified PR #${pr} for ${candidate} at ${sha}.`);
     return;
   }
-  if (!tag?.startsWith("v") || !VERSION.test(tag.slice(1))) throw new Error("Missing stable release tag.");
+  if (!isReleaseTag(tag)) throw new Error("Missing stable release tag.");
   if (mode !== "tag") throw new Error("Expected plan or tag.");
   const created = await tagRelease(api, { tag, sha });
   console.log(created ? `Created ${tag} at ${sha}.` : `${tag} already points to ${sha}.`);
