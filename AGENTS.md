@@ -41,8 +41,9 @@ For help installing AddSkill in another project, use the
 - Put each skill in `plugins/<domain>/skills/<skill-name>/SKILL.md`.
 - Start the description with what the skill does, in third person. Follow it
   with when to use it. Add an exclusion when two tasks are easy to confuse.
-- Use the six exact level-2 headings in [Skill Anatomy](docs/skill-anatomy.md#required-section-structure),
-  once each and in order. `bun run check:skills` fails when a skill breaks that structure.
+- Use the six exact level-2 headings in
+  [Skill Anatomy](docs/skill-anatomy.md#required-section-structure), once each
+  and in order. `bun run check:skills` fails when a skill breaks that structure.
 - Give concrete steps, decision points, and observable exit criteria.
 - Check the catalog before adding a skill. Extend an existing skill rather than
   adding another with the same trigger and outcome. Keep its core workflow
@@ -64,6 +65,13 @@ Check changed Markdown and local links. For skill changes, run
 [skill validation](CONTRIBUTING.md#validate-skills) and include both a matching
 and a non-matching prompt. Report any checks you could not run. Do not
 self-approve, merge, or release without maintainer authorization.
+
+## Commit and PR attribution
+
+Do not add a `Co-authored-by` or `Co-Authored-By` trailer to commit messages,
+squash messages, or PR bodies. This applies regardless of the tool used.
+Remove any trailer a tool adds before committing or submitting the PR. Leave
+existing commits unchanged.
 
 ## Dependency versions
 
