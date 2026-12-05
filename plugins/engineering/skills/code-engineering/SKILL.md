@@ -1,10 +1,9 @@
 ---
 name: code-engineering
 description: >-
-  Implements bounded changes in existing repositories. Use for feature
-  slices and bug fixes with a clear scope from an agreed brief or acceptance
-  criteria. Do not use for architecture exploration or test-only
-  verification.
+  Implements bounded changes in existing repositories. Use for a feature
+  slice or bug fix with a clear scope, including a small one-file fix.
+  Do not use for architecture exploration or test-only verification.
 metadata:
   author: nandahadymulya
 ---
@@ -17,7 +16,7 @@ Implement one agreed behavior change and show how the diff and checks meet its a
 
 ## When to Use
 
-- Implement a scoped feature or bug fix in an existing repository.
+- Implement a scoped feature or bug fix in an existing repository, including a one-file fix.
 - Use architecture exploration or verification workflows for requests limited to those outcomes.
 
 ## Core Process

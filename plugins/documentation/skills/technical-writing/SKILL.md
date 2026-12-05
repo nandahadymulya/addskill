@@ -2,9 +2,10 @@
 name: technical-writing
 description: >-
   Writes and revises repository and product documentation using verified
-  project sources. Use for an existing README, contributor guide, setup or deployment
-  page, or documentation navigation. Do not use to scaffold a new repository
-  or write a standalone personal knowledge note.
+  project sources. Use for an existing README, contributor guide, setup or
+  deployment page, or documentation navigation, including a request to mark a
+  documented command or step as verified. Do not use to scaffold a new
+  repository or write a standalone personal knowledge note.
 metadata:
   author: nandahadymulya
 ---
@@ -18,6 +19,7 @@ Give the reader a verifiable next action using the project's current behavior an
 ## When to Use
 
 - Write or revise project docs, an existing README, contributor or deployment guidance, or navigation.
+- Mark or question whether a documented command or step is verified.
 - Use repository setup for a new scaffold and a knowledge workflow for an independent note.
 
 ## Core Process
