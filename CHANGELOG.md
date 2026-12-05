@@ -1,5 +1,14 @@
 # addskill
 
+## 0.4.3
+
+### Patch Changes
+
+- 9cb3e01: `code-engineering`, `git-workflow-and-versioning`, and `technical-writing` name
+  more of the requests they should load on: a small scoped bug fix, moving a
+  commit or checking whether a branch is in sync, and marking a documented
+  command verified.
+
 ## 0.4.2
 
 ### Patch Changes
