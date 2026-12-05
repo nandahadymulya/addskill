@@ -1,7 +1,7 @@
 ---
 name: resume
 description: >-
-  Writes, reviews, or tailors a resume from verified experience. Use when the
+  Writes, reviews, and tailors resumes from verified experience. Use when the
   reader or target role is known, or when building a reusable master resume.
   Do not use to submit applications or change a job portal profile.
 metadata:
@@ -27,10 +27,18 @@ Write a master resume or a tailored version whose claims trace to verified exper
 2. Preserve the master when tailoring. Select accomplishments that match
    the posting and explain scope, action, and outcome. Use the employer's
    terms only where they accurately describe the candidate's experience.
-3. Check the target audience can see every name, client, and project
+3. Check each substantive claim in every deliverable, including plain text
+   drafts, against its authorized source. Remove unsupported claims from the
+   ready-to-use text and list the facts the candidate must confirm in notes
+   outside the resume.
+4. Check the target audience can see every name, client, and project
    detail in the result. Remove information that is confidential or not
-   needed for this application.
-4. Keep the draft local to the authorized workflow. Do not change profiles
+   needed for this application. Ask when permission to disclose a detail is
+   unclear.
+5. For an export, compare extracted text with the approved content and
+   inspect links, wrapping, and page breaks. Call the export checked only
+   when those checks ran; otherwise name the pending ones.
+6. Keep the draft local to the authorized workflow. Do not change profiles
    or transmit a resume as part of drafting.
 
 ## Common Rationalizations
@@ -42,8 +50,10 @@ Write a master resume or a tailored version whose claims trace to verified exper
 ## Red Flags
 
 - A tailored variant overwrites the master or includes an unapproved client name.
+- Ready-to-use text contains an unconfirmed claim, or an uninspected export is called checked.
 
 ## Verification
 
-- [ ] Claims and links match verified sources and are appropriate for the reader.
-- [ ] If exported, compare extracted text with the approved source and check wrapping, page breaks, and visible links.
+- [ ] Claims and links in the ready-to-use text match verified sources and are appropriate for the reader.
+- [ ] Facts awaiting confirmation are listed outside the resume, and the master is unchanged after tailoring.
+- [ ] For an export, report the text, link, and layout checks that ran and those still pending.
